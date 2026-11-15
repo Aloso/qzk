@@ -128,7 +128,7 @@
 		overflow: auto;
 
 		.nav-group {
-			border-radius: 25px;
+			border-radius: calc(12.5px + 1rem);
 			box-shadow: 0 0 0 0 #fff2;
 			transition:
 				box-shadow 0.2s,
@@ -189,7 +189,7 @@
 			font-weight: 500;
 			font-size: 1.2rem;
 			line-height: 25px;
-			border-radius: 25px;
+			border-radius: calc(12.5px + 1rem);
 
 			&.nav-child {
 				display: block;
