@@ -77,7 +77,7 @@
 		</div>
 	</div>
 
-	<button class="a" data-search-button>
+	<button class="a" onclick={() => window.postMessage({ type: 'search' })}>
 		<span class="nav-link-inner">
 			<img src="/search.svg" alt="Suche" title="Suche" />
 		</span>

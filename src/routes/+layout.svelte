@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte'
 
-	import { page } from '$app/state'
 	import Footer from '#lib/components/nav/Footer.svelte'
 	import Header from '#lib/components/nav/Header.svelte'
 	import SearchWrapper from '#lib/components/search/SearchWrapper.svelte'
@@ -13,6 +12,7 @@
 		localizeHref,
 		setLocale,
 	} from '#lib/paraglide/runtime.js'
+	import { page } from '$app/state'
 	import './styles.scss'
 
 	interface Props {
@@ -70,7 +70,6 @@
 	<Footer links={data.footer} />
 
 	<SearchWrapper />
-	<script src="/scripts/eager.js"></script>
 </div>
 
 <style>
