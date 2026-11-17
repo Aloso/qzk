@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte'
-	import { browser } from '$app/env'
 	import EventCountDown from '#lib/components/events/EventCountDown.svelte'
 	import Insert from '#lib/components/Insert.svelte'
 	import { deleteEvent, setEventState } from '#lib/events/eventApi/index.js'
@@ -9,6 +7,8 @@
 	import { createSubmittedDrafts } from '#lib/hooks/createSubmittedDrafts.svelte.js'
 	import { m } from '#lib/paraglide/messages.js'
 	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js'
+	import { browser } from '$app/env'
+	import { onMount } from 'svelte'
 
 	interface Props {
 		data: Event
@@ -598,7 +598,7 @@
 
 		&:hover,
 		&:focus {
-			background-color: vars.$COLOR_T0;
+			background-color: #ceebff;
 		}
 	}
 

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import Image from '#lib/components/Image.svelte'
-	import PublishDate from './PublishDate.svelte'
 	import type { BlogPostPreviewTransformed, PersonPreview } from '#lib/data/index.js'
-	import { localizeHref } from '#lib/paraglide/runtime.js'
 	import { m } from '#lib/paraglide/messages.js'
+	import { localizeHref } from '#lib/paraglide/runtime.js'
+	import PublishDate from './PublishDate.svelte'
 
 	interface Props {
 		post: BlogPostPreviewTransformed
@@ -112,7 +112,7 @@
 
 		&:hover,
 		&:focus {
-			background-color: vars.$COLOR_T0;
+			background-color: #ceebff;
 		}
 	}
 </style>

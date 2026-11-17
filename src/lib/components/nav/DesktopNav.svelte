@@ -178,7 +178,7 @@
 		font-weight: 500;
 		justify-content: start;
 		line-height: 1.25;
-		border-radius: 15px;
+		border-radius: 50px;
 
 		&:hover,
 		&:focus {
