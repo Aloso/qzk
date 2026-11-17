@@ -38,11 +38,11 @@ const data: Record<string, ReturnType<typeof transform>[]> = {
 
 for (const entry of items) {
 	const item = transform(entry)
-	data[item.sys.contentType].push(item)
+	if (item) data[item.sys.contentType].push(item)
 }
 
 ;(data as any).navigations = getAllNavigations(data.navigation as any[])
-;(data as any).generalInfo = getGeneralInfo(data.generalInfo[0].fields as any)
+;(data as any).generalInfo = getGeneralInfo(data.generalInfo[0]?.fields as any)
 
 delete data.navigation
 
@@ -140,6 +140,8 @@ function transform(entry: Entry<EntrySkeletonType>) {
 			fields = { title: title['de-DE'], content: rendered, open: open['de-DE'] }
 			break
 		}
+		case 'donations':
+			return
 		default:
 			throw new Error(`unsupported entry type ${entry.sys.contentType.sys.id}`)
 	}
