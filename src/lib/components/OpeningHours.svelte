@@ -92,8 +92,7 @@
 
 <style lang="scss">
 	.opening-hours {
-		background-color: #eee;
-		border: 2px solid #0001;
+		border: 2px solid #0003;
 		padding: 0.7rem 1rem;
 		border-radius: 15px;
 

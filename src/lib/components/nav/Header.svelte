@@ -6,7 +6,6 @@
 	import burgerClose from '../../../assets/burger-close.svg'
 	import burger from '../../../assets/burger.svg'
 	import logoBig from '../../../assets/logo-colorful.png'
-	import logoSmall from '../../../assets/QuZ.svg'
 	import DesktopNav from './DesktopNav.svelte'
 	import MobileNav from './MobileNav.svelte'
 
@@ -41,17 +40,13 @@
 </header>
 
 <header class="mobile" class:mobileOpen>
-	<a class="logo-link" href={localizeHref('/')}>
-		{#key showSmall}
-			<img
-				class="logo"
-				class:small={showSmall}
-				src={showSmall ? logoSmall : logoBig}
-				alt="Queeres Zentrum Kassel"
-				transition:fade
-			/>
-		{/key}
-	</a>
+	{#if showSmall}
+		<a class="logo-text-link" href={localizeHref('/')} transition:fade>Queeres Zentrum Kassel</a>
+	{:else}
+		<a class="logo-link" href={localizeHref('/')}>
+			<img class="logo" src={logoBig} alt="Queeres Zentrum Kassel" transition:fade />
+		</a>
+	{/if}
 
 	<button class="mobile-nav-button search" onclick={() => window.postMessage({ type: 'search' })}>
 		<img src="/search.svg" alt="Suche" />
@@ -148,11 +143,23 @@
 			position: absolute;
 			height: 100%;
 			width: auto;
+		}
 
-			&.small {
-				height: 2.5rem;
-				bottom: 0;
-			}
+		.logo-text-link {
+			display: block;
+			position: absolute;
+			bottom: 0;
+			left: 1rem;
+			right: 8rem;
+			height: 4rem;
+			line-height: 4rem;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			text-decoration: none;
+			color: vars.$COLOR_T5;
+			font-weight: 450;
+			letter-spacing: 0;
 		}
 
 		@media (max-width: vars.$DESKTOP_BP) {
@@ -172,7 +179,7 @@
 		padding: 0;
 		color: black;
 		border: none;
-		border-radius: 15px;
+		border-radius: 2rem;
 		transition: background-color 0.2s;
 
 		&.search {
