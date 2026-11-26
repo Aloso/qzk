@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Time } from '$lib/events/types'
-	import { getLocale } from '$lib/paraglide/runtime'
+	import type { Time } from '#lib/events/types.js'
+	import { getLocale } from '#lib/paraglide/runtime.js'
 
 	interface Props {
 		time: Time
@@ -30,7 +30,7 @@
 			.toLocaleDateString(locale, {
 				timeZone: 'Europe/Berlin',
 				year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined,
-				month: 'numeric',
+				month: locale === 'de' ? 'numeric' : 'short',
 				day: 'numeric',
 				weekday: withWeekday ? 'long' : undefined,
 			})

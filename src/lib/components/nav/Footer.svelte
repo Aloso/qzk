@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Navigations } from '$lib/data'
-	import { m } from '$lib/paraglide/messages'
-	import { getLocale, localizeHref } from '$lib/paraglide/runtime'
+	import type { Navigations } from '#lib/data/index.js'
+	import { m } from '#lib/paraglide/messages.js'
+	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js'
 	import { onMount } from 'svelte'
 
 	interface Props {
@@ -51,7 +51,7 @@
 
 	footer {
 		border-top: 3px solid vars.$COLOR_T2;
-		background-color: vars.$COLOR_T0;
+		background: linear-gradient(to bottom, color.adjust(vars.$COLOR_T0, $lightness: 3%), #eee);
 		margin-top: 4rem;
 		padding-bottom: 2rem;
 	}
@@ -64,6 +64,7 @@
 		max-width: 70rem;
 		box-sizing: border-box;
 		flex-wrap: wrap;
+		font-size: 92%;
 	}
 
 	a {
@@ -99,5 +100,27 @@
 
 	.hidden {
 		display: none;
+	}
+
+	@media (max-width: 720px) {
+		.footer-inner {
+			flex-direction: column;
+			gap: 1.5rem;
+		}
+
+		.link-section {
+			flex-direction: row;
+			flex-wrap: wrap;
+
+			.title {
+				flex-basis: 100%;
+			}
+
+			a {
+				@media (pointer: coarse) {
+					padding: 0.2rem;
+				}
+			}
+		}
 	}
 </style>

@@ -9,9 +9,9 @@
 :root {
 	--color-theme: #{color.adjust(vars.$COLOR_T4, $lightness: 8%)};
 	--color-accent: #f000ec;
-	--color-link: #{vars.$COLOR_T4};
+	--color-link: #0020a0;
 	--color-text: #000c;
-	--link-decoration: 1.67px underline var(--color-link);
+	--link-decoration: 1.67px underline #005eeb;
 	--link-decoration-hover: 1.67px underline var(--color-accent);
 	font-family: vars.$FONT_BODY;
 	color: var(--color-text);
@@ -163,6 +163,15 @@ body.show-paragraphs {
 	}
 	100% {
 		opacity: 1;
+	}
+}
+
+@keyframes sweep {
+	from {
+		mask-position: 100% 0;
+	}
+	to {
+		mask-position: 0% 0;
 	}
 }
 

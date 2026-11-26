@@ -1,8 +1,7 @@
 <script lang="ts">
+	import type { Navigations } from '#lib/data/index.js'
+	import { deLocalizeHref, getLocale, localizeHref, setLocale } from '#lib/paraglide/runtime.js'
 	import { page } from '$app/state'
-	import type { Navigations } from '$lib/data'
-	import { m } from '$lib/paraglide/messages'
-	import { deLocalizeHref, getLocale, localizeHref, setLocale } from '$lib/paraglide/runtime'
 	import { isNavItem } from './navUtil'
 
 	interface Props {
@@ -50,6 +49,11 @@
 		{/if}
 	{/each}
 
+	<!-- <a href={localizeHref('/spende')} class="a fancy-glitter">
+		<i class="heart"></i>
+		<span class="nav-link-inner">{m.donations_button()}</span>
+	</a> -->
+
 	<div class="nav-group">
 		<span class="nav-link-inner a">
 			<img src="/globe.svg" alt=" " />
@@ -72,7 +76,7 @@
 		</div>
 	</div>
 
-	<button class="a" data-search-button>
+	<button class="a" onclick={() => window.postMessage({ type: 'search' })}>
 		<span class="nav-link-inner">
 			<img src="/search.svg" alt="Suche" title="Suche" />
 		</span>
@@ -82,6 +86,7 @@
 <style lang="scss">
 	@use 'sass:color';
 	@use '../../../routes/vars';
+	@use '../../utils/glitter.scss' as *;
 
 	nav {
 		display: flex;
@@ -172,7 +177,7 @@
 		font-weight: 500;
 		justify-content: start;
 		line-height: 1.25;
-		border-radius: 15px;
+		border-radius: 50px;
 
 		&:hover,
 		&:focus {
@@ -183,6 +188,34 @@
 			background-color: white;
 			color: vars.$COLOR_T4;
 			font-weight: 600;
+		}
+
+		&.fancy-glitter {
+			background-color: vars.$COLOR_T2;
+			flex-direction: row;
+			align-items: center;
+			gap: 0.5rem;
+
+			.heart {
+				display: block;
+				width: 20px;
+				height: 20px;
+				background-image: url('../../../assets/heart.svg');
+				background-size: contain;
+				transition: filter 0.2s;
+			}
+
+			&:hover,
+			&:focus {
+				color: #51006c;
+				background-color: color.adjust(vars.$COLOR_T2, $lightness: -7%);
+
+				.heart {
+					filter: brightness(0.8);
+				}
+			}
+
+			@include glitter($base-brightness: 0.2, $maximum-brightness: 1);
 		}
 	}
 

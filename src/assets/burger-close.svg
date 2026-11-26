@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-   <path fill="#8832a8" stroke="#8832a8" stroke-linecap="round" stroke-width="4"
-      d="M3,3L21,3 M3,12L21,12 M3,21L21,21" />
+   <path fill="#8832a8" stroke="#8832a8" stroke-linecap="round" stroke-width="3.5" d="M3,4L21,20 M3,20L21,4" />
 </svg>

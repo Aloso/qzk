@@ -1,6 +1,11 @@
 <script lang="ts">
-	import type { Navigations } from '$lib/data'
-	import { localizeHref } from '$lib/paraglide/runtime'
+	import type { Navigations } from '#lib/data/index.js'
+	import { localizeHref } from '#lib/paraglide/runtime.js'
+	import { afterNavigate } from '$app/navigation'
+	import { fade } from 'svelte/transition'
+	import burgerClose from '../../../assets/burger-close.svg'
+	import burger from '../../../assets/burger.svg'
+	import logoBig from '../../../assets/logo-colorful.png'
 	import DesktopNav from './DesktopNav.svelte'
 	import MobileNav from './MobileNav.svelte'
 
@@ -11,36 +16,55 @@
 
 	let { url, links }: Props = $props()
 	let y = $state(0)
+	let mobileOpen = $state(false)
+
+	afterNavigate(() => {
+		mobileOpen = false
+	})
+
+	let showSmall = $derived(y > 20 && !mobileOpen)
 </script>
 
 <svelte:window bind:scrollY={y} />
 
-<header class:smaller={y > 10}>
-	<MobileNav {links} {url} />
-
+<header class="desktop">
 	<div class="header-i">
 		<a class="logo-link" href={localizeHref('/')}>
-			<img data-header-logo class="logo" src="/logo-colorful.png" alt="Queeres Zentrum Kassel" />
+			<img class="logo" src={logoBig} alt="Queeres Zentrum Kassel" />
 		</a>
 
 		<div class="header-ii">
 			<DesktopNav {links} {url} />
-
-			<button id="search-button" data-search-button>
-				<img src="/search.svg" alt="Suche" />
-			</button>
-			<button id="burger-menu-button">
-				<img src="/burger.svg" alt="Menü" />
-			</button>
 		</div>
 	</div>
+</header>
+
+<header class="mobile" class:mobileOpen>
+	{#if showSmall}
+		<a class="logo-text-link" href={localizeHref('/')} transition:fade>Queeres Zentrum Kassel</a>
+	{:else}
+		<a class="logo-link" href={localizeHref('/')}>
+			<img class="logo" src={logoBig} alt="Queeres Zentrum Kassel" transition:fade />
+		</a>
+	{/if}
+
+	<button class="mobile-nav-button search" onclick={() => window.postMessage({ type: 'search' })}>
+		<img src="/search.svg" alt="Suche" />
+	</button>
+	<button class="mobile-nav-button menu" onclick={() => (mobileOpen = !mobileOpen)}>
+		{#key mobileOpen}
+			<img src={mobileOpen ? burgerClose : burger} alt="Menü" transition:fade />
+		{/key}
+	</button>
+
+	<MobileNav {links} {url} smaller={y > 20 && !mobileOpen} open={mobileOpen} />
 </header>
 
 <style lang="scss">
 	@use 'sass:color';
 	@use '../../../routes/vars';
 
-	header {
+	.desktop {
 		font-size: 1.1rem;
 		line-height: 2rem;
 		letter-spacing: 0.03rem;
@@ -49,107 +73,133 @@
 		top: -182px;
 		transition: margin-bottom 0.5s;
 
-		@media (max-width: vars.$DESKTOP_BP) {
-			top: 0;
-
-			&.smaller {
-				margin-bottom: 51px;
-			}
-		}
-	}
-
-	.header-i {
-		position: relative;
-		padding-top: 2rem;
-		z-index: 2; // higher than <main>
-		background-color: vars.$COLOR_T0;
-		border-bottom: 2px solid vars.$COLOR_T2;
-		text-align: center;
-
-		@media (max-width: vars.$DESKTOP_BP) {
-			text-align: left;
-			display: flex;
-			padding: 0.6rem 0 0.6rem 1rem;
-			gap: 1rem;
-		}
-	}
-
-	.header-ii {
-		display: flex;
-		align-items: stretch;
-		max-width: 70rem;
-		padding: 10px 1rem 0;
-		box-sizing: border-box;
-		margin: 0 auto;
-	}
-
-	.logo-link {
-		display: block;
-		width: fit-content;
-		margin: 0 auto;
-
-		@media (max-width: vars.$DESKTOP_BP) {
-			margin: 0;
-		}
-	}
-
-	.logo {
-		display: block;
-		width: 50vw;
-		max-width: 270px;
-		aspect-ratio: 868 / 440;
-		transition: width 0.5s;
-
-		@media (max-width: vars.$DESKTOP_BP) {
-			width: 200px;
-			max-width: calc(100vw - 10rem);
-
-			.smaller & {
-				width: 100px;
-			}
-		}
-	}
-
-	#burger-menu-button,
-	#search-button {
-		display: none;
-	}
-
-	@media (max-width: vars.$DESKTOP_BP) {
 		.header-i {
 			position: relative;
+			padding-top: 2rem;
+			z-index: 2; // higher than <main>
+			background-color: vars.$COLOR_T0;
+			border-bottom: 2px solid vars.$COLOR_T2;
+			text-align: center;
 		}
 
 		.header-ii {
 			display: flex;
-			justify-content: space-evenly;
-			align-items: center;
-			margin: -0.4rem 0 -0.4rem auto;
-			padding: 0 1rem;
+			align-items: stretch;
+			max-width: 70rem;
+			padding: 10px 1rem 0;
+			box-sizing: border-box;
+			margin: 0 auto;
 		}
 
-		#burger-menu-button,
-		#search-button {
+		.logo-link {
 			display: block;
-			background-color: transparent;
-			width: 3rem;
-			height: 3rem;
-			margin: 0;
-			color: black;
-			border: none;
-			border-radius: 15px;
-			transition: background-color 0.2s;
+			width: fit-content;
+			margin: 0 auto;
+			position: relative;
+		}
 
-			img {
-				width: 1.5rem;
-				height: 1.5rem;
-				vertical-align: middle;
-			}
+		.logo {
+			display: block;
+			width: 50vw;
+			max-width: 270px;
+			aspect-ratio: 868 / 440;
+			transition: width 0.5s;
+		}
 
-			&:hover,
-			&:focus {
-				background-color: color.adjust(vars.$COLOR_T2, $lightness: +5%);
+		@media (max-width: vars.$DESKTOP_BP) {
+			display: none;
+		}
+	}
+
+	.mobile {
+		box-sizing: border-box;
+		font-size: 1.1rem;
+		line-height: 2rem;
+		letter-spacing: 0.03rem;
+		z-index: 2;
+		position: sticky;
+		height: calc(7rem + 2px);
+		top: -3rem;
+		gap: 1rem;
+		transition: margin-bottom 0.5s;
+		background-color: vars.$COLOR_T0;
+		border-bottom: 2px solid vars.$COLOR_T2;
+		display: none;
+		transition: top 0.2s;
+
+		&.mobileOpen {
+			top: 0;
+		}
+
+		.logo-link {
+			position: relative;
+			display: block;
+			width: min-content;
+			height: 6rem;
+			margin: 0.5rem 0 0.5rem 1rem;
+		}
+
+		.logo {
+			position: absolute;
+			height: 100%;
+			width: auto;
+		}
+
+		.logo-text-link {
+			display: block;
+			position: absolute;
+			bottom: 0;
+			left: 1rem;
+			right: 8rem;
+			height: 4rem;
+			line-height: 4rem;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			text-decoration: none;
+			color: vars.$COLOR_T5;
+			font-weight: 450;
+			letter-spacing: 0;
+		}
+
+		@media (max-width: vars.$DESKTOP_BP) {
+			display: block;
+		}
+	}
+
+	.mobile-nav-button {
+		position: fixed;
+		top: 0.5rem;
+		right: 1rem;
+		display: block;
+		background-color: transparent;
+		width: 3rem;
+		height: 3rem;
+		margin: 0;
+		padding: 0;
+		color: black;
+		border: none;
+		border-radius: 2rem;
+		transition: background-color 0.2s;
+
+		&.search {
+			right: 4.2rem;
+		}
+
+		img {
+			display: block;
+			width: 1.5rem;
+			height: 1.5rem;
+			margin: 0 auto;
+
+			&:nth-child(2) {
+				margin-top: -1.5rem;
 			}
+		}
+
+		&:hover,
+		&:focus {
+			background-color: color.adjust(vars.$COLOR_T2, $lightness: +5%);
 		}
 	}
 </style>

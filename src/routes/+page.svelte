@@ -1,12 +1,11 @@
 <script lang="ts">
-	import IgFeed from '$lib/components/IgFeed.svelte'
-	import ImportantInfo from '$lib/components/ImportantInfo.svelte'
-	import OpeningHours from '$lib/components/OpeningHours.svelte'
-	import CalendarView from '$lib/components/calendar/CalendarView.svelte'
-	import DayDetail from '$lib/components/calendar/DayDetail.svelte'
-	import EventViewSmall from '$lib/components/events/EventViewSmall.svelte'
-	import FeedbackForm from '$lib/components/feedback/FeedbackForm.svelte'
-	import { m } from '$lib/paraglide/messages'
+	import IgFeed from '#lib/components/IgFeed.svelte'
+	import OpeningHours from '#lib/components/OpeningHours.svelte'
+	import CalendarView from '#lib/components/calendar/CalendarView.svelte'
+	import DayDetail from '#lib/components/calendar/DayDetail.svelte'
+	import EventViewSmall from '#lib/components/events/EventViewSmall.svelte'
+	import FeedbackForm from '#lib/components/feedback/FeedbackForm.svelte'
+	import { m } from '#lib/paraglide/messages.js'
 	import type { Data } from './+page.server'
 	import BlogPostPreview from './blog/BlogPostPreview.svelte'
 
@@ -31,11 +30,6 @@
 	<section class="important">
 		<h2 class="sidebar-title">{m.home_opening_hours()}</h2>
 		<OpeningHours {...data.generalInfo} />
-
-		{#if data.generalInfo.importantInfo?.length}
-			<h2 class="sidebar-title">{m.home_important()}</h2>
-			<ImportantInfo {...data.generalInfo} />
-		{/if}
 	</section>
 
 	<section class="events">
@@ -111,6 +105,8 @@
 </div>
 
 <style lang="scss">
+	@use './vars.scss';
+
 	.layout {
 		display: grid;
 		grid-template:
@@ -122,6 +118,15 @@
 		@media (max-width: 78rem) {
 			grid-template: 'important' 'events' 'social-and-blog' / 1fr;
 			max-width: 44rem;
+		}
+	}
+
+	@media (max-width: vars.$DESKTOP_BP) {
+		:global(h2) {
+			font-size: calc(1.5rem + 0.4vw);
+		}
+		:global(.title-link) {
+			font-size: calc(1.2rem + 0.2vw);
 		}
 	}
 
@@ -177,28 +182,6 @@
 			margin-bottom: 1em;
 		}
 	}
-
-	/*
-	.add-event {
-		display: inline-block;
-		background-color: var(--color-theme);
-		color: white;
-		border: none;
-		margin: 0.5rem 0;
-		padding: 12px 18px;
-		border-radius: 15px;
-		font: inherit;
-		font-size: 1rem;
-		transition: background-color 0.2s;
-		animation: 1s fade-in;
-		text-decoration: none;
-
-		&:hover,
-		&:focus {
-			background-color: var(--color-link);
-		}
-	}
-	*/
 
 	.blog-posts {
 		display: flex;

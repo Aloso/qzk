@@ -2,7 +2,8 @@
 	display: block;
 	margin: 1rem 0;
 	padding: 1rem;
-	border: 2px solid #ddd;
+	border: 2px solid #c2d8fa;
+	background-color: #e8f7ff;
 	border-radius: 1rem;
 	text-decoration: none;
 	color: inherit;
@@ -26,10 +27,12 @@
 
 	p:first-child {
 		margin-top: 0;
+		text-box-trim: trim-start;
 	}
 
 	p:last-child {
 		margin-bottom: 0;
+		text-box-trim: trim-end;
 	}
 }
 
