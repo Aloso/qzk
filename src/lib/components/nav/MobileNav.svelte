@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { Navigations } from '#lib/data/index.js'
-	import { m } from '#lib/paraglide/messages.js'
 	import { getLocale, localizeHref, setLocale } from '#lib/paraglide/runtime.js'
 	import { afterNavigate } from '$app/navigation'
 	import { page } from '$app/state'
@@ -68,14 +67,14 @@
 				</div>
 			{/each}
 
-			<div class="nav-group donation">
+			<!-- <div class="nav-group donation">
 				<div class="nav-row">
 					<a class="a nav-link fancy-glitter" href={localizeHref('/spende')}>
 						<i class="heart"></i>
 						{m.donations_button()}
 					</a>
 				</div>
-			</div>
+			</div> -->
 			<div class="nav-group">
 				<div class="nav-row">
 					<a
