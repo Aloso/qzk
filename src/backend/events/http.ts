@@ -25,6 +25,7 @@ export function getCredentials(request: Request): Credentials | undefined {
 }
 
 export function verifyCredentials({ user, password }: Credentials): boolean {
+	console.log(env)
 	const variable = `USER__${user}` as const
 	return variable in env && env[variable] === password
 }

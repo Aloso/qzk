@@ -1,0 +1,152 @@
+<script lang="ts">
+	import { localizeHref } from '#lib/paraglide/runtime.js'
+	import { page } from '$app/state'
+	import { onMount, type Snippet } from 'svelte'
+	import type { Data } from './+layout.server'
+
+	interface Props {
+		children: Snippet
+		data: Data
+	}
+
+	let { children, data }: Props = $props()
+
+	let currentMonthStart = new Date()
+	currentMonthStart.setDate(1)
+	currentMonthStart.setHours(12, 0, 0, 0)
+	let monthDate = currentMonthStart.toISOString().split('T')[0]
+
+	onMount(() => {
+		if (data.userRole) {
+			localStorage.loggedIn = 'true'
+		}
+	})
+</script>
+
+<div class="layout">
+	{#if data.userRole}
+		<nav>
+			<div class="user-info">
+				Angemeldet als <b>{data.username}</b>
+			</div>
+
+			<a class:active={page.route.id === '/admin/welcome'} href={localizeHref('/admin/welcome')}>
+				Mein Profil
+			</a>
+			<a href={localizeHref('/admin/events/draft/1')}>Event-Verwaltung</a>
+			<div class="submenu">
+				<a
+					class:active={page.url.pathname.startsWith('/admin/events/draft/')}
+					href={localizeHref('/admin/events/draft/1')}
+				>
+					Entwürfe
+				</a>
+				<a
+					class:active={page.url.pathname.startsWith('/admin/events/published/')}
+					href={localizeHref('/admin/events/published/1')}
+				>
+					Veröffentlicht
+				</a>
+				<a
+					class:active={page.url.pathname.startsWith('/admin/events/past/')}
+					href={localizeHref('/admin/events/past/1')}
+				>
+					Ehemalig
+				</a>
+				<a
+					class:active={page.url.pathname.startsWith('/admin/events/months/')}
+					href={localizeHref(`/admin/events/months/${monthDate}`)}
+				>
+					Nach Monat
+				</a>
+				<a
+					class:active={page.url.pathname.startsWith('/admin/events/archived/')}
+					href={localizeHref('/admin/events/archived/1')}
+				>
+					Papierkorb
+				</a>
+			</div>
+			<a class:active={page.route.id === '/admin/feedback'} href={localizeHref('/admin/feedback')}>
+				Feedback
+			</a>
+			<hr />
+			<a href={localizeHref('/admin/logout')} data-sveltekit-reload>Abmelden</a>
+		</nav>
+	{/if}
+
+	<main class:login={!data.userRole}>
+		{@render children()}
+	</main>
+</div>
+
+<style lang="scss">
+	@use '../vars';
+
+	.layout {
+		box-sizing: border-box;
+		display: flex;
+		gap: 2rem;
+		flex-direction: column;
+		width: 100%;
+		max-width: 82rem;
+		margin: 0 auto;
+		padding: 2rem;
+
+		@media (min-width: calc(vars.$DESKTOP_BP + 1px)) {
+			flex-direction: row;
+			align-items: start;
+		}
+	}
+
+	nav {
+		@media (min-width: calc(vars.$DESKTOP_BP + 1px)) {
+			width: 14rem;
+			border-bottom: 0;
+			border-right: 2px solid #ddd;
+			position: sticky;
+			top: 5rem;
+			overflow: auto;
+			padding-bottom: 0;
+			padding-right: 2rem;
+		}
+
+		.user-info {
+			margin: 0 0 0.5rem 0.5rem;
+		}
+
+		hr {
+			margin: 0.5rem 0.5rem;
+		}
+
+		a {
+			display: block;
+			padding: 0.33rem 0.5rem;
+			text-decoration: none;
+			transition: 0.2s;
+			border-radius: 0.33rem;
+
+			&:hover,
+			&:focus {
+				background-color: #ceebff;
+			}
+
+			&.active {
+				background-color: #ceebff;
+				font-weight: 600;
+			}
+		}
+
+		.submenu {
+			margin: 0 0 0 1rem;
+		}
+	}
+
+	main {
+		flex-grow: 1;
+
+		&.login {
+			max-width: 500px;
+			margin: 0 auto;
+		}
+	}
+</style>

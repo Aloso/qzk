@@ -1,12 +1,12 @@
 import { getAllEvents, getEventNumber } from '#backend/events/db.js'
 import type { EventDto, EventState, FullEventDto } from '#backend/events/event.js'
-import { tryAuthentication } from '#backend/events/http.js'
 import { wire2event, wire2time } from '#lib/events/convert.js'
 import { getEndOfTime, isSingleTimeBetween } from '#lib/events/intersections.js'
 import type { Event, Time, WithSubmitter } from '#lib/events/types.js'
 import { error } from '@sveltejs/kit'
+import * as z from 'zod'
 
-export interface Data {
+interface Data {
 	type: 'draft' | 'archived' | 'published' | 'past' | 'months'
 	page: number
 	maxPage: number
@@ -17,40 +17,44 @@ export interface Data {
 
 const limit = 24
 
-export async function load({ params, request }): Promise<Data> {
-	if (!tryAuthentication(request)) {
-		error(401, 'Keine Berechtigung')
+const paramsSchema = z.union([
+	z.object({
+		type: z.enum(['draft', 'archived', 'published', 'past']),
+		page: z.coerce.number().int().min(1),
+	}),
+	z.object({
+		type: z.literal('months'),
+		page: z.iso.date(),
+	}),
+])
+
+export async function load({ params, parent }): Promise<Data> {
+	const { userRole } = await parent()
+	if (userRole !== 'admin') error(401, 'Keine ausreichende Berechtigung')
+
+	const { type, page } = paramsSchema.parse(params)
+
+	if (type === 'months') {
+		const date = new Date(page)
+		const monthStart = +date
+		date.setMonth(date.getMonth() + 1)
+		const monthEnd = +date - 1
+
+		const { length, events } = await filterAndTransformEvents(
+			'public',
+			time => isSingleTimeBetween(time, monthStart, monthEnd),
+			(a, b) => getSortTimeEnd(b) - getSortTimeEnd(a),
+		)
+		return { type, page: 1, maxPage: 1, count: length, events, monthStart: page }
 	}
 
-	const type = params.type as string
-
-	switch (type) {
-		case 'draft':
-		case 'archived':
-		case 'published':
-		case 'past':
-		case 'months': {
-			const page = Number(params.page)
-			if (Number.isNaN(page) && params.type !== 'months') {
-				error(400, `Expected number in URL, got ${params.page}`)
-			}
-
-			const { length, events } = await getEvents(type, (page - 1) * limit, params.page)
-			if (type === 'months') {
-				return { type, page: 1, maxPage: 1, count: length, events, monthStart: params.page }
-			} else {
-				return { type, page, maxPage: Math.ceil(length / limit), count: length, events }
-			}
-		}
-		default:
-			error(400, 'Ungültige URL')
-	}
+	const { length, events } = await getEvents(type, (page - 1) * limit)
+	return { type, page, maxPage: Math.ceil(length / limit), count: length, events }
 }
 
 async function getEvents(
-	type: 'draft' | 'archived' | 'published' | 'past' | 'months',
+	type: 'draft' | 'archived' | 'published' | 'past',
 	start: number,
-	month: string,
 ): Promise<{ length: number; events: (Event & WithSubmitter)[] }> {
 	if (type === 'draft' || type === 'archived') {
 		const length = await getEventNumber(type)
@@ -64,25 +68,14 @@ async function getEvents(
 			(a, b) => getSortTime(a) - getSortTime(b),
 			start,
 		)
-	} else if (type === 'past') {
+	} else {
+		// past
 		const now = Date.now()
 		return filterAndTransformEvents(
 			'public',
 			time => getEndOfTime(time) <= now,
 			(a, b) => getSortTimeEnd(b) - getSortTimeEnd(a),
 			start,
-		)
-	} else {
-		// months
-		const date = new Date(month)
-		const monthStart = +date
-		date.setMonth(date.getMonth() + 1)
-		const monthEnd = +date - 1
-
-		return filterAndTransformEvents(
-			'public',
-			time => isSingleTimeBetween(time, monthStart, monthEnd),
-			(a, b) => getSortTimeEnd(b) - getSortTimeEnd(a),
 		)
 	}
 }

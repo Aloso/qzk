@@ -30,6 +30,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Feedback | Admin | QuZ</title>
+</svelte:head>
+
 <div>
 	<h1>Feedback</h1>
 
@@ -61,6 +65,10 @@
 </div>
 
 <style lang="scss">
+	h1 {
+		margin: 0;
+	}
+
 	.table-wrapper {
 		overflow: auto;
 	}

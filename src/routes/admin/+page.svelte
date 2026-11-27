@@ -1,12 +1,13 @@
 <script lang="ts">
-	import { goto } from '$app/navigation'
 	import { localizeHref } from '#lib/paraglide/runtime.js'
+	import { goto } from '$app/navigation'
 	import { onMount } from 'svelte'
 
 	let username = $state('')
 	let password = $state('')
 	let submitted = $state(false)
 	let loginFailed = $state(false)
+	let redirectTo = $state<string>()
 
 	function submit(e: SubmitEvent) {
 		if (username === '' || password === '') {
@@ -25,14 +26,13 @@
 		if (url.searchParams.get('m') === 'loginFailed') {
 			loginFailed = true
 			delete localStorage.loggedIn
-		} else if (url.searchParams.get('m') === 'loginSuccessful') {
-			localStorage.loggedIn = 'true'
-			goto(localizeHref('/admin/events/draft/1'), { replaceState: true })
 		} else if (url.searchParams.get('m') === 'loggedOut') {
 			delete localStorage.loggedIn
 		} else if (localStorage.loggedIn) {
-			goto(localizeHref('/admin/events/draft/1'), { replaceState: true })
+			goto(localizeHref('/admin/welcome'), { replaceState: true })
 		}
+
+		redirectTo = url.searchParams.get('from') ?? undefined
 	})
 </script>
 
@@ -60,6 +60,7 @@
 			class:error={submitted && password === ''}
 		/>
 	</label>
+	<input type="hidden" name="redirectTo" value={redirectTo} />
 	<button type="submit" class:error={submitted && (username === '' || password === '')}>
 		Anmelden
 	</button>

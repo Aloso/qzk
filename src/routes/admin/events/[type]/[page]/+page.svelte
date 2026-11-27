@@ -1,24 +1,18 @@
 <script lang="ts">
-	import { goto, refreshAll } from '$app/navigation'
 	import MonthNav from '#lib/components/calendar/MonthNav.svelte'
 	import EventViewSmall from '#lib/components/events/EventViewSmall.svelte'
 	import Pagination from '#lib/components/Pagination.svelte'
-	import TabBar from '#lib/components/TabBar.svelte'
-	import { onMount } from 'svelte'
-	import type { Data } from './+page.server'
 	import { localizeHref } from '#lib/paraglide/runtime.js'
+	import { goto, refreshAll } from '$app/navigation'
+	import { onMount } from 'svelte'
+	import type { PageData } from './$types'
 
 	interface Props {
-		data: Data
+		data: PageData
 	}
 
 	let { data }: Props = $props()
 	let monthStart = $derived(data.monthStart ? new Date(data.monthStart) : new Date())
-
-	let currentMonthStart = new Date()
-	currentMonthStart.setDate(1)
-	currentMonthStart.setHours(12, 0, 0, 0)
-	let monthDate = currentMonthStart.toISOString().split('T')[0]
 
 	onMount(() => {
 		const listener = () => {
@@ -33,20 +27,22 @@
 </script>
 
 <svelte:head>
-	<title>Admin: Veranstaltungen | Queeres Zentrum Kassel</title>
+	<title>Veranstaltungen | Admin | QuZ</title>
 </svelte:head>
 
-<h1>Veranstaltungen</h1>
-<TabBar
-	urls={[
-		[localizeHref('/admin/events/draft/1'), 'draft', 'Entwürfe'],
-		[localizeHref('/admin/events/published/1'), 'published', 'Öffentlich'],
-		[localizeHref('/admin/events/past/1'), 'past', 'Ehemalig'],
-		[localizeHref(`/admin/events/months/${monthDate}`), 'months', 'Nach Monat'],
-		[localizeHref('/admin/events/archived/1'), 'archived', 'Papierkorb'],
-	]}
-	active={data.type}
-/>
+<h1>
+	{data.type === 'archived'
+		? 'Papierkorb'
+		: data.type === 'draft'
+			? 'Entwürfe'
+			: data.type === 'published'
+				? 'Veröffentlicht'
+				: data.type === 'past'
+					? 'Ehemalig'
+					: data.type === 'months'
+						? 'Nach Monat'
+						: ''}
+</h1>
 
 <div>
 	{#if data.type === 'months'}
@@ -86,7 +82,7 @@
 
 <style lang="scss">
 	h1 {
-		margin-bottom: 0;
+		margin: 0;
 	}
 
 	.event-grid {

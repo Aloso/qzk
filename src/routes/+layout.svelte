@@ -18,6 +18,7 @@
 
 	interface Props {
 		data: {
+			wide: boolean
 			navigations: Navigations
 			importantInfo?: {
 				de?: string[]
@@ -78,9 +79,13 @@
 		<ImportantInfo info={importantInfo} />
 	{/if}
 
-	<main>
+	{#if data.wide}
 		{@render children()}
-	</main>
+	{:else}
+		<main>
+			{@render children()}
+		</main>
+	{/if}
 
 	<Footer links={data.navigations.footer} />
 
