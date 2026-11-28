@@ -1,5 +1,5 @@
+import { getUserWithPassword, type User } from '#backend/user.ts'
 import { error } from '@sveltejs/kit'
-import { env } from 'cloudflare:workers'
 import { parseState } from './event'
 
 interface Credentials {
@@ -7,10 +7,10 @@ interface Credentials {
 	password: string
 }
 
-export function tryAuthentication(request: Request): boolean {
+export async function tryAuthentication(request: Request): Promise<boolean> {
 	const credentials = getCredentials(request)
 	if (!credentials) return false
-	return verifyCredentials(credentials)
+	return (await verifyCredentials(credentials)) !== null
 }
 
 export function getCredentials(request: Request): Credentials | undefined {
@@ -24,10 +24,8 @@ export function getCredentials(request: Request): Credentials | undefined {
 	return { user, password }
 }
 
-export function verifyCredentials({ user, password }: Credentials): boolean {
-	console.log(env)
-	const variable = `USER__${user}` as const
-	return variable in env && env[variable] === password
+export async function verifyCredentials({ user, password }: Credentials): Promise<User | null> {
+	return getUserWithPassword(user, password)
 }
 
 function getCookie(cookieString: string | null): string | undefined {

@@ -59,12 +59,17 @@ type ValidFieldName<Fields extends readonly unknown[], Schema extends z.ZodType>
 	? ExtractFieldName<Fields[number]>
 	: keyof z.input<Schema> & string
 
-type Field<Schema extends z.ZodType> =
-	z.input<Schema> extends Record<infer K, any> ? (K & string) | readonly [string, string] : never
+type Field<Schema extends z.ZodType> = (keyof z.input<Schema> & string) | readonly [string, string]
 
 type QueryResult<Schema extends z.ZodType, Fields extends readonly Field<Schema>[]> = Pick<
 	z.output<Schema>,
 	keyof z.output<Schema> & ValidFieldName<Fields, Schema>
+> &
+	Record<Exclude<ValidFieldName<Fields, Schema>, keyof z.output<Schema>>, unknown>
+
+type RawQueryResult<Schema extends z.ZodType, Fields extends readonly Field<Schema>[]> = Pick<
+	z.input<Schema>,
+	keyof z.input<Schema> & ValidFieldName<Fields, Schema>
 > &
 	Record<Exclude<ValidFieldName<Fields, Schema>, keyof z.output<Schema>>, unknown>
 
@@ -156,7 +161,7 @@ class Query<Schema extends z.ZodType, const Fields extends readonly Field<Schema
 		return this
 	}
 
-	public build() {
+	public build(db: D1Database) {
 		const params: (string | number | null | ArrayBuffer)[] = []
 		const cols = this.fields.length
 			? this.fields.flatMap(c => (typeof c === 'string' ? [quote(c)] : `${c[0]} AS ${quote(c[1])}`))
@@ -193,36 +198,36 @@ class Query<Schema extends z.ZodType, const Fields extends readonly Field<Schema
 			}
 		}
 
-		return { params, sql }
+		return db.prepare(sql).bind(...params)
 	}
 
-	public async first(d1: D1Database): Promise<QueryResult<Schema, Fields> | null> {
-		const { params, sql } = this.build()
-		const row = await d1
-			.prepare(sql)
-			.bind(...params)
-			.first()
-		return row ? (this.parseRow(row) as QueryResult<Schema, Fields>) : null
+	public async first(db: D1Database): Promise<QueryResult<Schema, Fields> | null> {
+		const row = await this.build(db).first()
+		return row ? this.parseRaw(row as any) : null
 	}
 
-	public async all(d1: D1Database): Promise<D1Result<QueryResult<Schema, Fields>>> {
-		const { params, sql } = this.build()
-		const response = await d1
-			.prepare(sql)
-			.bind(...params)
-			.all()
+	public async firstRaw(db: D1Database): Promise<RawQueryResult<Schema, Fields> | null> {
+		return this.build(db).first()
+	}
+
+	public async all(db: D1Database): Promise<D1Result<QueryResult<Schema, Fields>>> {
+		const response = await this.build(db).all()
 		return {
 			...response,
-			results: response.results.map(row => this.parseRow(row)) as any,
+			results: response.results.map(row => this.parseRaw(row as any)),
 		}
 	}
 
-	private parseRow(row: Record<string, unknown>) {
+	public async allRaw(db: D1Database): Promise<D1Result<RawQueryResult<Schema, Fields>>> {
+		return this.build(db).all()
+	}
+
+	public parseRaw(row: RawQueryResult<Schema, Fields>): QueryResult<Schema, Fields> {
 		const parsed = this.partial.parse(row) as Record<string, unknown>
 		for (const f of this.fields) {
-			if (typeof f !== 'string') parsed[f[1]] = row[f[1]]
+			if (typeof f !== 'string') parsed[f[1]] = row[f[1] as keyof RawQueryResult<Schema, Fields>]
 		}
-		return parsed
+		return parsed as QueryResult<Schema, Fields>
 	}
 }
 
@@ -235,7 +240,7 @@ class Update<Schema extends z.ZodType> {
 		private readonly fields: Partial<z.output<Schema>>,
 	) {}
 
-	public build(returning: boolean) {
+	public build(db: D1Database, returning: boolean) {
 		const fields = this.serialize(this.fields)
 
 		const where = this.primaryKey.map(k => [k, fields[k]] as const)
@@ -249,15 +254,11 @@ class Update<Schema extends z.ZodType> {
 			.join(', ')}\nWHERE ${where.map(([k]) => `${quote(k)} = ?`).join(' AND ')}`
 		if (returning) sql += ' RETURNING *'
 
-		return { sql, params }
+		return db.prepare(sql).bind(...params)
 	}
 
 	public async run(db: D1Database) {
-		const { sql, params } = this.build(false)
-		const response = await db
-			.prepare(sql)
-			.bind(...params)
-			.run()
+		const response = await this.build(db, false).run()
 		if (response.error) {
 			throw new Error(response.error)
 		}
@@ -265,11 +266,7 @@ class Update<Schema extends z.ZodType> {
 	}
 
 	public async run_returning(db: D1Database): Promise<z.output<Schema>> {
-		const { sql, params } = this.build(true)
-		const response = await db
-			.prepare(sql)
-			.bind(...params)
-			.run()
+		const response = await this.build(db, true).run()
 		if (response.error || !response.results[0]) {
 			throw new Error(response.error ?? 'nothing was updated')
 		}
@@ -285,7 +282,7 @@ class Insert<Schema extends z.ZodType> {
 		private readonly fields: z.output<Schema>,
 	) {}
 
-	public build(returning: boolean) {
+	public build(db: D1Database, returning: boolean) {
 		const entries = Object.entries(this.serialize(this.fields)).filter(([, v]) => v !== undefined)
 
 		let sql =
@@ -295,15 +292,11 @@ class Insert<Schema extends z.ZodType> {
 					`VALUES (${entries.map(() => '?').join(', ')})`
 		if (returning) sql += '\nRETURNING *'
 
-		return { sql, params: entries.map(([, v]) => toD1(v as D1Value)) }
+		return db.prepare(sql).bind(...entries.map(([, v]) => toD1(v as D1Value)))
 	}
 
 	public async run(db: D1Database) {
-		const { sql, params } = this.build(false)
-		const response = await db
-			.prepare(sql)
-			.bind(...params)
-			.run()
+		const response = await this.build(db, false).run()
 		if (response.error) {
 			throw new Error(response.error)
 		}
@@ -311,11 +304,7 @@ class Insert<Schema extends z.ZodType> {
 	}
 
 	public async run_returning(db: D1Database): Promise<z.output<Schema>> {
-		const { sql, params } = this.build(true)
-		const response = await db
-			.prepare(sql)
-			.bind(...params)
-			.run()
+		const response = await this.build(db, true).run()
 		if (response.error || !response.results[0]) {
 			throw new Error(response.error ?? 'nothing was inserted')
 		}
@@ -333,21 +322,17 @@ class Delete<
 		private readonly key: Pick<z.input<Schema>, PK>,
 	) {}
 
-	public build() {
+	public build(db: D1Database) {
 		const values = this.primaryKey.map(k => this.key[k] as D1Value | undefined)
 
 		const sql =
 			`DELETE FROM ${quote(this.table)}\n` +
 			`WHERE ${this.primaryKey.map(k => `${quote(k)} = ?`).join(' AND ')}`
-		return { sql, params: values.map(toD1) }
+		return db.prepare(sql).bind(...values.map(toD1))
 	}
 
 	public async run(db: D1Database) {
-		const { sql, params } = this.build()
-		const response = await db
-			.prepare(sql)
-			.bind(...params)
-			.run()
+		const response = await this.build(db).run()
 		if (response.error) {
 			throw new Error(response.error)
 		}

@@ -1,4 +1,3 @@
-import { tryAuthentication } from '#backend/events/http.js'
 import { getAllFeedback, type DbFeedback } from '#backend/feedback.js'
 import { error } from '@sveltejs/kit'
 
@@ -6,10 +5,9 @@ export interface Data {
 	feedback: DbFeedback[]
 }
 
-export async function load({ request }): Promise<Data> {
-	if (!tryAuthentication(request)) {
-		error(401, 'Keine Berechtigung')
-	}
+export async function load({ parent }): Promise<Data> {
+	const { userRoles } = await parent()
+	if (!userRoles?.includes('admin')) error(401, 'Keine ausreichende Berechtigung')
 
 	const feedback = await getAllFeedback('v1')
 

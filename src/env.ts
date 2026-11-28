@@ -8,6 +8,8 @@ export const variables = defineEnvVars({
 
 	STRIPE_SECRET_KEY: {},
 
+	PW_PEPPER: {},
+
 	CONTACT_FORM_RECIPIENT: { static: true },
 	SMTP_USERNAME: { static: true },
 	SMTP_PASSWORD: { static: true },

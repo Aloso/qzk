@@ -29,8 +29,8 @@ const paramsSchema = z.union([
 ])
 
 export async function load({ params, parent }): Promise<Data> {
-	const { userRole } = await parent()
-	if (userRole !== 'admin') error(401, 'Keine ausreichende Berechtigung')
+	const { userRoles } = await parent()
+	if (!userRoles?.includes('admin')) error(401, 'Keine ausreichende Berechtigung')
 
 	const { type, page } = paramsSchema.parse(params)
 

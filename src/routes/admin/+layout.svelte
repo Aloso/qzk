@@ -17,64 +17,75 @@
 	let monthDate = currentMonthStart.toISOString().split('T')[0]
 
 	onMount(() => {
-		if (data.userRole) {
+		if (data.userRoles) {
 			localStorage.loggedIn = 'true'
 		}
 	})
 </script>
 
 <div class="layout">
-	{#if data.userRole}
+	{#if data.userRoles}
 		<nav>
 			<div class="user-info">
-				Angemeldet als <b>{data.username}</b>
+				Angemeldet als <b>{data.userName}</b>
 			</div>
 
 			<a class:active={page.route.id === '/admin/welcome'} href={localizeHref('/admin/welcome')}>
 				Mein Profil
 			</a>
-			<a href={localizeHref('/admin/events/draft/1')}>Event-Verwaltung</a>
-			<div class="submenu">
+			{#if data.userRoles.includes('userManager')}
+				<a href={localizeHref('/admin/manage-users')}>User verwalten</a>
+			{/if}
+			{#if data.userRoles.includes('organizer')}
+				<a href={localizeHref('/admin/my-events')}>Meine Veranstaltungen</a>
+			{/if}
+			{#if data.userRoles.includes('admin')}
+				<a href={localizeHref('/admin/events/draft/1')}>Event-Verwaltung</a>
+				<div class="submenu">
+					<a
+						class:active={page.url.pathname.startsWith('/admin/events/draft/')}
+						href={localizeHref('/admin/events/draft/1')}
+					>
+						Entwürfe
+					</a>
+					<a
+						class:active={page.url.pathname.startsWith('/admin/events/published/')}
+						href={localizeHref('/admin/events/published/1')}
+					>
+						Veröffentlicht
+					</a>
+					<a
+						class:active={page.url.pathname.startsWith('/admin/events/past/')}
+						href={localizeHref('/admin/events/past/1')}
+					>
+						Ehemalig
+					</a>
+					<a
+						class:active={page.url.pathname.startsWith('/admin/events/months/')}
+						href={localizeHref(`/admin/events/months/${monthDate}`)}
+					>
+						Nach Monat
+					</a>
+					<a
+						class:active={page.url.pathname.startsWith('/admin/events/archived/')}
+						href={localizeHref('/admin/events/archived/1')}
+					>
+						Papierkorb
+					</a>
+				</div>
 				<a
-					class:active={page.url.pathname.startsWith('/admin/events/draft/')}
-					href={localizeHref('/admin/events/draft/1')}
+					class:active={page.route.id === '/admin/feedback'}
+					href={localizeHref('/admin/feedback')}
 				>
-					Entwürfe
+					Feedback
 				</a>
-				<a
-					class:active={page.url.pathname.startsWith('/admin/events/published/')}
-					href={localizeHref('/admin/events/published/1')}
-				>
-					Veröffentlicht
-				</a>
-				<a
-					class:active={page.url.pathname.startsWith('/admin/events/past/')}
-					href={localizeHref('/admin/events/past/1')}
-				>
-					Ehemalig
-				</a>
-				<a
-					class:active={page.url.pathname.startsWith('/admin/events/months/')}
-					href={localizeHref(`/admin/events/months/${monthDate}`)}
-				>
-					Nach Monat
-				</a>
-				<a
-					class:active={page.url.pathname.startsWith('/admin/events/archived/')}
-					href={localizeHref('/admin/events/archived/1')}
-				>
-					Papierkorb
-				</a>
-			</div>
-			<a class:active={page.route.id === '/admin/feedback'} href={localizeHref('/admin/feedback')}>
-				Feedback
-			</a>
+			{/if}
 			<hr />
 			<a href={localizeHref('/admin/logout')} data-sveltekit-reload>Abmelden</a>
 		</nav>
 	{/if}
 
-	<main class:login={!data.userRole}>
+	<main class:login={!data.userRoles}>
 		{@render children()}
 	</main>
 </div>
@@ -99,6 +110,8 @@
 	}
 
 	nav {
+		flex-shrink: 0;
+
 		@media (min-width: calc(vars.$DESKTOP_BP + 1px)) {
 			width: 14rem;
 			border-bottom: 0;

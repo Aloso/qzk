@@ -34,8 +34,7 @@
 		{#if loggedIn}
 			<div class="link-section">
 				<div class="title">Admin</div>
-				<a href={localizeHref('/admin/events/draft/1')}>{m.footer_event_management()}</a>
-				<a href={localizeHref('/admin/feedback')}>{m.footer_feedback()}</a>
+				<a href={localizeHref('/admin/welcome')}>{m.footer_admin_section()}</a>
 				<a href={localizeHref('/admin/logout')}>{m.footer_logout()}</a>
 			</div>
 		{/if}

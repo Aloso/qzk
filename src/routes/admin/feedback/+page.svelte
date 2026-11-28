@@ -67,6 +67,7 @@
 <style lang="scss">
 	h1 {
 		margin: 0;
+		font-size: 2rem;
 	}
 
 	.table-wrapper {

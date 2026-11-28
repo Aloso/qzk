@@ -16,8 +16,8 @@
 	],
 	"header_search_authors": "Authors",
 
-	"footer_event_management": "Event Management",
-	"footer_feedback": "Feedback",
+	"footer_admin": "Admin",
+	"footer_admin_section": "Go to admin area",
 	"footer_logout": "Logout",
 
 	"error": "Error",
