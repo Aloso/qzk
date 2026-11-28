@@ -76,13 +76,13 @@ export const createUser = form(
 			)
 		}
 
-		const htmlBody = `Hallo ${user.name},
+		const htmlBody = `Hallo ${name},
 
-für Dich wurde ein Account auf <a href="https://queereszentrumkassel.de">queereszentrumkassel.de</a> erstellt. Mit diesem Accounts kannst du Veranstaltungen veröffentlichen, bearbeiten und löschen.
+für Dich wurde ein Account auf <a href="https://queereszentrumkassel.de">queereszentrumkassel.de</a> erstellt. Mit diesem Account kannst Du Veranstaltungen veröffentlichen, bearbeiten und löschen.
 
 Um den Account freizuschalten, öffne bitte folgenden Link:
 
-<b><a href="https://queereszentrumkassel.de/admin/register?user=${escapeHtml(user.name)}&token=${escapeHtml(token)}" style="font-size:20px">Account freischalten</a></b>`
+<b><a href="https://queereszentrumkassel.de/admin/register?user=${escapeHtml(name)}&token=${escapeHtml(token)}" style="font-size:20px">Account freischalten</a></b>`
 			.split('\n\n')
 			.map(p => `<p style="font-size:16px;margin:0 0 14px 0;white-space:pre-wrap">${p}</p>`)
 			.join('\n')
@@ -91,14 +91,14 @@ Um den Account freizuschalten, öffne bitte folgenden Link:
 		await mailer.send({
 			from: { name: 'Queeres Zentrum Kassel', email: 'website@queereszentrumkassel.de' },
 			reply: { name: 'Queeres Zentrum Kassel', email: CONTACT_FORM_RECIPIENT },
-			to: user.email,
+			to: email,
 			subject: 'Dein Account beim Queeren Zentrum',
 			html: `<!DOCTYPE html>
 <html>
 <body style="font-family: Segoe UI, Roboto, sans-serif; font-size: 14px;">
   ${htmlBody}
   <div style="opacity: 0.7; margin: 28px 0 0 0">Queeres Zentrum Kassel</div>
-  <div style="opacity: 0.7; margin: 14px 0 0 0">Falls du diese E-Mail irrtümlich erhalten hast, informiere uns bitte darüber, indem du auf die E-Mail antwortest. Vielen Dank!</div>
+  <div style="opacity: 0.7; margin: 14px 0 0 0">Falls Du diese E-Mail irrtümlich erhalten hast, informiere uns bitte darüber, indem Du auf die E-Mail antwortest. Vielen Dank!</div>
 </body>
 </html>`,
 		})
