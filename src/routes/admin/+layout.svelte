@@ -34,10 +34,20 @@
 				Mein Profil
 			</a>
 			{#if data.userRoles.includes('userManager')}
-				<a href={localizeHref('/admin/manage-users')}>User verwalten</a>
+				<a
+					class:active={page.route.id === '/admin/manage-users'}
+					href={localizeHref('/admin/manage-users')}
+				>
+					User verwalten
+				</a>
 			{/if}
 			{#if data.userRoles.includes('organizer')}
-				<a href={localizeHref('/admin/my-events')}>Meine Veranstaltungen</a>
+				<a
+					class:active={page.route.id === '/admin/my-events'}
+					href={localizeHref('/admin/my-events')}
+				>
+					Meine Veranstaltungen
+				</a>
 			{/if}
 			{#if data.userRoles.includes('admin')}
 				<a href={localizeHref('/admin/events/draft/1')}>Event-Verwaltung</a>
