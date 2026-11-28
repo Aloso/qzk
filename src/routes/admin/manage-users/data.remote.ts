@@ -80,12 +80,11 @@ export const createUser = form(
 
 für Dich wurde ein Account auf <a href="https://queereszentrumkassel.de">queereszentrumkassel.de</a> erstellt. Mit diesem Accounts kannst du Veranstaltungen veröffentlichen, bearbeiten und löschen.
 
-Um den Account freizuschalten, öffne bitte folgenden Link: <b><a href="https://queereszentrumkassel.de/admin/register?user=${escapeHtml(user.name)}&token=${escapeHtml(token)}">Account freischalten</a></b>`
+Um den Account freizuschalten, öffne bitte folgenden Link:
+
+<b><a href="https://queereszentrumkassel.de/admin/register?user=${escapeHtml(user.name)}&token=${escapeHtml(token)}" style="font-size:20px">Account freischalten</a></b>`
 			.split('\n\n')
-			.map(
-				p =>
-					`<p style="font-size:16px;margin:0 0 14px 0;white-space:pre-wrap">${escapeHtml(p)}</p>`,
-			)
+			.map(p => `<p style="font-size:16px;margin:0 0 14px 0;white-space:pre-wrap">${p}</p>`)
 			.join('\n')
 
 		const mailer = await createMailer()
