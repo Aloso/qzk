@@ -89,7 +89,7 @@ Um den Account freizuschalten, öffne bitte folgenden Link: <b><a href="https://
 			.join('\n')
 
 		const mailer = await createMailer()
-		mailer.send({
+		await mailer.send({
 			from: { name: 'Queeres Zentrum Kassel', email: 'website@queereszentrumkassel.de' },
 			reply: { name: 'Queeres Zentrum Kassel', email: CONTACT_FORM_RECIPIENT },
 			to: user.email,
