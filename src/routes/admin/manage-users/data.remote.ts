@@ -1,4 +1,8 @@
+import { createMailer } from '#backend/email.ts'
+import { getSecureRandomToken, hashPassword } from '#backend/passwords.ts'
 import { deleteUser, insertUser, login, updateUser } from '#backend/user.ts'
+import { escapeHtml } from '#lib/utils/sanitize.ts'
+import { CONTACT_FORM_RECIPIENT } from '$app/env/private'
 import { command, form, getRequestEvent } from '$app/server'
 import { error, invalid } from '@sveltejs/kit'
 import { v4 } from 'uuid'
@@ -53,20 +57,52 @@ export const createUser = form(
 			isUserManager ? ('userManager' as const) : undefined,
 		].filter(r => r !== undefined)
 
+		const token = getSecureRandomToken()
+		const pwHash = await hashPassword(token)
+
 		try {
-			return await insertUser({
+			await insertUser({
 				id: v4(),
 				name,
 				email,
 				emailPendingVerification: email,
 				created: new Date(),
 				roles,
+				pwHash,
 			})
 		} catch {
 			invalid(
 				'Der User konnte nicht erstellt werden, womöglich ist der Name oder die E-Mail-Adresse bereits vergeben!',
 			)
 		}
+
+		const htmlBody = `Hallo ${user.name},
+
+für Dich wurde ein Account auf <a href="https://queereszentrumkassel.de">queereszentrumkassel.de</a> erstellt. Mit diesem Accounts kannst du Veranstaltungen veröffentlichen, bearbeiten und löschen.
+
+Um den Account freizuschalten, öffne bitte folgenden Link: <b><a href="https://queereszentrumkassel.de/admin/register?user=${escapeHtml(user.name)}&token=${escapeHtml(token)}">Account freischalten</a></b>`
+			.split('\n\n')
+			.map(
+				p =>
+					`<p style="font-size:16px;margin:0 0 14px 0;white-space:pre-wrap">${escapeHtml(p)}</p>`,
+			)
+			.join('\n')
+
+		const mailer = await createMailer()
+		mailer.send({
+			from: { name: 'Queeres Zentrum Kassel', email: 'website@queereszentrumkassel.de' },
+			reply: { name: 'Queeres Zentrum Kassel', email: CONTACT_FORM_RECIPIENT },
+			to: user.email,
+			subject: 'Dein Account beim Queeren Zentrum',
+			html: `<!DOCTYPE html>
+<html>
+<body style="font-family: Segoe UI, Roboto, sans-serif; font-size: 14px;">
+  ${htmlBody}
+  <div style="opacity: 0.7; margin: 28px 0 0 0">Queeres Zentrum Kassel</div>
+  <div style="opacity: 0.7; margin: 14px 0 0 0">Falls du diese E-Mail irrtümlich erhalten hast, informiere uns bitte darüber, indem du auf die E-Mail antwortest. Vielen Dank!</div>
+</body>
+</html>`,
+		})
 	},
 )
 

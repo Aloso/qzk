@@ -4,6 +4,10 @@ const ITERATIONS = 100_000 // Maximum allowed by Cloudflare Workers
 const HASH_ALGO = 'SHA-256'
 const KEY_LENGTH = 256 // bits
 
+export function getSecureRandomToken() {
+	return bufToHex(crypto.getRandomValues(new Uint8Array(128)).buffer)
+}
+
 function bufToHex(buffer: ArrayBufferLike): string {
 	return [...new Uint8Array(buffer)].map(b => b.toString(16).padStart(2, '0')).join('')
 }

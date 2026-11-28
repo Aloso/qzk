@@ -13,7 +13,7 @@ export async function load({ request, url, route }): Promise<Data> {
 
 	const user = await login(request)
 	if (!user) {
-		if (route.id === '/admin') {
+		if (route.id === '/admin' || route.id === '/admin/register') {
 			return { userName: '' }
 		} else {
 			redirect(307, `/admin?from=${encodeURIComponent(url.pathname + url.search)}`)
