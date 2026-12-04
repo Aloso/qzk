@@ -16,7 +16,7 @@ export const postFeedback = form(feedbackSchema, async feedback => {
 	const feedbackId = await addFeedback('v1', feedback)
 
 	cookies.set('feedback_v1', JSON.stringify({ id: feedbackId, date: Date.now() }), {
-		maxAge: 365 * 24 * 60 * 60, // 1 year
+		maxAge: 7 * 24 * 60 * 60, // 7 days
 		path: '/',
 		sameSite: 'strict',
 		httpOnly: true,

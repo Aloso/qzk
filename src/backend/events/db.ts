@@ -1,3 +1,4 @@
+import type { WithSubmitter } from '#lib/events/types.ts'
 import type { D1Result } from '@cloudflare/workers-types'
 import { error } from '@sveltejs/kit'
 import { env } from 'cloudflare:workers'
@@ -24,7 +25,7 @@ export async function getEventNumber(state: EventState): Promise<number> {
 export async function getAllEvents(
 	options: GetAllEventsOptions,
 	state: EventState,
-): Promise<EventDto[]> {
+): Promise<(EventDto & WithSubmitter)[]> {
 	if (options.limit) {
 		const query = 'SELECT * FROM events_migration WHERE state = ? LIMIT ? OFFSET ?'
 		const { results } = await env.DB.prepare(query)
@@ -39,7 +40,7 @@ export async function getAllEvents(
 }
 
 /** Returns the event identified by the given key, if it has the given state */
-export async function getEvent(key: string, state?: EventState): Promise<EventDto> {
+export async function getEvent(key: string, state?: EventState): Promise<EventDto & WithSubmitter> {
 	let result: DbEvent | null
 	if (state) {
 		const query = 'SELECT * FROM events_migration WHERE id = ? AND state = ?'

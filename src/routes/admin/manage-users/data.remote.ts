@@ -1,6 +1,14 @@
 import { createMailer } from '#backend/email.ts'
 import { getSecureRandomToken, hashPassword } from '#backend/passwords.ts'
-import { deleteUser, insertUser, login, updateUser } from '#backend/user.ts'
+import {
+	canDeleteUser,
+	canEditProfile,
+	canEditRole,
+	canManageUsers,
+	unauthorized,
+	type Role,
+} from '#backend/permissions.ts'
+import { deleteUser, getUser, insertUser, login, updateUser, type User } from '#backend/user.ts'
 import { escapeHtml } from '#lib/utils/sanitize.ts'
 import { CONTACT_FORM_RECIPIENT } from '$app/env/private'
 import { command, form, getRequestEvent } from '$app/server'
@@ -13,20 +21,18 @@ export const changeUser = form(
 		id: z.uuid(),
 		name: z.string().trim().nonempty('Name darf nicht leer sein'),
 		email: z.email('Keine gültige E-Mail-Adresse'),
-		isAdmin: z.boolean().optional(),
-		isOrganizer: z.boolean().optional(),
+		isCoordinator: z.boolean().optional(),
+		isGroupLead: z.boolean().optional(),
 		isUserManager: z.boolean().optional(),
+		isWebmaster: z.boolean().optional(),
 	}),
-	async ({ id, name, email, isAdmin, isOrganizer, isUserManager }) => {
-		const user = await login(getRequestEvent().request)
-		if (!user) error(401, 'Authentifizierung notwendig')
-		if (!user.roles.includes('userManager')) error(401, 'Keine ausreichende Berechtigung')
+	async ({ id, name, email, ...roleSetters }) => {
+		const actor = await login(getRequestEvent().cookies)
+		const user = await getUser(id)
+		if (!user) error(400, 'User nicht gefunden')
+		if (!canEditProfile(actor, user)) unauthorized()
 
-		const roles: ('admin' | 'organizer' | 'userManager')[] = [
-			isAdmin ? ('admin' as const) : undefined,
-			isOrganizer ? ('organizer' as const) : undefined,
-			isUserManager ? ('userManager' as const) : undefined,
-		].filter(r => r !== undefined)
+		const roles = filterRoles(actor, roleSetters)
 
 		try {
 			return await updateUser({ id, name, email, roles })
@@ -42,21 +48,16 @@ export const createUser = form(
 	z.object({
 		name: z.string().trim().nonempty('Name darf nicht leer sein'),
 		email: z.email('Keine gültige E-Mail-Adresse'),
-		isAdmin: z.boolean().optional(),
-		isOrganizer: z.boolean().optional(),
+		isCoordinator: z.boolean().optional(),
+		isGroupLead: z.boolean().optional(),
 		isUserManager: z.boolean().optional(),
+		isWebmaster: z.boolean().optional(),
 	}),
-	async ({ name, email, isAdmin, isOrganizer, isUserManager }) => {
-		const user = await login(getRequestEvent().request)
-		if (!user) error(401, 'Authentifizierung notwendig')
-		if (!user.roles.includes('userManager')) error(401, 'Keine ausreichende Berechtigung')
+	async ({ name, email, ...roleSetters }) => {
+		const actor = await login(getRequestEvent().cookies)
+		if (!canManageUsers(actor)) unauthorized()
 
-		const roles: ('admin' | 'organizer' | 'userManager')[] = [
-			isAdmin ? ('admin' as const) : undefined,
-			isOrganizer ? ('organizer' as const) : undefined,
-			isUserManager ? ('userManager' as const) : undefined,
-		].filter(r => r !== undefined)
-
+		const roles = filterRoles(actor, roleSetters)
 		const token = getSecureRandomToken()
 		const pwHash = await hashPassword(token)
 
@@ -106,9 +107,33 @@ Um den Account freizuschalten, öffne bitte folgenden Link:
 )
 
 export const removeUser = command(z.object({ userId: z.uuid() }), async ({ userId }) => {
-	const user = await login(getRequestEvent().request)
-	if (!user) error(401, 'Authentifizierung notwendig')
-	if (!user.roles.includes('userManager')) error(401, 'Keine ausreichende Berechtigung')
+	const actor = await login(getRequestEvent().cookies)
+	if (!canManageUsers(actor)) unauthorized()
+	const user = await getUser(userId)
+	if (!user) error(400, 'User nicht gefunden')
+	if (!canDeleteUser(actor, user)) unauthorized()
 
 	return deleteUser(userId)
 })
+
+interface RoleSetters {
+	isWebmaster?: boolean
+	isUserManager?: boolean
+	isCoordinator?: boolean
+	isGroupLead?: boolean
+}
+
+function filterRoles(
+	actor: User,
+	{ isWebmaster, isUserManager, isCoordinator, isGroupLead }: RoleSetters,
+): Role[] {
+	const roleRecord: Record<Role, boolean | undefined> = {
+		webmaster: isWebmaster,
+		userManager: isUserManager,
+		coordinator: isCoordinator,
+		groupLead: isGroupLead,
+	}
+	return Object.entries(roleRecord).flatMap(([role, enabled]) =>
+		enabled && canEditRole(actor, role as Role) ? (role as Role) : [],
+	)
+}

@@ -1,5 +1,4 @@
-import { getUserWithPassword, type User } from '#backend/user.ts'
-import { error } from '@sveltejs/kit'
+import { error, type Cookies } from '@sveltejs/kit'
 import { parseState } from './event'
 
 interface Credentials {
@@ -7,38 +6,16 @@ interface Credentials {
 	password: string
 }
 
-export async function tryAuthentication(request: Request): Promise<boolean> {
-	const credentials = getCredentials(request)
-	if (!credentials) return false
-	return (await verifyCredentials(credentials)) !== null
-}
-
-export function getCredentials(request: Request): Credentials | undefined {
-	const auth = request.headers.get('Authorization') ?? getCookie(request.headers.get('Cookie'))
-	const match = auth?.match(/^(?<user>[^@]*?)@(?<password>.*)$/)
+export function getCredentials(cookies: Cookies): Credentials | undefined {
+	const cookie = cookies.get('_qzkCred')
+	if (!cookie) return
+	const match = atob(cookie).match(/^(?<user>[^@]*?)@(?<password>.*)$/)
 	if (!match) {
 		return
 	}
 
 	const { user, password } = match.groups!
 	return { user, password }
-}
-
-export async function verifyCredentials({ user, password }: Credentials): Promise<User | null> {
-	return getUserWithPassword(user, password)
-}
-
-function getCookie(cookieString: string | null): string | undefined {
-	if (!cookieString) return
-
-	const match = cookieString.match(/_qzkCred=(.*?)(?:;|$)/)?.[1]
-	if (!match) return
-
-	try {
-		return atob(match)
-	} catch {
-		return
-	}
 }
 
 export function queryKey(receiver: Request | URLSearchParams) {

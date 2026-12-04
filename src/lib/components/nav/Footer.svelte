@@ -35,7 +35,7 @@
 			<div class="link-section">
 				<div class="title">Admin</div>
 				<a href={localizeHref('/admin/welcome')}>{m.footer_admin_section()}</a>
-				<a href={localizeHref('/admin/logout')}>{m.footer_logout()}</a>
+				<a href={localizeHref('/admin/logout')} data-sveltekit-reload>{m.footer_logout()}</a>
 			</div>
 		{/if}
 	</div>

@@ -1,6 +1,6 @@
+import { unauthorized } from '#backend/permissions.ts'
 import { login, updateUser, updateUserPassword } from '#backend/user.ts'
 import { form, getRequestEvent } from '$app/server'
-import { error } from '@sveltejs/kit'
 import * as z from 'zod'
 
 export const saveUser = form(
@@ -9,8 +9,8 @@ export const saveUser = form(
 		email: z.email('Keine gültige E-Mail-Adresse'),
 	}),
 	async ({ name, email }) => {
-		const user = await login(getRequestEvent().request)
-		if (!user) error(401, 'Authentifizierung notwendig')
+		const user = await login(getRequestEvent().cookies)
+		if (!user) unauthorized()
 
 		return updateUser({ ...user, name, email })
 	},
@@ -28,8 +28,8 @@ export const updatePassword = form(
 			path: ['repeatPassword'],
 		}),
 	async ({ oldPassword, newPassword }) => {
-		const user = await login(getRequestEvent().request, oldPassword)
-		if (!user) error(401, 'Authentifizierung notwendig')
+		const user = await login(getRequestEvent().cookies, oldPassword)
+		if (!user) unauthorized()
 
 		return updateUserPassword(user.id, newPassword)
 	},

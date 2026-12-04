@@ -1,11 +1,11 @@
-import { goto } from '$app/navigation'
 import type { EventDto } from '#backend/events/event.ts'
 import { localizeHref } from '#lib/paraglide/runtime.js'
+import { goto } from '$app/navigation'
 import { host } from '.'
 import { wire2event } from '../convert'
 import type { Event, WithSubmitter } from '../types'
 
-export async function fetchEventForAdmin(key: string): Promise<Event & WithSubmitter> {
+export async function fetchEvent(key: string): Promise<Event & WithSubmitter> {
 	const response = await fetch(`${host()}/event?key=${key}`)
 	if (!response.ok) {
 		if (response.status === 401) {

@@ -1,5 +1,5 @@
+import type { Cookies } from '@sveltejs/kit'
 import { env } from 'cloudflare:workers'
-import { v4 } from 'uuid'
 import * as z from 'zod'
 import { dbo } from './dbo'
 import { getCredentials } from './events/http'
@@ -13,8 +13,14 @@ export const userSchema = z.object({
 	created: z.int().pipe(z.coerce.date()),
 	roles: z
 		.string()
-		.transform(s => (s === '' ? [] : s.split(',')))
-		.pipe(z.enum(['admin', 'organizer', 'userManager', 'webmaster']).array()),
+		.transform(s =>
+			(s === '' ? [] : s.split(',')).map(dbRole => {
+				if (dbRole === 'admin') return 'coordinator'
+				else if (dbRole === 'organizer') return 'groupLead'
+				else return dbRole
+			}),
+		)
+		.pipe(z.enum(['coordinator', 'groupLead', 'userManager', 'webmaster']).array()),
 	pwHash: z
 		.string()
 		.nullable()
@@ -30,68 +36,30 @@ const userDbo = dbo('user', ['id'], userSchema, user => ({
 	created: user.created?.getTime(),
 }))
 
-export async function login(request: Request, password?: string) {
-	const credentials = getCredentials(request)
+export async function login(cookies: Cookies, password?: string): Promise<User | undefined> {
+	const credentials = getCredentials(cookies)
 	if (!credentials) return
 	return getUserWithPassword(credentials.user, password ?? credentials.password)
 }
 
-export async function initAdminUsers() {
-	const admins = await userDbo
-		.select(['count(*)', 'count'])
-		.where('roles', 'LIKE', '%admin%')
-		.first(env.DB)
-
-	if (admins?.count === 0) {
-		const envAdmins = (
-			await Promise.all(
-				Object.entries(env).map(async ([variable, value]) => {
-					if (variable.startsWith('USER__')) {
-						const name = variable.replace('USER__', '')
-						return [{ name, pwHash: await hashPassword(value as string) }]
-					}
-					return []
-				}),
-			)
-		).flat()
-
-		env.DB.batch(
-			envAdmins.map(admin =>
-				userDbo
-					.insert({
-						id: v4(),
-						name: admin.name,
-						email: `${v4()}@dummy.qzk.pages.dev`,
-						created: new Date(),
-						roles:
-							admin.name === 'Lu'
-								? ['webmaster', 'admin', 'userManager', 'organizer']
-								: admin.name === 'Fred'
-									? ['admin', 'userManager']
-									: ['admin'],
-						pwHash: admin.pwHash,
-					})
-					.build(env.DB, false),
-			),
-		)
-	}
-}
-
-export async function getUserWithPassword(name: string, password: string): Promise<User | null> {
+export async function getUserWithPassword(
+	name: string,
+	password: string,
+): Promise<User | undefined> {
 	const query = userDbo.select().where('name', '=', name)
 	const user = await query.firstRaw(env.DB)
-	if (!user) return null
+	if (!user) return
 
 	const isValid = await verifyPassword(user.pwHash!, password)
-	return isValid ? query.parseRaw(user) : null
+	return isValid ? query.parseRaw(user) : undefined
+}
+
+export async function getUser(id: string): Promise<User | null> {
+	return userDbo.select().where('id', '=', id).first(env.DB)
 }
 
 export async function listUsers(): Promise<User[]> {
-	const users = await userDbo
-		.select()
-		.where('roles', 'NOT LIKE', '%webmaster%') // make it impossible to modify/delete webmasters
-		.orderBy('name', 'ASC')
-		.all(env.DB)
+	const users = await userDbo.select().orderBy('name', 'ASC').all(env.DB)
 	return users.results
 }
 

@@ -1,9 +1,9 @@
 import { getAllEvents, getEventNumber } from '#backend/events/db.js'
 import type { EventDto, EventState, FullEventDto } from '#backend/events/event.js'
+import { canSeeAllEvents, unauthorized } from '#backend/permissions.js'
 import { wire2event, wire2time } from '#lib/events/convert.js'
 import { getEndOfTime, isSingleTimeBetween } from '#lib/events/intersections.js'
 import type { Event, Time, WithSubmitter } from '#lib/events/types.js'
-import { error } from '@sveltejs/kit'
 import * as z from 'zod'
 
 interface Data {
@@ -29,8 +29,8 @@ const paramsSchema = z.union([
 ])
 
 export async function load({ params, parent }): Promise<Data> {
-	const { userRoles } = await parent()
-	if (!userRoles?.includes('admin')) error(401, 'Keine ausreichende Berechtigung')
+	const { user } = await parent()
+	if (!canSeeAllEvents(user)) unauthorized()
 
 	const { type, page } = paramsSchema.parse(params)
 

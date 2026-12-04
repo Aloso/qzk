@@ -1,24 +1,25 @@
 <script lang="ts">
+	import { canEditProfile } from '#backend/permissions.js'
 	import type { User } from '#backend/user.ts'
 	import { refreshAll } from '$app/navigation'
 	import { changeUser, createUser, removeUser } from './data.remote'
 
 	let { data } = $props()
 
-	let selectedUser = $state<User>()
+	let changingUserId = $state<string>()
 	let creatingUser = $state(false)
 
 	const roleTranslations: Record<User['roles'][number], string> = {
-		admin: 'Admin',
-		organizer: 'Gruppenverantwortliche*r',
 		userManager: 'User-Verwaltung',
+		coordinator: 'Event-Verwaltung',
+		groupLead: 'Gruppenverantwortliche*r',
 		webmaster: 'Webmaster',
 	}
 
 	async function deleteSelectedUser() {
 		if (confirm('User wirklich endgültig löschen?')) {
-			await removeUser({ userId: selectedUser!.id })
-			selectedUser = undefined
+			await removeUser({ userId: changingUserId! })
+			changingUserId = undefined
 			refreshAll()
 		}
 	}
@@ -47,9 +48,28 @@
 				<tr>
 					<td>{user.created.toLocaleDateString()}</td>
 					<td>
-						<button type="button" class="name-button" onclick={() => (selectedUser = user)}>
+						{#if canEditProfile(data.user, user)}
+							<button
+								type="button"
+								class="name-button"
+								onclick={() => {
+									changingUserId = user.id
+									changeUser.fields.set({
+										id: user.id,
+										email: user.email.endsWith('@dummy.qzk.pages.dev') ? '' : user.email,
+										name: user.name,
+										isCoordinator: user.roles.includes('coordinator'),
+										isGroupLead: user.roles.includes('groupLead'),
+										isUserManager: user.roles.includes('userManager'),
+										isWebmaster: user.roles.includes('webmaster'),
+									})
+								}}
+							>
+								{user.name}
+							</button>
+						{:else}
 							{user.name}
-						</button>
+						{/if}
 					</td>
 					<td>{user.email.endsWith('@dummy.qzk.pages.dev') ? undefined : user.email}</td>
 					<td>
@@ -63,13 +83,13 @@
 	</table>
 </div>
 
-{#if selectedUser}
+{#if changingUserId}
 	<dialog
 		class="edit-modal"
 		onclick={e => {
 			if (e.target instanceof HTMLDialogElement) {
 				e.target.close()
-				selectedUser = undefined
+				changingUserId = undefined
 			}
 		}}
 		{@attach d => d.showModal()}
@@ -81,64 +101,53 @@
 					try {
 						if (await form.submit()) {
 							form.element.reset()
-							selectedUser = undefined
-							refreshAll()
+							changingUserId = undefined
+							await refreshAll()
 						}
 					} catch {
 						// do nothing
 					}
 				})}
 			>
-				<input {...changeUser.fields.id.as('hidden', selectedUser.id)} />
+				<input {...changeUser.fields.id.as('hidden', changingUserId)} />
 
 				<label for="name">Name:</label>
-				<input id="name" {...changeUser.fields.name.as('text', selectedUser.name)} />
+				<input id="name" {...changeUser.fields.name.as('text')} />
 				{#each changeUser.fields.name.issues() as issue (issue)}
 					<p class="error">{issue.message}</p>
 				{/each}
 
 				<label for="email">E-Mail-Adresse:</label>
-				<input
-					id="email"
-					{...changeUser.fields.email.as(
-						'email',
-						selectedUser.email.endsWith('@dummy.qzk.pages.dev') ? '' : selectedUser.email,
-					)}
-				/>
+				<input id="email" {...changeUser.fields.email.as('email')} />
 				{#each changeUser.fields.email.issues() as issue (issue)}
 					<p class="error">{issue.message}</p>
 				{/each}
 
 				<p>Rollen:</p>
 				<label>
-					<input
-						{...changeUser.fields.isAdmin.as('checkbox', selectedUser.roles.includes('admin'))}
-					/>
-					{roleTranslations.admin}
-				</label>
-
-				<label>
-					<input
-						{...changeUser.fields.isUserManager.as(
-							'checkbox',
-							selectedUser.roles.includes('userManager'),
-						)}
-					/>
+					<input {...changeUser.fields.isUserManager.as('checkbox')} />
 					{roleTranslations.userManager}
 				</label>
 
 				<label>
-					<input
-						{...changeUser.fields.isOrganizer.as(
-							'checkbox',
-							selectedUser.roles.includes('organizer'),
-						)}
-					/>
-					{roleTranslations.organizer}
+					<input {...changeUser.fields.isCoordinator.as('checkbox')} />
+					{roleTranslations.coordinator}
 				</label>
 
+				<label>
+					<input {...changeUser.fields.isGroupLead.as('checkbox')} />
+					{roleTranslations.groupLead}
+				</label>
+
+				{#if data.user?.roles.includes('webmaster')}
+					<label>
+						<input {...changeUser.fields.isWebmaster.as('checkbox')} />
+						{roleTranslations.webmaster}
+					</label>
+				{/if}
+
 				<div class="dialog-controls">
-					<button type="button" class="form-button" onclick={() => (selectedUser = undefined)}>
+					<button type="button" class="form-button" onclick={() => (changingUserId = undefined)}>
 						Abbruch
 					</button>
 					<button type="button" class="form-button delete" onclick={deleteSelectedUser}>
@@ -197,8 +206,8 @@
 
 				<p>Rollen:</p>
 				<label>
-					<input {...createUser.fields.isAdmin.as('checkbox', false)} />
-					{roleTranslations.admin}
+					<input {...createUser.fields.isCoordinator.as('checkbox', false)} />
+					{roleTranslations.coordinator}
 				</label>
 
 				<label>
@@ -207,9 +216,16 @@
 				</label>
 
 				<label>
-					<input {...createUser.fields.isOrganizer.as('checkbox', false)} />
-					{roleTranslations.organizer}
+					<input {...createUser.fields.isGroupLead.as('checkbox', false)} />
+					{roleTranslations.groupLead}
 				</label>
+
+				{#if data.user?.roles.includes('webmaster')}
+					<label>
+						<input {...createUser.fields.isWebmaster.as('checkbox', false)} />
+						{roleTranslations.webmaster}
+					</label>
+				{/if}
 
 				<div class="dialog-controls">
 					<button type="button" class="form-button" onclick={() => (creatingUser = false)}>

@@ -1,13 +1,14 @@
 import { getEvent } from '#backend/events/db.js'
+import { limitEventForUser } from '#backend/permissions.js'
+import { login } from '#backend/user.js'
 import { wire2event } from '#lib/events/convert.js'
-import type { Event } from '#lib/events/types.js'
 
-export async function load({ params }): Promise<Event> {
+export async function load({ params, cookies }) {
+	const user = await login(cookies)
 	const event = await getEvent(params.id)
 
-	// we assume the user is not authorized to see this
-	delete event.submitter
-	delete event.orgaNotes
-
-	return wire2event<object>(event)
+	return {
+		event: wire2event<object>(limitEventForUser(user, event)),
+		user,
+	}
 }

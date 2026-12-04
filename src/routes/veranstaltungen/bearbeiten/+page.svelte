@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { goto } from '$app/navigation'
 	import type { EventState } from '#backend/events/event.ts'
 	import PlanningFormProfesh from '#lib/components/planning-form/PlanningFormProfesh.svelte'
-	import { fetchEventForAdmin, updateEvent } from '#lib/events/eventApi/index.js'
+	import { fetchEvent, updateEvent } from '#lib/events/eventApi/index.js'
 	import type { Event, WithSubmitter } from '#lib/events/types.js'
 	import { createEventPlanningDefaults } from '#lib/hooks/createEventPlanningDefaults.svelte.js'
 	import { m } from '#lib/paraglide/messages.js'
 	import { localizeHref } from '#lib/paraglide/runtime.js'
+	import { goto } from '$app/navigation'
 	import { error } from '@sveltejs/kit'
 	import { onMount } from 'svelte'
 
@@ -30,7 +30,7 @@
 		evState = (params.get('state') as EventState) ?? 'draft'
 		const key = params.get('key') ?? error(404)
 
-		event = await fetchEventForAdmin(key)
+		event = await fetchEvent(key)
 		defaults.setToDraft(event)
 	})
 

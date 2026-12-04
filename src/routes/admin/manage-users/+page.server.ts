@@ -1,11 +1,12 @@
+import { canManageUsers, canSeeUser, unauthorized } from '#backend/permissions.js'
 import { listUsers } from '#backend/user.ts'
-import { error } from '@sveltejs/kit'
 
 export async function load({ parent }) {
-	const { userRoles } = await parent()
-	if (!userRoles?.includes('userManager')) error(401, 'Keine ausreichende Berechtigung')
+	const { user } = await parent()
+	if (!canManageUsers(user)) unauthorized()
 
-	return {
-		users: await listUsers(),
-	}
+	const users = await listUsers()
+	const filtered = users.filter(u => canSeeUser(user, u))
+
+	return { users: filtered }
 }

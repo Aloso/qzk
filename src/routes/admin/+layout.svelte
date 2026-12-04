@@ -17,23 +17,23 @@
 	let monthDate = currentMonthStart.toISOString().split('T')[0]
 
 	onMount(() => {
-		if (data.userRoles) {
+		if (data.user) {
 			localStorage.loggedIn = 'true'
 		}
 	})
 </script>
 
 <div class="layout">
-	{#if data.userRoles}
+	{#if data.user}
 		<nav>
 			<div class="user-info">
-				Angemeldet als <b>{data.userName}</b>
+				Angemeldet als <b>{data.user.name}</b>
 			</div>
 
 			<a class:active={page.route.id === '/admin/welcome'} href={localizeHref('/admin/welcome')}>
 				Mein Profil
 			</a>
-			{#if data.userRoles.includes('userManager')}
+			{#if data.user.roles.includes('userManager')}
 				<a
 					class:active={page.route.id === '/admin/manage-users'}
 					href={localizeHref('/admin/manage-users')}
@@ -41,7 +41,7 @@
 					User verwalten
 				</a>
 			{/if}
-			{#if data.userRoles.includes('organizer')}
+			{#if data.user.roles.includes('groupLead')}
 				<a
 					class:active={page.route.id === '/admin/my-events'}
 					href={localizeHref('/admin/my-events')}
@@ -49,7 +49,7 @@
 					Meine Veranstaltungen
 				</a>
 			{/if}
-			{#if data.userRoles.includes('admin')}
+			{#if data.user.roles.includes('coordinator')}
 				<a href={localizeHref('/admin/events/draft/1')}>Event-Verwaltung</a>
 				<div class="submenu">
 					<a
@@ -95,7 +95,7 @@
 		</nav>
 	{/if}
 
-	<main class:login={!data.userRoles}>
+	<main class:login={!data.user}>
 		{@render children()}
 	</main>
 </div>

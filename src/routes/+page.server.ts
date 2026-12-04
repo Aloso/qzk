@@ -1,4 +1,5 @@
 import { getAllEvents } from '#backend/events/db.js'
+import { limitEventForUser } from '#backend/permissions.js'
 import data from '#lib/contentful/data.js'
 import { selectBlogPostPreview } from '#lib/contentful/selector/index.js'
 import type { BlogPostPreviewTransformed, GeneralInfoTransformed } from '#lib/data/index.js'
@@ -21,9 +22,7 @@ export interface Data {
 export async function load({ cookies }): Promise<Data> {
 	const eventsRaw = await getAllEvents({}, 'public')
 
-	const eventsParsed = eventsRaw
-		.map(({ submitter: _0, orgaNotes: _1, ...rest }) => rest)
-		.map<Event>(wire2event)
+	const eventsParsed = eventsRaw.map(e => limitEventForUser(undefined, e)).map<Event>(wire2event)
 
 	const now = Date.now()
 	const inOneMonth = now + 30 * 24 * 60 * 60 * 1000

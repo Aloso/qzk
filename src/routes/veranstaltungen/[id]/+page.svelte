@@ -1,18 +1,15 @@
 <script lang="ts">
+	import { canEditEvent, canEditEventState } from '#backend/permissions.ts'
 	import EventCountDown from '#lib/components/events/EventCountDown.svelte'
 	import Insert from '#lib/components/Insert.svelte'
 	import { deleteEvent, setEventState } from '#lib/events/eventApi/index.js'
 	import { getEndOfTime } from '#lib/events/intersections.js'
-	import type { Event, Time } from '#lib/events/types.js'
+	import type { Time } from '#lib/events/types.js'
 	import { createSubmittedDrafts } from '#lib/hooks/createSubmittedDrafts.svelte.js'
 	import { m } from '#lib/paraglide/messages.js'
 	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js'
 	import { browser } from '$app/env'
-	import { onMount } from 'svelte'
-
-	interface Props {
-		data: Event
-	}
+	import { refreshAll } from '$app/navigation'
 
 	type Status =
 		| { type: 'ready' }
@@ -21,8 +18,8 @@
 		| { type: 'deleted' }
 		| { type: 'error'; message: string }
 
-	let { data }: Props = $props()
-	let event = $derived(data)
+	let { data } = $props()
+	let event = $derived(data.event)
 	let locale = getLocale()
 
 	let hourCycle = browser ? new Intl.Locale(navigator.language).getHourCycles?.()[0] : undefined
@@ -37,11 +34,6 @@
 	let nextTime = $derived(futureTimes[0])
 	let showAll = $state(false)
 	let status = $state<Status>({ type: 'ready' })
-	let loggedIn = $state<boolean>()
-
-	onMount(() => {
-		loggedIn = !!localStorage.loggedIn
-	})
 
 	const submittedDrafts = createSubmittedDrafts()
 
@@ -104,7 +96,7 @@
 	}
 
 	async function publish() {
-		if (loggedIn && event?.key) {
+		if (event?.key && canEditEventState(data.user, event)) {
 			status = { type: 'submitting' }
 			try {
 				await setEventState(event.key, 'public')
@@ -121,7 +113,7 @@
 			if (!confirm(m.event_delete_draft_final())) return
 		}
 
-		if (event?.key && (loggedIn || event.state === 'draft')) {
+		if (event?.key && (event.state === 'draft' || canEditEventState(data.user, event))) {
 			try {
 				let success: boolean
 				if (event.state === 'draft') {
@@ -136,9 +128,10 @@
 						status = { type: 'ready' }
 						event.state = 'archived'
 					}
-					console.log(success, $state.snapshot(status), event.state)
 				}
-				if (!success) {
+				if (success) {
+					refreshAll()
+				} else {
 					status = { type: 'error', message: m.event_delete_failed() }
 				}
 			} catch (e) {
@@ -154,7 +147,7 @@
 	</title>
 </svelte:head>
 
-{#if loggedIn || event.state !== 'public'}
+{#if event.state !== 'public' || canEditEvent(data.user, event)}
 	<div
 		class="admin-bar"
 		class:published={status.type === 'submitting' ||
@@ -174,7 +167,7 @@
 			<p>{m.event_published_label()}</p>
 		{:else if event.state === 'archived'}
 			<p>{m.event_archived_label()}</p>
-		{:else if loggedIn === false}
+		{:else if !data.user}
 			<p>{m.event_submitted_label()}</p>
 			<p>
 				<Insert template={m.event_submitted_contact()}>
@@ -189,7 +182,7 @@
 
 		{#if status.type === 'ready' && event}
 			<div class="admin-controls">
-				{#if loggedIn || event.state === 'draft'}
+				{#if canEditEvent(data.user, event)}
 					<a
 						class="admin-button edit"
 						href={localizeHref(
@@ -202,12 +195,12 @@
 						{m.actions_edit()}
 					</a>
 				{/if}
-				{#if (loggedIn || event.state === 'draft') && event.state !== 'archived'}
+				{#if event.state === 'draft' || (event.state !== 'archived' && canEditEventState(data.user, event))}
 					<button class="admin-button delete" onclick={deleteOrArchive}>
 						{event.state === 'draft' ? m.actions_delete() : m.actions_archive()}
 					</button>
 				{/if}
-				{#if loggedIn && event.state !== 'public'}
+				{#if event.state !== 'public' && canEditEventState(data.user, event)}
 					<button class="admin-button publish" onclick={publish}>{m.actions_publish()}</button>
 				{/if}
 			</div>

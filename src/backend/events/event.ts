@@ -108,9 +108,6 @@ const schema = z.object({
 })
 
 export function parseEvent(data: unknown): EventDto {
-	if (typeof data === 'object' && data && 'description' in data) {
-		delete data.description
-	}
 	try {
 		return schema.parse(data)
 	} catch (error) {

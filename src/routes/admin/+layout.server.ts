@@ -1,28 +1,23 @@
-import { initAdminUsers, login } from '#backend/user.js'
+import { login, type User } from '#backend/user.js'
 import { redirect } from '@sveltejs/kit'
 
 export interface Data {
-	userName: string
-	userRoles?: ('webmaster' | 'admin' | 'organizer' | 'userManager')[]
+	user?: User
 	userEmail?: string
 }
 
-export async function load({ request, url, route }): Promise<Data> {
-	// only needs to run once in each environment to migrate the env variables to the DB
-	await initAdminUsers()
-
-	const user = await login(request)
+export async function load({ url, route, cookies }): Promise<Data> {
+	const user = await login(cookies)
 	if (!user) {
 		if (route.id === '/admin' || route.id === '/admin/register') {
-			return { userName: '' }
+			return {}
 		} else {
 			redirect(307, `/admin?from=${encodeURIComponent(url.pathname + url.search)}`)
 		}
 	}
 
 	return {
-		userName: user.name,
-		userRoles: user.roles,
+		user,
 		userEmail: user.email.endsWith('@dummy.qzk.pages.dev') ? undefined : user.email,
 	}
 }

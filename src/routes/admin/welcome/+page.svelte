@@ -4,13 +4,13 @@
 </script>
 
 <h1>Admin-Bereich</h1>
-<p>Hallo, {data.userName}!</p>
+<p>Hallo, {data.user?.name}!</p>
 
 <details name="profile-details">
 	<summary>Profil bearbeiten</summary>
 	<form {...saveUser}>
 		<label for="name">Name:</label>
-		<input id="name" class="text-input" {...saveUser.fields.name.as('text', data.userName)} />
+		<input id="name" class="text-input" {...saveUser.fields.name.as('text', data.user?.name)} />
 		{#each saveUser.fields.name.issues() as issue (issue)}
 			<p class="error">{issue.message}</p>
 		{/each}

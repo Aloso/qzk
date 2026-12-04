@@ -1,3 +1,4 @@
+import type { WithSubmitter } from '#lib/events/types.ts'
 import { error } from '@sveltejs/kit'
 import type { EventDto, EventState } from './event'
 
@@ -62,7 +63,7 @@ export function eventColumns(omitted: (keyof DbEvent)[], event: EventDto, key?: 
 	}
 }
 
-export function serializeDbEvent(event: DbEvent): EventDto {
+export function serializeDbEvent(event: DbEvent): EventDto & WithSubmitter {
 	return {
 		key: event.id,
 		state: stringifyState(event.state),
