@@ -5,13 +5,8 @@
 	import { localizeHref } from '#lib/paraglide/runtime.js'
 	import { goto, refreshAll } from '$app/navigation'
 	import { onMount } from 'svelte'
-	import type { PageData } from './$types'
 
-	interface Props {
-		data: PageData
-	}
-
-	let { data }: Props = $props()
+	let { data } = $props()
 	let monthStart = $derived(data.monthStart ? new Date(data.monthStart) : new Date())
 
 	onMount(() => {
@@ -65,7 +60,7 @@
 	/>
 
 	<div class="event-grid">
-		{#each data.events as event (event.key)}
+		{#each data.events as event (event.id)}
 			<EventViewSmall {event} openInNewTab />
 		{/each}
 		<div></div>

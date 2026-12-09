@@ -1,13 +1,12 @@
 <script lang="ts">
-	import PublishDate from '../../PublishDate.svelte'
-	import Authors from '../../Authors.svelte'
-	import Image from '#lib/components/Image.svelte'
-	import type { BlogPostViewTransformed } from '#lib/data/index.js'
-	import BlogPostPreview from '../../BlogPostPreview.svelte'
 	import FormattedContent from '#lib/components/FormattedContent.svelte'
+	import Image from '#lib/components/Image.svelte'
 	import { m } from '#lib/paraglide/messages.js'
+	import Authors from '../../Authors.svelte'
+	import BlogPostPreview from '../../BlogPostPreview.svelte'
+	import PublishDate from '../../PublishDate.svelte'
 
-	let { data }: { data: BlogPostViewTransformed } = $props()
+	let { data } = $props()
 </script>
 
 <svelte:head>

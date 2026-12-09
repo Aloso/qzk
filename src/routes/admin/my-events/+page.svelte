@@ -1,16 +1,9 @@
 <script lang="ts">
 	import EventViewSmall from '#lib/components/events/EventViewSmall.svelte'
-	import type { Event, WithSubmitter } from '#lib/events/types.ts'
 	import { refreshAll } from '$app/navigation'
 	import { onMount } from 'svelte'
 
-	interface Props {
-		data: {
-			events: (Event & WithSubmitter)[]
-		}
-	}
-
-	let { data }: Props = $props()
+	let { data } = $props()
 
 	onMount(() => {
 		const listener = () => {
@@ -31,7 +24,7 @@
 <h1>Meine Veranstaltungen</h1>
 
 <div class="event-grid">
-	{#each data.events as event (event.key)}
+	{#each data.myEvents as event (event.id)}
 		<EventViewSmall {event} openInNewTab />
 	{/each}
 	<div></div>

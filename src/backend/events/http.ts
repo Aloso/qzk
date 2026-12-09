@@ -1,5 +1,4 @@
 import { error, type Cookies } from '@sveltejs/kit'
-import { parseState } from './event'
 
 interface Credentials {
 	user: string
@@ -16,31 +15,6 @@ export function getCredentials(cookies: Cookies): Credentials | undefined {
 
 	const { user, password } = match.groups!
 	return { user, password }
-}
-
-export function queryKey(receiver: Request | URLSearchParams) {
-	if (receiver instanceof Request) {
-		receiver = new URL(receiver.url).searchParams
-	}
-	return receiver.get('key') ?? undefined
-}
-
-export function queryState(receiver: Request | URLSearchParams) {
-	if (receiver instanceof Request) {
-		receiver = new URL(receiver.url).searchParams
-	}
-	const state = receiver.get('state')
-	if (!state) return
-	return parseState(state)
-}
-
-export function queryNumber(params: URLSearchParams, name: string) {
-	const value = params.get(name)
-	if (value == null) return
-	if (Number.isNaN(value)) {
-		error(400, `Bad query parameter ${name}`)
-	}
-	return +value
 }
 
 export function formDataText(formData: FormData, name: string): string | undefined {

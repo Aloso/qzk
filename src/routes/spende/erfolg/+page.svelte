@@ -2,9 +2,8 @@
 	import { m } from '#lib/paraglide/messages.js'
 	import { localizeHref } from '#lib/paraglide/runtime.js'
 	import heartIcon from '../../../assets/heart.svg'
-	import type { DonationResult } from './+page.server'
 
-	let { data }: { data: DonationResult } = $props()
+	let { data } = $props()
 </script>
 
 <svelte:head>

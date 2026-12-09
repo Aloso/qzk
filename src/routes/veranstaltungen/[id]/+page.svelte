@@ -2,7 +2,6 @@
 	import { canEditEvent, canEditEventState } from '#backend/permissions.ts'
 	import EventCountDown from '#lib/components/events/EventCountDown.svelte'
 	import Insert from '#lib/components/Insert.svelte'
-	import { deleteEvent, setEventState } from '#lib/events/eventApi/index.js'
 	import { getEndOfTime } from '#lib/events/intersections.js'
 	import type { Time } from '#lib/events/types.js'
 	import { createSubmittedDrafts } from '#lib/hooks/createSubmittedDrafts.svelte.js'
@@ -10,6 +9,7 @@
 	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js'
 	import { browser } from '$app/env'
 	import { refreshAll } from '$app/navigation'
+	import { removeEvent, setEventState } from '../events.remote.js'
 
 	type Status =
 		| { type: 'ready' }
@@ -96,10 +96,10 @@
 	}
 
 	async function publish() {
-		if (event?.key && canEditEventState(data.user, event)) {
+		if (event?.id && canEditEventState(data.user, event)) {
 			status = { type: 'submitting' }
 			try {
-				await setEventState(event.key, 'public')
+				await setEventState({ id: event.id, state: 'public' })
 				event.state = 'public'
 				status = { type: 'ready' }
 			} catch (e) {
@@ -113,29 +113,20 @@
 			if (!confirm(m.event_delete_draft_final())) return
 		}
 
-		if (event?.key && (event.state === 'draft' || canEditEventState(data.user, event))) {
+		if (event?.id && (event.state === 'draft' || canEditEventState(data.user, event))) {
 			try {
-				let success: boolean
 				if (event.state === 'draft') {
-					success = await deleteEvent(event.key, 'draft')
-					if (success) {
-						status = { type: 'deleted' }
-						submittedDrafts.remove(event.key)
-					}
+					await removeEvent(event.id)
+					status = { type: 'deleted' }
+					submittedDrafts.remove(event.id)
 				} else {
-					success = await setEventState(event.key, 'archived')
-					if (success) {
-						status = { type: 'ready' }
-						event.state = 'archived'
-					}
+					await setEventState({ id: event.id, state: 'archived' })
+					status = { type: 'ready' }
+					event.state = 'archived'
 				}
-				if (success) {
-					refreshAll()
-				} else {
-					status = { type: 'error', message: m.event_delete_failed() }
-				}
-			} catch (e) {
-				status = { type: 'error', message: e instanceof Error ? e.message : m.error() }
+				refreshAll()
+			} catch {
+				status = { type: 'error', message: m.event_delete_failed() }
 			}
 		}
 	}
@@ -187,7 +178,7 @@
 						class="admin-button edit"
 						href={localizeHref(
 							`/veranstaltungen/bearbeiten?${new URLSearchParams({
-								key: event.key!,
+								key: event.id!,
 								state: event.state,
 							})}`,
 						)}

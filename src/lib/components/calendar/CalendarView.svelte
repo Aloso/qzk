@@ -1,13 +1,14 @@
 <script lang="ts">
-	import { browser } from '$app/env'
-	import type { Event, Time } from '#lib/events/types.js'
+	import type { LimitedQuzEvent } from '#backend/event.ts'
+	import type { Time } from '#lib/events/types.js'
 	import { getLocale } from '#lib/paraglide/runtime.js'
+	import { browser } from '$app/env'
 	import { getCalendarDays } from '../timeCalc'
 	import CalendarDay from './CalendarDay.svelte'
 	import MonthNav from './MonthNav.svelte'
 
 	interface Props {
-		events: Event[]
+		events: LimitedQuzEvent[]
 		showDate: Date
 		draftTimes?: Time[]
 		colorCoded?: boolean

@@ -1,6 +1,7 @@
 <script lang="ts">
+	import type { LimitedQuzEvent, QuzEvent } from '#backend/event.ts'
 	import { isBetween, isBetweenAndOverlaps } from '#lib/events/intersections.js'
-	import type { Event, Time } from '#lib/events/types.js'
+	import type { Time } from '#lib/events/types.js'
 	import { getLocale } from '#lib/paraglide/runtime.js'
 
 	interface Props {
@@ -9,7 +10,7 @@
 		year: number
 		isCurrentMonth?: boolean
 		isHighlighted?: boolean
-		allEvents: Event[]
+		allEvents: (LimitedQuzEvent & { allTimes?: QuzEvent['times'] })[]
 		draftTimes?: Time[]
 		colorCoded?: boolean
 		onClick?: (date: Date) => void
@@ -55,7 +56,7 @@
 	>
 		<div class="day-label" class:hasDraftEvent class:notFirst class:notLast>{day}</div>
 		<div class="badges">
-			{#each dayEvents.slice(0, 3) as event (event.key)}
+			{#each dayEvents.slice(0, 3) as event (event.id)}
 				<div
 					class="events-badge"
 					style={colorCoded && event.decoration

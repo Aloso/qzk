@@ -1,6 +1,6 @@
 import { unauthorized } from '#backend/permissions.ts'
 import { login, updateUser, updateUserPassword } from '#backend/user.ts'
-import { form, getRequestEvent } from '$app/server'
+import { form } from '$app/server'
 import * as z from 'zod'
 
 export const saveUser = form(
@@ -9,7 +9,7 @@ export const saveUser = form(
 		email: z.email('Keine gültige E-Mail-Adresse'),
 	}),
 	async ({ name, email }) => {
-		const user = await login(getRequestEvent().cookies)
+		const user = await login()
 		if (!user) unauthorized()
 
 		return updateUser({ ...user, name, email })
@@ -28,7 +28,7 @@ export const updatePassword = form(
 			path: ['repeatPassword'],
 		}),
 	async ({ oldPassword, newPassword }) => {
-		const user = await login(getRequestEvent().cookies, oldPassword)
+		const user = await login(oldPassword)
 		if (!user) unauthorized()
 
 		return updateUserPassword(user.id, newPassword)

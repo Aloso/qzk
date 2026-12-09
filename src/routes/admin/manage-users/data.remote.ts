@@ -11,7 +11,7 @@ import {
 import { deleteUser, getUser, insertUser, login, updateUser, type User } from '#backend/user.ts'
 import { escapeHtml } from '#lib/utils/sanitize.ts'
 import { CONTACT_FORM_RECIPIENT } from '$app/env/private'
-import { command, form, getRequestEvent } from '$app/server'
+import { command, form } from '$app/server'
 import { error, invalid } from '@sveltejs/kit'
 import { v4 } from 'uuid'
 import * as z from 'zod'
@@ -27,7 +27,7 @@ export const changeUser = form(
 		isWebmaster: z.boolean().optional(),
 	}),
 	async ({ id, name, email, ...roleSetters }) => {
-		const actor = await login(getRequestEvent().cookies)
+		const actor = await login()
 		const user = await getUser(id)
 		if (!user) error(400, 'User nicht gefunden')
 		if (!canEditProfile(actor, user)) unauthorized()
@@ -54,7 +54,7 @@ export const createUser = form(
 		isWebmaster: z.boolean().optional(),
 	}),
 	async ({ name, email, ...roleSetters }) => {
-		const actor = await login(getRequestEvent().cookies)
+		const actor = await login()
 		if (!canManageUsers(actor)) unauthorized()
 
 		const roles = filterRoles(actor, roleSetters)
@@ -107,7 +107,7 @@ Um den Account freizuschalten, öffne bitte folgenden Link:
 )
 
 export const removeUser = command(z.object({ userId: z.uuid() }), async ({ userId }) => {
-	const actor = await login(getRequestEvent().cookies)
+	const actor = await login()
 	if (!canManageUsers(actor)) unauthorized()
 	const user = await getUser(userId)
 	if (!user) error(400, 'User nicht gefunden')

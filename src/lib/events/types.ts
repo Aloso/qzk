@@ -1,17 +1,12 @@
-import type { EventState, FullEventDto } from '#backend/events/event.ts'
+export type EventState = 'public' | 'draft' | 'archived'
 
-export interface DraftData {
-	length: number
-	events: (Event & WithSubmitter)[]
-}
-
-export interface WireDraftData {
-	length: number
-	events: FullEventDto[]
+export interface TimeDto {
+	start: string
+	end?: string
 }
 
 export interface EventCommon {
-	key?: string
+	id?: string
 	state: EventState
 	titleDe: string
 	titleEn?: string
@@ -23,10 +18,6 @@ export interface EventCommon {
 	pictureUrl?: string
 	tags: string[]
 	decoration?: Decoration
-}
-
-export interface WithKey extends EventCommon {
-	key: string
 }
 
 export interface WithSubmitter {

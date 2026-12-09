@@ -1,13 +1,14 @@
 <script lang="ts">
-	import { browser } from '$app/env'
+	import type { LimitedQuzEvent, QuzEvent } from '#backend/event.ts'
 	import { getInBetween } from '#lib/events/intersections.js'
-	import type { Event, Time } from '#lib/events/types.js'
+	import type { Time } from '#lib/events/types.js'
 	import { m } from '#lib/paraglide/messages.js'
 	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js'
+	import { browser } from '$app/env'
 
 	interface Props {
 		day: Date
-		allEvents: Event[]
+		allEvents: (LimitedQuzEvent & { allTimes?: QuzEvent['times'] })[]
 		onClose: () => void
 	}
 
@@ -36,7 +37,7 @@
 			.filter(e => e.time.length > 0),
 	)
 
-	function formatPlace(place: Event['place']) {
+	function formatPlace(place: QuzEvent['place']) {
 		switch (place.type) {
 			case 'PHYSICAL':
 				if (place.name === 'Queeres Zentrum Kassel') return place.room
@@ -80,9 +81,9 @@
 		})}
 	</div>
 	<ul class="event-list">
-		{#each dayEvents as event (event.key)}
+		{#each dayEvents as event (event.id)}
 			<li style="--badge-bg: oklch(0.65 0.15 {event.decoration?.colors[1] ?? '#db71dd'})">
-				<a href={localizeHref(`/veranstaltungen/${event.key}`)} class="title"
+				<a href={localizeHref(`/veranstaltungen/${event.id}`)} class="title"
 					>{locale === 'de' ? event.titleDe : (event.titleEn ?? event.titleDe)}</a
 				>
 

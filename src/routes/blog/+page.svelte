@@ -1,8 +1,7 @@
 <script lang="ts">
 	import BlogPostPreview from './BlogPostPreview.svelte'
-	import type { Data } from './+page.server'
 
-	let { data }: { data: Data } = $props()
+	let { data } = $props()
 </script>
 
 <svelte:head>

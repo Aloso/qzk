@@ -1,24 +1,27 @@
 <script lang="ts">
-	import StaticPageHeader from '#lib/components/StaticPageHeader.svelte'
-	import StaticPage from '#lib/components/StaticPage.svelte'
-	import type { StaticPageTransformed } from '#lib/data/index.js'
-	import PlanningForm from '#lib/components/planning-form/PlanningForm.svelte'
-	import { submitDraft } from '#lib/events/eventApi/index.js'
-	import type { Event, Time, WithSubmitter } from '#lib/events/types.js'
-	import { createSubmittedDrafts } from '#lib/hooks/createSubmittedDrafts.svelte.js'
-	import { createEventPlanningDefaults } from '#lib/hooks/createEventPlanningDefaults.svelte.js'
-	import { goto } from '$app/navigation'
+	import type { LimitedQuzEvent } from '#backend/event.ts'
 	import CalendarView from '#lib/components/calendar/CalendarView.svelte'
 	import EventViewSmall from '#lib/components/events/EventViewSmall.svelte'
-	import { narrowTimesToDraft } from '#lib/events/intersections.js'
 	import SubmittedList from '#lib/components/events/SubmittedList.svelte'
-	import { onMount } from 'svelte'
-	import { fetchAllEvents } from '#lib/events/eventApi/index.js'
+	import PlanningForm from '#lib/components/planning-form/PlanningForm.svelte'
+	import StaticPage from '#lib/components/StaticPage.svelte'
+	import StaticPageHeader from '#lib/components/StaticPageHeader.svelte'
+	import { narrowTimesToDraft } from '#lib/events/intersections.js'
+	import type { Time } from '#lib/events/types.js'
+	import { createEventPlanningDefaults } from '#lib/hooks/createEventPlanningDefaults.svelte.js'
+	import { createSubmittedDrafts } from '#lib/hooks/createSubmittedDrafts.svelte.js'
+	import { m } from '#lib/paraglide/messages.js'
 	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js'
 	import { browser } from '$app/env'
-	import { m } from '#lib/paraglide/messages.js'
+	import { goto } from '$app/navigation'
+	import { onMount } from 'svelte'
+	import {
+		createDraftEvent,
+		listPublicEvents,
+		type QuzEventDraft,
+	} from '../veranstaltungen/events.remote'
 
-	let { data }: { data: StaticPageTransformed } = $props()
+	let { data } = $props()
 
 	let preselectedDate =
 		browser && window.location.search
@@ -31,10 +34,10 @@
 	const defaults = createEventPlanningDefaults({ preselectedDate })
 	const submittedDrafts = createSubmittedDrafts()
 
-	async function onSubmit(event: Event & WithSubmitter) {
+	async function onSubmit(event: QuzEventDraft) {
 		status = { type: 'submitting' }
 		try {
-			const { key } = await submitDraft(event)
+			const { id } = await createDraftEvent(event)
 			const locale = getLocale()
 
 			const date = new Date().toLocaleString(locale, {
@@ -44,15 +47,15 @@
 				hour: '2-digit',
 				minute: '2-digit',
 			})
-			submittedDrafts.add(key, `${date} - ${event.titleDe}`)
-			goto(localizeHref('/veranstaltungen/' + encodeURIComponent(key)))
+			submittedDrafts.add(id, `${date} - ${event.titleDe}`)
+			goto(localizeHref('/veranstaltungen/' + encodeURIComponent(id)))
 		} catch (e) {
 			status = { type: 'error', message: e instanceof Error ? e.message : m.error() }
 		}
 	}
 
 	let clickCalendarDay = $state<(date: Date) => void>()
-	let events = $state<Event[]>()
+	let events = $state<LimitedQuzEvent[]>()
 	let draftTimes = $state<Time[]>()
 	let showDate = $state(new Date())
 
@@ -60,7 +63,7 @@
 		if (!events || !draftTimes) return []
 
 		return events
-			.flatMap<Event>(event => {
+			.flatMap<LimitedQuzEvent>(event => {
 				const time = narrowTimesToDraft(event.times, draftTimes!)
 
 				if (time.length === 0) return []
@@ -75,7 +78,7 @@
 	})
 
 	async function loadEvents() {
-		events = await fetchAllEvents('public')
+		events = await listPublicEvents()
 		events.sort((a, b) => (a.times[0]?.start.getTime() ?? 0) - (b.times[0]?.start.getTime() ?? 0))
 	}
 </script>
@@ -93,7 +96,7 @@
 	<div class="form-left">
 		<PlanningForm
 			defaults={defaults.values}
-			onSubmit={event => onSubmit({ ...event, state: 'draft' })}
+			{onSubmit}
 			onTimeChange={time => {
 				draftTimes = time
 				showDate = new Date(time[0].start)
@@ -108,7 +111,7 @@
 			</h3>
 			<p>{m.plan_event_check_conflicts()}</p>
 			<div class="event-container">
-				{#each intersecting as event (event.key)}
+				{#each intersecting as event (event.id)}
 					<EventViewSmall {event} showMore openInNewTab />
 				{/each}
 				<div></div>

@@ -4,17 +4,12 @@
 	import IgFeed from '#lib/components/IgFeed.svelte'
 	import NewsletterSignup from '#lib/components/NewsletterSignup.svelte'
 	import YouTubeVideo from '#lib/components/YouTubeVideo.svelte'
-	import type { DonationsInfo } from '#lib/contentful/data.ts'
 	import { m } from '#lib/paraglide/messages.js'
 	import { getLocale } from '#lib/paraglide/runtime.js'
 	import { page } from '$app/state'
 	import { error } from '@sveltejs/kit'
 
-	interface Props {
-		data: DonationsInfo['fields']
-	}
-
-	let { data }: Props = $props()
+	let { data } = $props()
 	let locale = getLocale()
 
 	let amount = $state(0)

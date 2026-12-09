@@ -1,9 +1,10 @@
-import type { Event, WithSubmitter } from '#lib/events/types.ts'
+import type { WithSubmitter } from '#lib/events/types.ts'
 import { error } from '@sveltejs/kit'
 import * as z from 'zod'
+import type { QuzEvent } from './event'
 import type { User } from './user'
 
-type IEvent = Pick<Event, 'state' | 'orgaNotes'> & Partial<WithSubmitter>
+type IEvent = Pick<QuzEvent, 'state' | 'orgaNotes'> & Partial<WithSubmitter>
 
 export type Role = 'webmaster' | 'userManager' | 'coordinator' | 'groupLead'
 
@@ -41,6 +42,7 @@ export function canManageUsers(u?: User): u is User {
 
 // Fine-grained permissions
 
+/** This should only apply to lists of events; if an unauthorized user knows the UUID of the event, they can see it. */
 export function canSeeEvent(u: User | undefined, e: IEvent): boolean {
 	if (e.state === 'public') return true
 	if (!u) return false

@@ -6,14 +6,9 @@
 	import EventViewSmall from '#lib/components/events/EventViewSmall.svelte'
 	import FeedbackForm from '#lib/components/feedback/FeedbackForm.svelte'
 	import { m } from '#lib/paraglide/messages.js'
-	import type { Data } from './+page.server'
 	import BlogPostPreview from './blog/BlogPostPreview.svelte'
 
-	interface Props {
-		data: Data
-	}
-
-	const { data }: Props = $props()
+	const { data } = $props()
 
 	const today = new Date()
 	const filteredEvents = $derived(data.events?.filter(e => e.times.length > 0))
@@ -60,7 +55,7 @@
 				/>
 			{/if}
 
-			{#each filteredEvents as event (event.key)}
+			{#each filteredEvents as event (event.id)}
 				<EventViewSmall {event} />
 			{/each}
 			<div></div>

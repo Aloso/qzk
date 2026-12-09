@@ -2,44 +2,50 @@ import type { D1Database, D1Result } from '@cloudflare/workers-types'
 import * as z from 'zod'
 
 export function dbo<
-	Schema extends z.ZodType,
+	Schema extends z.ZodObject,
 	PK extends keyof z.input<Schema> & keyof z.output<Schema> & string,
->(
-	table: string,
-	primaryKey: PK[],
-	schema: Schema,
-	...args: z.output<Schema> extends z.input<Schema> ? [Serialize<Schema>] | [] : [Serialize<Schema>]
-): Dbo<Schema, PK> {
-	return new Dbo(table, primaryKey, schema, args[0] ?? (o => o as Partial<z.input<Schema>>))
+>(table: string, primaryKey: PK[], schema: Schema & Reversible<Schema>): Dbo<Schema, PK> {
+	return new Dbo(table, primaryKey, schema)
 }
 
-type Serialize<Schema extends z.ZodType> = (
-	output: Partial<z.output<Schema>>,
-) => Partial<z.input<Schema>>
+type HasTransform<S> = S extends z.ZodTransform
+	? true
+	: S extends z.ZodPipe<infer A, infer B>
+		? HasTransform<A> | HasTransform<B>
+		: S extends z.ZodObject<infer Shape>
+			? { [K in keyof Shape]: HasTransform<Shape[K]> }[keyof Shape]
+			: S extends z.ZodOptional<infer T>
+				? HasTransform<T>
+				: S extends z.ZodNullable<infer T>
+					? HasTransform<T>
+					: S extends z.ZodArray<infer T>
+						? HasTransform<T>
+						: never
+
+type Reversible<S> = [HasTransform<S>] extends [never] ? unknown : never
 
 type D1Value = string | number | boolean | null | ArrayBuffer
 
 class Dbo<
-	Schema extends z.ZodType,
+	Schema extends z.ZodObject,
 	PK extends keyof z.input<Schema> & keyof z.output<Schema> & string,
 > {
 	public constructor(
 		private readonly table: string,
 		private readonly primaryKey: PK[],
 		private readonly schema: Schema,
-		private readonly serialize: Serialize<Schema>,
 	) {}
 
 	public select<const Fields extends Field<Schema>[]>(...fields: Fields): Query<Schema, Fields> {
 		return new Query(this.table, this.schema, fields)
 	}
 
-	public update(fields: Partial<z.output<Schema>> & Pick<z.input<Schema>, PK>): Update<Schema> {
-		return new Update(this.table, this.primaryKey, this.schema, this.serialize, fields)
+	public update(fields: Partial<z.output<Schema>> & Pick<z.output<Schema>, PK>): Update<Schema> {
+		return new Update(this.table, this.primaryKey, this.schema, fields)
 	}
 
 	public insert(fields: z.output<Schema>): Insert<Schema> {
-		return new Insert(this.table, this.schema, this.serialize, fields)
+		return new Insert(this.table, this.schema, fields)
 	}
 
 	public delete(key: Pick<z.input<Schema>, PK>): Delete<Schema, PK> {
@@ -53,21 +59,25 @@ type ExtractFieldName<F> = F extends readonly [string, infer Alias extends strin
 		? F
 		: never
 
-type ValidFieldName<Fields extends readonly unknown[], Schema extends z.ZodType> = Fields extends {
+type ValidFieldName<
+	Fields extends readonly unknown[],
+	Schema extends z.ZodObject,
+> = Fields extends {
 	[0]: unknown
 }
 	? ExtractFieldName<Fields[number]>
 	: keyof z.input<Schema> & string
 
-type Field<Schema extends z.ZodType> = (keyof z.input<Schema> & string) | readonly [string, string]
+type Field<Schema extends z.ZodObject> =
+	(keyof z.input<Schema> & string) | readonly [string, string]
 
-type QueryResult<Schema extends z.ZodType, Fields extends readonly Field<Schema>[]> = Pick<
+type QueryResult<Schema extends z.ZodObject, Fields extends readonly Field<Schema>[]> = Pick<
 	z.output<Schema>,
 	keyof z.output<Schema> & ValidFieldName<Fields, Schema>
 > &
 	Record<Exclude<ValidFieldName<Fields, Schema>, keyof z.output<Schema>>, unknown>
 
-type RawQueryResult<Schema extends z.ZodType, Fields extends readonly Field<Schema>[]> = Pick<
+type RawQueryResult<Schema extends z.ZodObject, Fields extends readonly Field<Schema>[]> = Pick<
 	z.input<Schema>,
 	keyof z.input<Schema> & ValidFieldName<Fields, Schema>
 > &
@@ -106,20 +116,20 @@ interface OrderBy {
 	op: string
 }
 
-class Query<Schema extends z.ZodType, const Fields extends readonly Field<Schema>[]> {
+class Query<Schema extends z.ZodObject, const Fields extends readonly Field<Schema>[]> {
 	private whereClauses: WhereClause[] = []
 	private orderBys: OrderBy[] = []
 	private groupBys: string[] = []
 	private limit_: number | undefined = undefined
 	private offset_: number | undefined = undefined
-	private partial: z.ZodType
+	private schema: z.ZodObject
 
 	public constructor(
 		private readonly table: string,
-		private readonly schema: Schema,
+		schema: Schema,
 		private readonly fields: Fields,
 	) {
-		this.partial = z.deepPartial(this.schema)
+		this.schema = schema.partial()
 	}
 
 	public where<F extends keyof z.input<Schema> & string>(
@@ -130,13 +140,9 @@ class Query<Schema extends z.ZodType, const Fields extends readonly Field<Schema
 	public where<F extends keyof z.input<Schema> & string>(
 		field: F,
 		op: Exclude<WhereOp, ListOp>,
-		value: z.input<Schema>[F],
+		value: z.input<Schema>[F] | undefined,
 	): this
-	public where<F extends keyof z.input<Schema>>(
-		field: F & string,
-		op: WhereOp,
-		value: z.input<Schema>[F],
-	) {
+	public where<F extends keyof z.input<Schema>>(field: F & string, op: WhereOp, value: unknown) {
 		this.whereClauses.push({ field, op, value })
 		return this
 	}
@@ -151,13 +157,13 @@ class Query<Schema extends z.ZodType, const Fields extends readonly Field<Schema
 		return this
 	}
 
-	public limit(limit: number) {
-		this.limit_ = limit
+	public limit(limit?: number) {
+		if (limit !== undefined) this.limit_ = limit
 		return this
 	}
 
-	public offset(offset: number) {
-		this.offset_ = offset
+	public offset(offset?: number) {
+		if (offset !== undefined) this.offset_ = offset
 		return this
 	}
 
@@ -211,7 +217,7 @@ class Query<Schema extends z.ZodType, const Fields extends readonly Field<Schema
 	}
 
 	public async all(db: D1Database): Promise<D1Result<QueryResult<Schema, Fields>>> {
-		const response = await this.build(db).all()
+		const response = await this.build(db).run()
 		return {
 			...response,
 			results: response.results.map(row => this.parseRaw(row as any)),
@@ -219,11 +225,11 @@ class Query<Schema extends z.ZodType, const Fields extends readonly Field<Schema
 	}
 
 	public async allRaw(db: D1Database): Promise<D1Result<RawQueryResult<Schema, Fields>>> {
-		return this.build(db).all()
+		return this.build(db).run()
 	}
 
 	public parseRaw(row: RawQueryResult<Schema, Fields>): QueryResult<Schema, Fields> {
-		const parsed = this.partial.parse(row) as Record<string, unknown>
+		const parsed = this.schema.parse(row) as Record<string, unknown>
 		for (const f of this.fields) {
 			if (typeof f !== 'string') parsed[f[1]] = row[f[1] as keyof RawQueryResult<Schema, Fields>]
 		}
@@ -231,21 +237,25 @@ class Query<Schema extends z.ZodType, const Fields extends readonly Field<Schema
 	}
 }
 
-class Update<Schema extends z.ZodType> {
+class Update<Schema extends z.ZodObject> {
+	private readonly schema: z.ZodObject
+
 	public constructor(
 		private readonly table: string,
 		private readonly primaryKey: (keyof z.input<Schema> & keyof z.output<Schema> & string)[],
-		private readonly schema: Schema,
-		private readonly serialize: Serialize<Schema>,
+		schema: Schema,
 		private readonly fields: Partial<z.output<Schema>>,
-	) {}
+	) {
+		this.schema = schema.partial()
+	}
 
 	public build(db: D1Database, returning: boolean) {
-		const fields = this.serialize(this.fields)
+		const fields = this.schema.encode(this.fields as any) as z.input<Schema> & {}
 
 		const where = this.primaryKey.map(k => [k, fields[k]] as const)
 		for (const k of this.primaryKey) delete fields[k]
 		const set = Object.entries(fields).filter(([, v]) => v !== undefined)
+		if (set.length === 0) throw new Error('update with no changing fields')
 
 		const params = [...set, ...where].map(([, v]) => toD1(v as D1Value))
 
@@ -259,31 +269,32 @@ class Update<Schema extends z.ZodType> {
 
 	public async run(db: D1Database) {
 		const response = await this.build(db, false).run()
-		if (response.error) {
-			throw new Error(response.error)
-		}
 		return response.meta.changes > 0
 	}
 
-	public async run_returning(db: D1Database): Promise<z.output<Schema>> {
+	public async runReturning(db: D1Database): Promise<z.output<Schema>> {
 		const response = await this.build(db, true).run()
-		if (response.error || !response.results[0]) {
-			throw new Error(response.error ?? 'nothing was updated')
+		if (response.meta.changes === 0) {
+			throw new Error('nothing was updated')
 		}
-		return this.schema.parse(response.results[0])
+		return this.schema.parse(response.results[0]) as any
 	}
 }
 
-class Insert<Schema extends z.ZodType> {
+class Insert<Schema extends z.ZodObject> {
+	private readonly schema: z.ZodObject
+
 	public constructor(
 		private readonly table: string,
-		private readonly schema: Schema,
-		private readonly serialize: Serialize<Schema>,
+		schema: Schema,
 		private readonly fields: z.output<Schema>,
-	) {}
+	) {
+		this.schema = schema.partial()
+	}
 
 	public build(db: D1Database, returning: boolean) {
-		const entries = Object.entries(this.serialize(this.fields)).filter(([, v]) => v !== undefined)
+		const fields = this.schema.encode(this.fields as any) as z.input<Schema> & {}
+		const entries = Object.entries(fields).filter(([, v]) => v !== undefined)
 
 		let sql =
 			entries.length === 0
@@ -297,23 +308,20 @@ class Insert<Schema extends z.ZodType> {
 
 	public async run(db: D1Database) {
 		const response = await this.build(db, false).run()
-		if (response.error) {
-			throw new Error(response.error)
-		}
 		return response.meta.changes > 0
 	}
 
-	public async run_returning(db: D1Database): Promise<z.output<Schema>> {
+	public async runReturning(db: D1Database): Promise<z.output<Schema>> {
 		const response = await this.build(db, true).run()
-		if (response.error || !response.results[0]) {
-			throw new Error(response.error ?? 'nothing was inserted')
+		if (response.meta.changes === 0) {
+			throw new Error('nothing was inserted')
 		}
-		return this.schema.parse(response.results[0])
+		return this.schema.parse(response.results[0]) as any
 	}
 }
 
 class Delete<
-	Schema extends z.ZodType,
+	Schema extends z.ZodObject,
 	PK extends keyof z.input<Schema> & keyof z.output<Schema> & string,
 > {
 	public constructor(
@@ -333,8 +341,8 @@ class Delete<
 
 	public async run(db: D1Database) {
 		const response = await this.build(db).run()
-		if (response.error) {
-			throw new Error(response.error)
+		if (response.meta.changes === 0) {
+			throw new Error('nothing was deleted')
 		}
 		return response.meta.changes > 0
 	}

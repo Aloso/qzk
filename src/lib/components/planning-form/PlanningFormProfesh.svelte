@@ -1,17 +1,18 @@
 <script lang="ts">
-	import type { Event, Time, WithSubmitter } from '#lib/events/types.js'
+	import type { QuzEvent } from '#backend/event.ts'
+	import type { Time } from '#lib/events/types.js'
 	import type { FormValues } from '#lib/hooks/createEventPlanningDefaults.svelte.js'
 	import { onMount } from 'svelte'
+	import PlanningDecoration from './steps/PlanningDecoration.svelte'
 	import PlanningDescription from './steps/PlanningDescription.svelte'
-	import PlanningTime from './steps/PlanningTime.svelte'
 	import PlanningOrganisators from './steps/PlanningOrganisators.svelte'
 	import PlanningPersonalInfo from './steps/PlanningPersonalInfo.svelte'
 	import PlanningPlace from './steps/PlanningPlace.svelte'
-	import PlanningDecoration from './steps/PlanningDecoration.svelte'
+	import PlanningTime from './steps/PlanningTime.svelte'
 
 	interface Props {
 		defaults: FormValues
-		onSubmit: (event: Omit<Event, 'state'> & WithSubmitter) => void
+		onSubmit: (event: Omit<QuzEvent, 'id' | 'state'>) => void
 
 		status: { type: 'ready' | 'submitting' } | { type: 'error'; message: string; missing?: boolean }
 	}
@@ -33,7 +34,7 @@
 	function submitForm(ev: SubmitEvent) {
 		ev.preventDefault()
 
-		const event: Omit<Event, 'state'> & WithSubmitter = {
+		onSubmit({
 			titleDe: values.titleDe,
 			descDe: values.descDe,
 			titleEn: values.en ? values.titleEn : undefined,
@@ -53,12 +54,12 @@
 				colors: [values.color1, values.color2],
 				blendImage: values.blendImage,
 			},
-		}
-
-		onSubmit(event)
+			rngStart: 0,
+			rngEnd: 0,
+		})
 	}
 
-	function getPlace(): Event['place'] {
+	function getPlace(): QuzEvent['place'] {
 		return {
 			name:
 				values.placeType === 'PHYSICAL'
@@ -73,7 +74,7 @@
 		}
 	}
 
-	function getOrganizer(): Event['organizer'] {
+	function getOrganizer(): QuzEvent['organizer'] {
 		return {
 			name: values.organizerName === '' ? undefined : values.organizerName,
 			email: values.organizerEmail === '' ? undefined : values.organizerEmail,

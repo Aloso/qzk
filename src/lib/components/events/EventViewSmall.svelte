@@ -1,14 +1,15 @@
 <script lang="ts">
-	import type { Event, Time } from '#lib/events/types.js'
-	import EventDateTime from './EventDateTime.svelte'
+	import type { LimitedQuzEvent } from '#backend/event.ts'
+	import type { Time } from '#lib/events/types.js'
+	import { m } from '#lib/paraglide/messages.js'
+	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js'
 	import DOMPurify from 'dompurify'
 	import { daysUntil } from '../timeCalc'
+	import EventDateTime from './EventDateTime.svelte'
 	import EventDateTimeDetailed from './EventDateTimeDetailed.svelte'
-	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js'
-	import { m } from '#lib/paraglide/messages.js'
 
 	interface Props {
-		event: Event
+		event: LimitedQuzEvent
 		showMore?: boolean
 		openInNewTab?: boolean
 	}
@@ -87,7 +88,7 @@
 		</div>
 		<a
 			class="open-button"
-			href={localizeHref(`/veranstaltungen/${event.key}`)}
+			href={localizeHref(`/veranstaltungen/${event.id}`)}
 			target={openInNewTab ? '_blank' : undefined}
 			style={event.decoration
 				? `--bg: oklch(0.55 0.15 ${event.decoration.colors[1]}); --bg-focus: oklch(0.45 0.15 ${event.decoration.colors[1]})`

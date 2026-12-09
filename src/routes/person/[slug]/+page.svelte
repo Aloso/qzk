@@ -3,13 +3,8 @@
 	import { m } from '#lib/paraglide/messages.js'
 	import { getLocale } from '#lib/paraglide/runtime.js'
 	import BlogPostPreview from '../../blog/BlogPostPreview.svelte'
-	import type { Data } from './+page.server'
 
-	interface Props {
-		data: Data
-	}
-
-	let { data }: Props = $props()
+	let { data } = $props()
 	let person = $derived(data.person)
 	let locale = getLocale()
 

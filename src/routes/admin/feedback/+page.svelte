@@ -1,12 +1,7 @@
 <script lang="ts">
 	import type { FeedbackV1 } from '#lib/components/feedback/feedback.remote.ts'
-	import type { Data } from './+page.server'
 
-	interface Props {
-		data: Data
-	}
-
-	let { data }: Props = $props()
+	let { data } = $props()
 
 	let items = $derived(
 		data.feedback.map(f => ({

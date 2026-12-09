@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { page } from '$app/state'
 	import type { StaticPageTransformed } from '#lib/data/index.js'
+	import { page } from '$app/state'
 	import { error } from '@sveltejs/kit'
 
 	import { m } from '#lib/paraglide/messages.js'

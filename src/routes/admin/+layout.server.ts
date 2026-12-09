@@ -6,8 +6,8 @@ export interface Data {
 	userEmail?: string
 }
 
-export async function load({ url, route, cookies }): Promise<Data> {
-	const user = await login(cookies)
+export async function load({ url, route }): Promise<Data> {
+	const user = await login()
 	if (!user) {
 		if (route.id === '/admin' || route.id === '/admin/register') {
 			return {}

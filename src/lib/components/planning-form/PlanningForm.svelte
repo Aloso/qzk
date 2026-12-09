@@ -1,19 +1,21 @@
 <script lang="ts">
-	import type { Event, Time, WithSubmitter } from '#lib/events/types.js'
+	import type { QuzEvent } from '#backend/event.ts'
+	import type { Time } from '#lib/events/types.js'
 	import type { FormTime, FormValues } from '#lib/hooks/createEventPlanningDefaults.svelte.js'
+	import { m } from '#lib/paraglide/messages.js'
 	import { onMount } from 'svelte'
+	import type { QuzEventDraft } from '../../../routes/veranstaltungen/events.remote'
+	import Progress from '../forms/Progress.svelte'
+	import PlanningDecoration from './steps/PlanningDecoration.svelte'
 	import PlanningDescription from './steps/PlanningDescription.svelte'
-	import PlanningTime from './steps/PlanningTime.svelte'
 	import PlanningOrganisators from './steps/PlanningOrganisators.svelte'
 	import PlanningPersonalInfo from './steps/PlanningPersonalInfo.svelte'
-	import Progress from '../forms/Progress.svelte'
 	import PlanningPlace from './steps/PlanningPlace.svelte'
-	import PlanningDecoration from './steps/PlanningDecoration.svelte'
-	import { m } from '#lib/paraglide/messages.js'
+	import PlanningTime from './steps/PlanningTime.svelte'
 
 	interface Props {
 		defaults: FormValues
-		onSubmit: (event: Omit<Event, 'state'> & WithSubmitter) => void
+		onSubmit: (event: QuzEventDraft) => void
 		onTimeChange?: (times: Time[]) => void
 		status:
 			| { type: 'ready' | 'submitting' | 'submitted' }
@@ -90,7 +92,8 @@
 			JSON.stringify({ name: values.yourName, email: values.yourEmail }),
 		)
 
-		const event: Omit<Event, 'state'> & WithSubmitter = {
+		const event: QuzEventDraft = {
+			state: 'draft',
 			titleDe: values.titleDe,
 			descDe: values.descDe,
 			titleEn: values.en ? values.titleEn : undefined,
@@ -109,11 +112,13 @@
 				colors: [values.color1, values.color2],
 				blendImage: values.blendImage,
 			},
+			rngStart: 0,
+			rngEnd: 0,
 		}
 		onSubmit(event)
 	}
 
-	function getPlace(): Event['place'] {
+	function getPlace(): QuzEvent['place'] {
 		return {
 			name:
 				values.placeType === 'PHYSICAL'
@@ -128,7 +133,7 @@
 		}
 	}
 
-	function getOrganizer(): Event['organizer'] {
+	function getOrganizer(): QuzEvent['organizer'] {
 		return {
 			name: values.organizerName === '' ? undefined : values.organizerName,
 			email: values.organizerEmail === '' ? undefined : values.organizerEmail,

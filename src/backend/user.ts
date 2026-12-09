@@ -1,4 +1,4 @@
-import type { Cookies } from '@sveltejs/kit'
+import { getRequestEvent } from '$app/server'
 import { env } from 'cloudflare:workers'
 import * as z from 'zod'
 import { dbo } from './dbo'
@@ -12,31 +12,23 @@ export const userSchema = z.object({
 	emailPendingVerification: z.email().nullable().optional(),
 	created: z.int().pipe(z.coerce.date()),
 	roles: z
-		.string()
-		.transform(s =>
-			(s === '' ? [] : s.split(',')).map(dbRole => {
-				if (dbRole === 'admin') return 'coordinator'
-				else if (dbRole === 'organizer') return 'groupLead'
-				else return dbRole
-			}),
-		)
+		.codec(z.string(), z.string().array(), {
+			decode: value => (value === '' ? [] : value.split(',')),
+			encode: value => value.join(','),
+		})
 		.pipe(z.enum(['coordinator', 'groupLead', 'userManager', 'webmaster']).array()),
-	pwHash: z
-		.string()
-		.nullable()
-		.transform((_): string | undefined => undefined) // never expose the password hash to the outside
-		.optional(),
+	pwHash: z.codec(z.string().nullable(), z.string().optional(), {
+		decode: () => undefined,
+		encode: value => value ?? null,
+	}),
 })
 
 export type User = z.output<typeof userSchema>
 
-const userDbo = dbo('user', ['id'], userSchema, user => ({
-	...user,
-	roles: user.roles?.join(','),
-	created: user.created?.getTime(),
-}))
+const userDbo = dbo('user', ['id'], userSchema)
 
-export async function login(cookies: Cookies, password?: string): Promise<User | undefined> {
+export async function login(password?: string): Promise<User | undefined> {
+	const cookies = getRequestEvent().cookies
 	const credentials = getCredentials(cookies)
 	if (!credentials) return
 	return getUserWithPassword(credentials.user, password ?? credentials.password)
@@ -48,7 +40,7 @@ export async function getUserWithPassword(
 ): Promise<User | undefined> {
 	const query = userDbo.select().where('name', '=', name)
 	const user = await query.firstRaw(env.DB)
-	if (!user) return
+	if (!user || !user.pwHash) return
 
 	const isValid = await verifyPassword(user.pwHash!, password)
 	return isValid ? query.parseRaw(user) : undefined

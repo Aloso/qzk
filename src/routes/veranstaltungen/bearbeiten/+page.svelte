@@ -1,7 +1,6 @@
 <script lang="ts">
-	import type { EventState } from '#backend/events/event.ts'
+	import type { EventState, QuzEvent } from '#backend/event.ts'
 	import PlanningFormProfesh from '#lib/components/planning-form/PlanningFormProfesh.svelte'
-	import { fetchEvent, updateEvent } from '#lib/events/eventApi/index.js'
 	import type { Event, WithSubmitter } from '#lib/events/types.js'
 	import { createEventPlanningDefaults } from '#lib/hooks/createEventPlanningDefaults.svelte.js'
 	import { m } from '#lib/paraglide/messages.js'
@@ -9,6 +8,7 @@
 	import { goto } from '$app/navigation'
 	import { error } from '@sveltejs/kit'
 	import { onMount } from 'svelte'
+	import { getEventForEditing, updateEvent } from '../events.remote'
 
 	type Status =
 		| { type: 'ready' }
@@ -30,21 +30,20 @@
 		evState = (params.get('state') as EventState) ?? 'draft'
 		const key = params.get('key') ?? error(404)
 
-		event = await fetchEvent(key)
+		event = await getEventForEditing(key)
 		defaults.setToDraft(event)
 	})
 
-	async function onSubmit(newEvent: Omit<Event, 'state'> & WithSubmitter) {
-		if (event?.key && (loggedIn || evState !== 'public')) {
-			const key = event.key
+	async function onSubmit(newEvent: Omit<QuzEvent, 'id' | 'state'>) {
+		if (event?.id && (loggedIn || evState !== 'public')) {
 			try {
 				status = { type: 'submitting' }
-				const updated = await updateEvent({ ...newEvent, state: evState }, key)
+				const updated = await updateEvent({ ...newEvent, id: event.id, state: evState })
 				if (!updated) {
 					status = { type: 'error', message: m.event_edit_failed() }
 					return
 				}
-				goto(localizeHref(`/veranstaltungen/${event.key}`))
+				goto(localizeHref(`/veranstaltungen/${event.id}`))
 			} catch (e) {
 				if (e instanceof Error) {
 					status = { type: 'error', message: e.message }
