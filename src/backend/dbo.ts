@@ -331,7 +331,13 @@ class Query<
 	}
 
 	public parseRaw(row: RawQueryResult<Schema, Fields>): QueryResult<Schema, Fields> & Extra {
-		const parsed = this.schema.parse(row)
+		let parsed: Record<string, unknown>
+		try {
+			parsed = this.schema.parse(row)
+		} catch (e) {
+			console.error(e)
+			throw e
+		}
 		for (const f of this.fields) {
 			if (typeof f !== 'string') parsed[f[1]] = row[f[1] as keyof RawQueryResult<Schema, Fields>]
 		}
