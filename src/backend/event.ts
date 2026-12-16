@@ -67,8 +67,14 @@ export const eventRowSchema = z.object({
 		jsonCodec(
 			z
 				.object({
-					start: z.union([z.iso.datetime(), z.iso.date()]),
-					end: z.union([z.iso.datetime(), z.iso.date()]).optional(),
+					start: z.union([
+						z.iso.datetime(),
+						z.iso.date(),
+						z.iso.datetime({ local: true, precision: -1 }),
+					]),
+					end: z
+						.union([z.iso.datetime(), z.iso.date(), z.iso.datetime({ local: true, precision: -1 })])
+						.optional(),
 				})
 				.array(),
 		),
