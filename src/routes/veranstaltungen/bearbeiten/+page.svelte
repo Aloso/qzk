@@ -30,8 +30,9 @@
 		evState = (params.get('state') as EventState) ?? 'draft'
 		const key = params.get('key') ?? error(404)
 
-		event = await getEventForEditing(key)
-		defaults.setToDraft(event)
+		const eventForEditing = await getEventForEditing(key)
+		event = eventForEditing
+		defaults.setToDraft(eventForEditing)
 	})
 
 	async function onSubmit(newEvent: Omit<QuzEvent, 'id' | 'state'>) {

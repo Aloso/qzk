@@ -1,4 +1,5 @@
-import type { Event, TimeVariant, WithSubmitter } from '#lib/events/types.js'
+import type { QuzEvent } from '#backend/event.ts'
+import type { TimeVariant, WithSubmitter } from '#lib/events/types.js'
 
 export interface FormValuesDescription {
 	titleDe: string
@@ -9,7 +10,7 @@ export interface FormValuesDescription {
 }
 
 export interface FormValuesPlace {
-	placeType: 'QZ' | 'PHYSICAL' | 'ONLINE'
+	placeType: 'QZ_1' | 'QZ_2' | 'PHYSICAL' | 'ONLINE'
 	placeRoom: undefined | string
 	placeName: string
 	placeAddress: string
@@ -62,7 +63,7 @@ const emptyDefaults: FormValues = {
 	descEn: '',
 	en: false,
 	times: [{ variant: 'day' }],
-	placeType: 'QZ',
+	placeType: 'QZ_1',
 	placeRoom: undefined,
 	placeName: '',
 	placeAddress: '',
@@ -100,7 +101,7 @@ export function createEventPlanningDefaults({ preselectedDate }: Options) {
 		reset() {
 			defaults = emptyDefaults
 		},
-		setToDraft(draft: Event & WithSubmitter) {
+		setToDraft(draft: QuzEvent & WithSubmitter & { allTimes?: QuzEvent['times'] }) {
 			const en = !!draft.titleEn || (!!draft.descEn && draft.descEn !== '<p></p>')
 			defaults = {
 				titleDe: draft.titleDe,
@@ -109,7 +110,10 @@ export function createEventPlanningDefaults({ preselectedDate }: Options) {
 				descEn: draft.descEn ?? '',
 				en,
 				times: (draft.allTimes ?? draft.times).map(time => ({ ...time })),
-				placeType: draft.place.room ? 'QZ' : draft.place.type,
+				placeType:
+					draft.place.name === 'QZ_1' || draft.place.name === 'QZ_2'
+						? draft.place.name
+						: draft.place.type,
 				placeRoom: draft.place.room,
 				placeName: draft.place.name,
 				placeAddress: draft.place.address ?? '',

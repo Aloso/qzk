@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 import type { D1Database, D1Result } from '@cloudflare/workers-types'
 import * as z from 'zod'
 
@@ -22,19 +23,28 @@ type HasTransform<S> = S extends z.ZodTransform
 						? HasTransform<T>
 						: never
 
+type Cols<S extends z.ZodObject> = keyof z.input<S> & keyof z.output<S> & string
+
+type Mapping<Holder extends z.ZodObject, Referenced extends z.ZodObject> = Partial<
+	Record<Cols<Holder>, Cols<Referenced>>
+>
+
+type Pairs = readonly (readonly [string, string])[]
+
 type Reversible<S> = [HasTransform<S>] extends [never] ? unknown : never
 
 type D1Value = string | number | boolean | null | ArrayBuffer
 
-class Dbo<
-	Schema extends z.ZodObject,
-	PK extends keyof z.input<Schema> & keyof z.output<Schema> & string,
-> {
+class Dbo<Schema extends z.ZodObject, PK extends Cols<Schema>> {
 	public constructor(
 		private readonly table: string,
 		private readonly primaryKey: PK[],
 		private readonly schema: Schema,
 	) {}
+
+	public get meta() {
+		return { table: this.table, primaryKey: this.primaryKey, schema: this.schema }
+	}
 
 	public select<const Fields extends Field<Schema>[]>(...fields: Fields): Query<Schema, Fields> {
 		return new Query(this.table, this.schema, fields)
@@ -116,12 +126,39 @@ interface OrderBy {
 	op: string
 }
 
-class Query<Schema extends z.ZodObject, const Fields extends readonly Field<Schema>[]> {
+interface IncludeOne {
+	kind: 'one'
+	name: string
+	table: string // Target table
+	schema: z.ZodObject // Target schema, reduced to `fields`
+	fields: readonly string[]
+	on: Pairs // [FK on main table, PK on target]
+}
+
+interface IncludeMany {
+	kind: 'many'
+	name: string
+	through: string // Joining table
+	table: string // Target table
+	schema: z.ZodObject
+	fields: readonly string[]
+	on: Pairs // [FK on joining table, PK on main table]
+	via: Pairs // [FK on joining table, PK on target]
+}
+
+type Include = IncludeOne | IncludeMany
+
+class Query<
+	Schema extends z.ZodObject,
+	const Fields extends readonly Field<Schema>[],
+	Extra extends object = {},
+> {
 	private whereClauses: WhereClause[] = []
 	private orderBys: OrderBy[] = []
 	private groupBys: string[] = []
 	private limit_: number | undefined = undefined
 	private offset_: number | undefined = undefined
+	private includes: Include[] = []
 	private schema: z.ZodObject
 
 	public constructor(
@@ -130,6 +167,66 @@ class Query<Schema extends z.ZodObject, const Fields extends readonly Field<Sche
 		private readonly fields: Fields,
 	) {
 		this.schema = schema.partial()
+	}
+
+	/** 0..1:N - FK on main table */
+	public withOne<
+		const N extends string,
+		TS extends z.ZodObject,
+		const F extends readonly Cols<TS>[],
+	>(
+		name: N,
+		target: Dbo<TS, any>,
+		on: Mapping<Schema, TS>,
+		fields: F,
+	): Query<Schema, Fields, Extra & { [K in N]: Pick<z.output<TS>, F[number]> | null }> {
+		const { table, schema } = target.meta
+		this.addInclude({
+			kind: 'one',
+			name,
+			table,
+			schema: pickFields(schema, fields),
+			fields,
+			on: pairs(on as Record<string, string>, `withOne(${name})`),
+		})
+		return this as any // Builder mutiert, nur der Typ ändert sich
+	}
+
+	// M:N - using an intermediate table containing the FKs
+	public withMany<
+		const N extends string,
+		LS extends z.ZodObject,
+		TS extends z.ZodObject,
+		const F extends readonly Cols<TS>[],
+	>(
+		name: N,
+		rel: {
+			through: Dbo<LS, any>
+			on: Mapping<LS, Schema>
+			to: Dbo<TS, any>
+			via: Mapping<LS, TS>
+		},
+		fields: F,
+	): Query<Schema, Fields, Extra & { [K in N]: Pick<z.output<TS>, F[number]>[] }> {
+		const target = rel.to.meta
+		this.addInclude({
+			kind: 'many',
+			name,
+			through: rel.through.meta.table,
+			table: target.table,
+			schema: pickFields(target.schema, fields),
+			fields,
+			on: pairs(rel.on as Record<string, string>, `withMany(${name}).on`),
+			via: pairs(rel.via as Record<string, string>, `withMany(${name}).via`),
+		})
+		return this as any
+	}
+
+	private addInclude(inc: Include) {
+		if (inc.name in this.schema.shape) {
+			throw new Error(`include name "${inc.name}" collides with a column of ${this.table}`)
+		}
+		this.includes.push(inc)
 	}
 
 	public where<F extends keyof z.input<Schema> & string>(
@@ -169,9 +266,14 @@ class Query<Schema extends z.ZodObject, const Fields extends readonly Field<Sche
 
 	public build(db: D1Database) {
 		const params: (string | number | null | ArrayBuffer)[] = []
-		const cols = this.fields.length
-			? this.fields.flatMap(c => (typeof c === 'string' ? [quote(c)] : `${c[0]} AS ${quote(c[1])}`))
-			: ['*']
+		const cols = [
+			...(this.fields.length
+				? this.fields.flatMap(c =>
+						typeof c === 'string' ? [quote(c)] : `${c[0]} AS ${quote(c[1])}`,
+					)
+				: ['*']),
+			...this.includes.map(inc => `${includeSql(inc, this.table)} AS ${quote(inc.name)}`),
+		]
 
 		const conds: string[] = []
 		for (const { field, op, value } of this.whereClauses) {
@@ -207,12 +309,12 @@ class Query<Schema extends z.ZodObject, const Fields extends readonly Field<Sche
 		return db.prepare(sql).bind(...params)
 	}
 
-	public async first(db: D1Database): Promise<QueryResult<Schema, Fields> | null> {
+	public async first(db: D1Database): Promise<(QueryResult<Schema, Fields> & Extra) | null> {
 		const row = await this.build(db).first()
 		return row ? this.parseRaw(row as any) : null
 	}
 
-	public async firstRaw(db: D1Database): Promise<RawQueryResult<Schema, Fields> | null> {
+	public async firstRaw(db: D1Database): Promise<(RawQueryResult<Schema, Fields> & Extra) | null> {
 		return this.build(db).first()
 	}
 
@@ -228,12 +330,15 @@ class Query<Schema extends z.ZodObject, const Fields extends readonly Field<Sche
 		return this.build(db).run()
 	}
 
-	public parseRaw(row: RawQueryResult<Schema, Fields>): QueryResult<Schema, Fields> {
-		const parsed = this.schema.parse(row) as Record<string, unknown>
+	public parseRaw(row: RawQueryResult<Schema, Fields>): QueryResult<Schema, Fields> & Extra {
+		const parsed = this.schema.parse(row)
 		for (const f of this.fields) {
 			if (typeof f !== 'string') parsed[f[1]] = row[f[1] as keyof RawQueryResult<Schema, Fields>]
 		}
-		return parsed as QueryResult<Schema, Fields>
+		for (const inc of this.includes) {
+			parsed[inc.name] = parseInclude(inc, (row as Record<string, unknown>)[inc.name])
+		}
+		return parsed as QueryResult<Schema, Fields> & Extra
 	}
 }
 
@@ -242,7 +347,7 @@ class Update<Schema extends z.ZodObject> {
 
 	public constructor(
 		private readonly table: string,
-		private readonly primaryKey: (keyof z.input<Schema> & keyof z.output<Schema> & string)[],
+		private readonly primaryKey: Cols<Schema>[],
 		schema: Schema,
 		private readonly fields: Partial<z.output<Schema>>,
 	) {
@@ -320,10 +425,7 @@ class Insert<Schema extends z.ZodObject> {
 	}
 }
 
-class Delete<
-	Schema extends z.ZodObject,
-	PK extends keyof z.input<Schema> & keyof z.output<Schema> & string,
-> {
+class Delete<Schema extends z.ZodObject, PK extends Cols<Schema>> {
 	public constructor(
 		private readonly table: string,
 		private readonly primaryKey: PK[],
@@ -349,6 +451,50 @@ class Delete<
 }
 
 const quote = (name: string) => `\`${name}\``
+
+const lit = (s: string) => `'${s.replaceAll("'", "''")}'`
+
+const ref = (alias: string, column: string) => `${quote(alias)}.${quote(column)}`
+
+function jsonObject(alias: string, fields: readonly string[]) {
+	return `json_object(${fields.map(f => `${lit(f)}, ${ref(alias, f)}`).join(', ')})`
+}
+
+function includeSql(inc: Include, outerTable: string): string {
+	const obj = jsonObject('__t', inc.fields)
+
+	if (inc.kind === 'one') {
+		const cond = inc.on
+			.map(([fk, pk]) => `${ref('__t', pk)} = ${ref(outerTable, fk)}`)
+			.join(' AND ')
+		return `(SELECT ${obj} FROM ${quote(inc.table)} AS ${quote('__t')} WHERE ${cond} LIMIT 1)`
+	}
+
+	const toOuter = inc.on
+		.map(([fk, pk]) => `${ref('__l', fk)} = ${ref(outerTable, pk)}`)
+		.join(' AND ')
+	const toTarget = inc.via.map(([fk, pk]) => `${ref('__t', pk)} = ${ref('__l', fk)}`).join(' AND ')
+	return (
+		`(SELECT json_group_array(${obj}) FROM ${quote(inc.through)} AS ${quote('__l')} ` +
+		`JOIN ${quote(inc.table)} AS ${quote('__t')} ON ${toTarget} WHERE ${toOuter})`
+	)
+}
+
+function parseInclude(inc: Include, raw: unknown): unknown {
+	const value = typeof raw === 'string' ? JSON.parse(raw) : raw
+	if (inc.kind === 'one') return value == null ? null : inc.schema.parse(value)
+	return ((value as unknown[] | null) ?? []).map(v => inc.schema.parse(v))
+}
+
+function pairs(mapping: Record<string, string | undefined>, what: string): Pairs {
+	const result = Object.entries(mapping).filter((e): e is [string, string] => e[1] !== undefined)
+	if (result.length === 0) throw new Error(`${what}: empty column mapping`)
+	return result
+}
+
+function pickFields(schema: z.ZodObject, fields: readonly string[]): z.ZodObject {
+	return schema.pick(Object.fromEntries(fields.map(f => [f, true])) as any)
+}
 
 const toD1 = (v: D1Value | undefined): string | number | null | ArrayBuffer =>
 	v === undefined || v === null ? null : typeof v === 'boolean' ? Number(v) : v

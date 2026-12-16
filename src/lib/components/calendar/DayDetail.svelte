@@ -4,6 +4,7 @@
 	import type { Time } from '#lib/events/types.js'
 	import { m } from '#lib/paraglide/messages.js'
 	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js'
+	import { formatPlaceWithRoom } from '#lib/utils/formatData.ts'
 	import { browser } from '$app/env'
 
 	interface Props {
@@ -36,16 +37,6 @@
 			})
 			.filter(e => e.time.length > 0),
 	)
-
-	function formatPlace(place: QuzEvent['place']) {
-		switch (place.type) {
-			case 'PHYSICAL':
-				if (place.name === 'Queeres Zentrum Kassel') return place.room
-				else return place.name
-			case 'ONLINE':
-				return 'Online'
-		}
-	}
 
 	function formatTimes(time: Time) {
 		switch (time.variant) {
@@ -88,7 +79,7 @@
 				>
 
 				<br />
-				{[formatPlace(event.place), formatTimes(event.time[0])]
+				{[formatPlaceWithRoom(event.place), formatTimes(event.time[0])]
 					.filter(s => s !== undefined)
 					.join(' · ')}
 			</li>

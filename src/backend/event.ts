@@ -27,6 +27,15 @@ const nullToUndefined = <Out>(schema: z.ZodType<Out, Out>) =>
 		encode: val => val ?? null,
 	})
 
+// temporary fix until DB migration is done
+const qz1RoomMapping = {
+	'Ganzes Zentrum': 'QZ_1.0',
+	'*innen-Raum': 'QZ_1.1',
+	'Gelber Raum': 'QZ_1.2',
+	'Blauer Raum': 'QZ_1.3',
+	Rückzugsraum: 'QZ_1.4',
+} as const
+
 export const eventRowSchema = z.object({
 	id: z.uuid(),
 	state: z.codec(z.int(), z.enum(['draft', 'public', 'archived']), {
@@ -77,8 +86,15 @@ export const eventRowSchema = z.object({
 	),
 	place: jsonCodec(
 		z.object({
-			name: z.string(),
-			room: z.string().optional(),
+			/** hard-coded values: QZ_1 and QZ_2 */
+			name: z.codec(z.string(), z.string(), {
+				decode: s => (s === 'Queeres Zentrum Kassel' ? 'QZ_1' : s),
+				encode: s => s,
+			}),
+			room: z.codec(z.string().optional(), z.string().optional(), {
+				decode: s => qz1RoomMapping[s as keyof typeof qz1RoomMapping] ?? s,
+				encode: s => s,
+			}),
 			address: z.string().optional(),
 			url: z.httpUrl('Die Teilnahme-URL ist ungültig').optional(),
 			type: z.enum(['PHYSICAL', 'ONLINE'], { error: 'Ungültiger Typ des Orts' }),

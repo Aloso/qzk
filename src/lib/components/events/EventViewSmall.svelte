@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { formatPlaceWithRoom } from '#lib/utils/formatData.ts'
+
 	import type { LimitedQuzEvent } from '#backend/event.ts'
 	import type { Time } from '#lib/events/types.js'
 	import { m } from '#lib/paraglide/messages.js'
@@ -68,11 +70,7 @@
 
 	{#if showMore}
 		<div class="event-place" aria-label="Ort">
-			{#if event.place.type === 'ONLINE'}
-				{m.event_online()}
-			{:else}
-				{event.place.room ?? event.place.name}
-			{/if}
+			{formatPlaceWithRoom(event.place)}
 		</div>
 	{/if}
 

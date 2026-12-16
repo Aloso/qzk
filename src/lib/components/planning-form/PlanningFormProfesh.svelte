@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { getOrganizer, getPlace } from '#lib/utils/eventDraft.ts'
+
 	import type { QuzEvent } from '#backend/event.ts'
 	import type { Time } from '#lib/events/types.js'
 	import type { FormValues } from '#lib/hooks/createEventPlanningDefaults.svelte.js'
@@ -40,8 +42,8 @@
 			titleEn: values.en ? values.titleEn : undefined,
 			descEn: values.en ? values.descEn : undefined,
 			times: values.times.filter((time): time is Time => !!time.start),
-			place: getPlace(),
-			organizer: getOrganizer(),
+			place: getPlace(values),
+			organizer: getOrganizer(values),
 			website: values.website === '' ? undefined : values.website,
 			pictureUrl: values.pictureUrl === '' ? undefined : values.pictureUrl,
 			tags: [],
@@ -57,30 +59,6 @@
 			rngStart: 0,
 			rngEnd: 0,
 		})
-	}
-
-	function getPlace(): QuzEvent['place'] {
-		return {
-			name:
-				values.placeType === 'PHYSICAL'
-					? values.placeName
-					: values.placeType === 'QZ'
-						? 'Queeres Zentrum Kassel'
-						: '',
-			type: values.placeType === 'QZ' ? 'PHYSICAL' : values.placeType,
-			address: values.placeType === 'QZ' ? 'Mauerstraße 11\n34117 Kassel' : values.placeAddress,
-			url: values.placeType === 'ONLINE' ? values.placeUrl || undefined : undefined,
-			room: values.placeType === 'QZ' ? values.placeRoom : undefined,
-		}
-	}
-
-	function getOrganizer(): QuzEvent['organizer'] {
-		return {
-			name: values.organizerName === '' ? undefined : values.organizerName,
-			email: values.organizerEmail === '' ? undefined : values.organizerEmail,
-			phone: values.organizerPhone === '' ? undefined : values.organizerPhone,
-			website: values.organizerWebsite === '' ? undefined : values.organizerWebsite,
-		}
 	}
 </script>
 

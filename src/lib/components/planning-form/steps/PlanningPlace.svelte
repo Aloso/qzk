@@ -12,7 +12,7 @@
 
 	$effect(() => {
 		valid =
-			values.placeType === 'QZ'
+			values.placeType === 'QZ_1' || values.placeType === 'QZ_2'
 				? !!values.placeRoom
 				: values.placeType === 'PHYSICAL'
 					? !!values.placeName && !!values.placeAddress
@@ -25,20 +25,32 @@
 	<label>
 		<em class="required">{m.pf_place()}</em>
 		<select bind:value={values.placeType}>
-			<option value="QZ">{m.pf_place_qz()}</option>
+			<option value="QZ_1">{m.pf_place_qz()} ({m.pf_place_qz_1()})</option>
+			<option value="QZ_2">{m.pf_place_qz()} ({m.pf_place_qz_2()})</option>
 			<option value="PHYSICAL">{m.pf_place_physical()}</option>
 			<option value="ONLINE">{m.event_online()}</option>
 		</select>
 	</label>
-	<label class:hidden={values.placeType !== 'QZ'}>
+	<label class:hidden={values.placeType !== 'QZ_1' && values.placeType !== 'QZ_2'}>
 		<em class="required">{m.pf_room()}</em>
-		<select bind:value={values.placeRoom} required={values.placeType === 'QZ'}>
+		<select
+			bind:value={values.placeRoom}
+			required={values.placeType === 'QZ_1' || values.placeType === 'QZ_2'}
+		>
 			<option value={undefined}>{m.pf_none_selected()}</option>
-			<option value="*innen-Raum">*innen-Raum</option>
-			<option value="Gelber Raum">Gelber Raum</option>
-			<option value="Blauer Raum">Blauer Raum</option>
-			<option value="Rückzugsraum">Rückzugsraum</option>
-			<option value="Ganzes Zentrum">Ganzes Zentrum</option>
+			{#if values.placeType === 'QZ_1'}
+				<option value="QZ_1.0">{m.pf_place_qz_1_0()}</option>
+				<option value="QZ_1.1">{m.pf_place_qz_1_1()}</option>
+				<option value="QZ_1.2">{m.pf_place_qz_1_2()}</option>
+				<option value="QZ_1.3">{m.pf_place_qz_1_3()}</option>
+				<option value="QZ_1.4">{m.pf_place_qz_1_4()}</option>
+			{:else}
+				<option value="QZ_2.0">{m.pf_place_qz_2_0()}</option>
+				<option value="QZ_2.1">{m.pf_place_qz_2_1()}</option>
+				<option value="QZ_2.2">{m.pf_place_qz_2_2()}</option>
+				<option value="QZ_2.3">{m.pf_place_qz_2_3()}</option>
+				<option value="QZ_2.4">{m.pf_place_qz_2_4()}</option>
+			{/if}
 		</select>
 	</label>
 	<label class:hidden={values.placeType !== 'PHYSICAL'}>
@@ -51,8 +63,7 @@
 			bind:value={values.placeAddress}
 			placeholder={m.pf_place_address_placeholder()}
 			rows="2"
-			required={values.placeType === 'PHYSICAL'}
-		></textarea>
+			required={values.placeType === 'PHYSICAL'}></textarea>
 	</label>
 	<label class:hidden={values.placeType !== 'ONLINE'}>
 		<em>{m.pf_place_url()}</em>

@@ -7,6 +7,7 @@
 	import { createSubmittedDrafts } from '#lib/hooks/createSubmittedDrafts.svelte.js'
 	import { m } from '#lib/paraglide/messages.js'
 	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js'
+	import { formatPlace, formatRoom } from '#lib/utils/formatData.js'
 	import { browser } from '$app/env'
 	import { refreshAll } from '$app/navigation'
 	import { removeEvent, setEventState } from '../events.remote.js'
@@ -283,20 +284,24 @@
 		<div class="sidebar-title" id="ort">{m.event_anchor_place()}</div>
 
 		{#if event.place.type === 'PHYSICAL'}
-			{#if event.place.room}
-				<p><b>{event.place.room}</b></p>
+			{#if event.place.name === 'QZ_1' || event.place.name === 'QZ_2'}
+				{#if event.place.room}
+					<p><b>{formatRoom(event.place.room)}</b></p>
+				{/if}
 				<p class="address">
-					{event.place.name}<br />
+					{formatPlace(event.place)}<br />
 					{event.place.address}
 				</p>
 				<p>
-					<a class="button-link" href={localizeHref('/wegbeschreibung')}
-						>{m.event_anchor_directions()}</a
-					>
+					<a class="button-link" href={localizeHref('/wegbeschreibung')}>
+						{m.event_anchor_directions()}
+					</a>
 
 					<a
 						class="button-link"
-						href="https://maps.app.goo.gl/UcrvgAGBe8dn5b9F6"
+						href={event.place.name === 'QZ_1'
+							? 'https://maps.app.goo.gl/UcrvgAGBe8dn5b9F6' // Mauerstraße 11 / Kurfürstenstraße 1
+							: 'https://maps.app.goo.gl/jpvpLPUh4KpDrsaJ6'}
 						target="_blank"
 						rel="noreferrer noopener"
 					>
