@@ -71,7 +71,8 @@ export const createUser = form(
 				roles,
 				pwHash,
 			})
-		} catch {
+		} catch (e) {
+			console.log(e)
 			invalid(
 				'Der User konnte nicht erstellt werden, womöglich ist der Name oder die E-Mail-Adresse bereits vergeben!',
 			)

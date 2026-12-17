@@ -10,7 +10,10 @@ export const userSchema = z.object({
 	name: z.string(),
 	email: z.email(),
 	emailPendingVerification: z.email().nullable().optional(),
-	created: z.int().pipe(z.coerce.date()),
+	created: z.codec(z.int(), z.date(), {
+		decode: n => new Date(n),
+		encode: d => d.getTime(),
+	}),
 	roles: z
 		.codec(z.string(), z.string().array(), {
 			decode: value => (value === '' ? [] : value.split(',')),
