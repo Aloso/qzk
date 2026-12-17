@@ -91,7 +91,7 @@
 	"donated_sticker_street": "Street address",
 	"donated_sticker_postal_code": "Postal code",
 	"donated_sticker_city": "City",
-	"donated_sticker_use_payment_address": "Use address from payment",
+	"donated_sticker_use_payment_address": "Use billing address as recipient",
 	"donated_sticker_street_extra": "Address line 2 (optional)",
 	"donated_sticker_germany": "Germany",
 	"donated_sticker_ordering": "Ordering…",

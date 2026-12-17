@@ -1,3 +1,4 @@
+import { getCheckoutBillingDetails } from '#backend/stripeCheckoutAddress.js'
 import { STRIPE_SECRET_KEY } from '$app/env/private'
 import { error } from '@sveltejs/kit'
 import Stripe from 'stripe'
@@ -31,13 +32,14 @@ export async function load({ request }) {
 
 	const recurring = session.line_items?.data[0].price?.recurring?.interval
 	const interval = recurring === 'year' ? 'year' : recurring === 'month' ? 'month' : 'once'
+	const billingDetails = await getCheckoutBillingDetails(stripeClient, session)
 
 	return {
 		sessionId: session.id,
 		stickerOrdered: session.metadata?.sticker_ordered === 'true',
 		interval,
-		name: session.customer_details?.individual_name ?? undefined,
-		address: session.customer_details?.address ?? undefined,
+		name: billingDetails.name,
+		address: billingDetails.address,
 		paymentStatus: session.payment_status,
 	}
 }

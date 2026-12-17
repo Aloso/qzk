@@ -27,6 +27,7 @@ export async function POST({ request, getClientAddress }): Promise<Response> {
 	})
 	const session = await stripeClient.checkout.sessions.create({
 		mode: paymentInfo.interval === 'once' ? 'payment' : 'subscription',
+		billing_address_collection: 'auto',
 		ui_mode: 'hosted_page',
 		success_url: successUrl.toString(),
 		cancel_url: 'https://queereszentrumkassel.de/spende',

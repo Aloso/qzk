@@ -1,3 +1,4 @@
+import { getCheckoutBillingDetails } from '#backend/stripeCheckoutAddress.js'
 import { STRIPE_SECRET_KEY } from '$app/env/private'
 import { command } from '$app/server'
 import { error } from '@sveltejs/kit'
@@ -25,9 +26,9 @@ export const saveStickerAddress = command(AddressSchema, async input => {
 		error(400, 'Ungültige Session oder kein Sticker gewünscht.')
 	}
 
-	const paymentAddress = session.customer_details?.address
-	const shippingAddress = input.usePaymentAddress ? paymentAddress : undefined
-	if (input.usePaymentAddress && paymentAddress?.country !== 'DE') {
+	const { address } = await getCheckoutBillingDetails(stripe, session)
+	const shippingAddress = input.usePaymentAddress ? address : undefined
+	if (input.usePaymentAddress && address?.country !== 'DE') {
 		error(400, 'Die Zahlungsadresse ist keine deutsche Adresse.')
 	}
 	const shipping = shippingAddress
