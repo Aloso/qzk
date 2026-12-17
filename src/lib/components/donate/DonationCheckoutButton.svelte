@@ -2,10 +2,11 @@
 	interface Props {
 		interval: 'once' | 'month' | 'year'
 		amount: number
+		captchaToken: string
 		primary?: boolean
 	}
 
-	let { interval, amount, primary }: Props = $props()
+	let { interval, amount, captchaToken, primary }: Props = $props()
 
 	function formatEuro(amount: number | null) {
 		return new Intl.NumberFormat(undefined, {
@@ -21,8 +22,9 @@
 <form method="post" action="/spende/checkout" class:hidden={!amount}>
 	<input type="hidden" name="interval" value={interval} />
 	<input type="hidden" name="amount" value={amount} />
+	<input type="hidden" name="cf-turnstile-response" value={captchaToken} />
 
-	<button type="submit" class:primary>
+	<button type="submit" class:primary disabled={!captchaToken}>
 		{interval === 'once' ? 'Einmalig' : interval === 'month' ? 'Monatlich' : 'Jährlich'}
 		<b>{formatEuro(amount)}</b> spenden
 	</button>

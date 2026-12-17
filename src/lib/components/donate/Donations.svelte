@@ -2,7 +2,6 @@
 	import downloadIcon from '#assets/download.svg'
 	import heartIcon from '#assets/heart.svg'
 	import lockIcon from '#assets/lock.svg'
-	import paypalIcon from '#assets/paypal.svg'
 	import sepaIcon from '#assets/sepa.svg'
 	import stripeLogo from '#assets/stripe.svg'
 	import type { DonationsInfo } from '#lib/contentful/data.ts'
@@ -11,6 +10,7 @@
 	import ReactiveTabBar from '../ReactiveTabBar.svelte'
 	import DonationAmountInput from './DonationAmountInput.svelte'
 	import DonationCheckoutButton from './DonationCheckoutButton.svelte'
+	import TurnstileWidget from './TurnstileWidget.svelte'
 
 	interface Props {
 		tab: 'lastschrift' | 'ueberweisung' | 'paypal' | undefined
@@ -22,6 +22,7 @@
 
 	let monthly = $state(true)
 	let smallAmount = $state(false)
+	let captchaToken = $state('')
 
 	$effect(() => {
 		const stored = localStorage.getItem('donation-info')
@@ -86,6 +87,9 @@
 					}
 				/>
 				<DonationAmountInput bind:amount bind:customAmount />
+				{#if amount}
+					<TurnstileWidget sitekey="0x4AAAAAAG0Thg8DkkC23oKx" bind:token={captchaToken} />
+				{/if}
 
 				{#if amount && (!monthly || smallAmount)}
 					<div class="bigger-impact" transition:slide>
@@ -96,24 +100,29 @@
 								Zentrum auch langfristig zu erhalten.
 							</p>
 							{#if amount < 5}
-								<DonationCheckoutButton primary amount={roundYearly(amount)} interval="year" />
+								<DonationCheckoutButton
+									amount={roundYearly(amount)}
+									interval="year"
+									{captchaToken}
+								/>
 							{:else}
-								<DonationCheckoutButton primary {amount} interval="month" />
+								<DonationCheckoutButton {amount} interval="month" {captchaToken} />
 							{/if}
 						{:else}
 							<p>
 								Jede Zahlung kostet uns eine Gebühr. Damit bei uns möglichst viel von deiner Spende
 								ankommt, empfehlen wir eine <em>jährliche Spende</em>.
 							</p>
-							<DonationCheckoutButton primary amount={roundYearly(amount)} interval="year" />
+							<DonationCheckoutButton amount={roundYearly(amount)} interval="year" {captchaToken} />
 						{/if}
 					</div>
 				{/if}
 
 				<DonationCheckoutButton
-					primary={!amount || (monthly && !smallAmount)}
+					primary
 					amount={amount ?? 0}
 					interval={monthly ? 'month' : 'once'}
+					{captchaToken}
 				/>
 				<p class="security">
 					<img src={lockIcon} alt="" width="20px" height="20px" />
@@ -128,6 +137,7 @@
 		</section>
 	{/if}
 
+	<!--
 	<a
 		class="accordion-button"
 		class:active={tab === 'paypal'}
@@ -154,6 +164,7 @@
 			</div>
 		</section>
 	{/if}
+	-->
 
 	<a
 		class="accordion-button"

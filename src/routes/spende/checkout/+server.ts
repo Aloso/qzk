@@ -1,4 +1,5 @@
-import { STRIPE_SECRET_KEY } from '$app/env/private'
+import { verifyCaptcha } from '#backend/turnstile.js'
+import { STRIPE_SECRET_KEY, TURNSTILE_SECRET_KEY_DONATIONS } from '$app/env/private'
 import { error, redirect } from '@sveltejs/kit'
 import Stripe from 'stripe'
 import z from 'zod'
@@ -6,14 +7,17 @@ import z from 'zod'
 const schema = z.object({
 	interval: z.enum(['once', 'month', 'year']),
 	amount: z.int().min(1).max(10_000),
+	captchaToken: z.string().min(1),
 })
 
-export async function POST({ request }): Promise<Response> {
+export async function POST({ request, getClientAddress }): Promise<Response> {
 	const formData = await request.formData()
 	const paymentInfo = schema.parse({
 		interval: formData.get('interval'),
 		amount: Number(formData.get('amount')),
+		captchaToken: formData.get('cf-turnstile-response'),
 	})
+	await verifyCaptcha(paymentInfo.captchaToken, getClientAddress(), TURNSTILE_SECRET_KEY_DONATIONS)
 
 	const stripeClient = new Stripe(STRIPE_SECRET_KEY)
 	const session = await stripeClient.checkout.sessions.create({

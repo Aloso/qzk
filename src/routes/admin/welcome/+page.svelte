@@ -119,7 +119,7 @@
 	.text-input {
 		display: block;
 		margin: 5px 0;
-		padding: 0.25rem 0.5rem;
+		padding: 0.4rem 0.6rem;
 		font: inherit;
 		width: 100%;
 		box-sizing: border-box;
@@ -137,7 +137,7 @@
 	button[type='submit'] {
 		display: block;
 		margin: 1rem 0 0 0;
-		padding: 0.25rem 0.5rem;
+		padding: 0.4rem 0.6rem;
 		font: inherit;
 		width: 100%;
 		box-sizing: border-box;

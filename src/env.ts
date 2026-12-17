@@ -1,10 +1,10 @@
 import { defineEnvVars } from '@sveltejs/kit/env'
-import z from 'zod'
 
 export const variables = defineEnvVars({
 	ALGOLIA_APP_ID: {},
 	ALGOLIA_API_KEY: {},
 	DEEPL_API_KEY: {},
+	TURNSTILE_SECRET_KEY_DONATIONS: {},
 
 	STRIPE_SECRET_KEY: {},
 
@@ -14,6 +14,4 @@ export const variables = defineEnvVars({
 	SMTP_USERNAME: { static: true },
 	SMTP_PASSWORD: { static: true },
 	SMTP_HOST: { static: true },
-
-	TURNSTILE_SECRET_KEY: { schema: z.string().optional() },
 })

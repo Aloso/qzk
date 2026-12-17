@@ -1,9 +1,8 @@
-import env from '$app/env/private'
 import { error } from '@sveltejs/kit'
 
-export async function verifyCaptcha(token: string, ip: string) {
+export async function verifyCaptcha(token: string, ip: string, secret: string) {
 	const formData = new FormData()
-	formData.append('secret', env.TURNSTILE_SECRET_KEY!)
+	formData.append('secret', secret)
 	formData.append('response', token)
 	formData.append('remoteip', ip)
 
