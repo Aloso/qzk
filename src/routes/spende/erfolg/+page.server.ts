@@ -8,21 +8,7 @@ const schema = z.object({
 	session_id: z.string(),
 })
 
-export interface DonationResult {
-	stickerOrdered: boolean
-	interval: 'once' | 'month' | 'year'
-	name?: string
-	address?: {
-		city: string | null
-		country: string | null
-		line1: string | null
-		line2: string | null
-		postal_code: string | null
-		state: string | null
-	}
-}
-
-export async function load({ request }): Promise<DonationResult> {
+export async function load({ request }) {
 	const params = new URL(request.url).searchParams
 	const data = schema.parse({
 		provider: params.get('provider'),
@@ -33,11 +19,13 @@ export async function load({ request }): Promise<DonationResult> {
 		error(400, 'Provider not yet supported')
 	}
 
-	const stripeClient = new Stripe(STRIPE_SECRET_KEY)
+	const stripeClient = new Stripe(STRIPE_SECRET_KEY, {
+		httpClient: Stripe.createFetchHttpClient(),
+	})
 	const session = await stripeClient.checkout.sessions.retrieve(data.session_id, {
 		expand: ['customer', 'payment_intent', 'line_items'],
 	})
-	if (session.payment_status !== 'paid') {
+	if (session.status !== 'complete') {
 		error(400, 'Die Transaktion ist unvollständig')
 	}
 
@@ -45,9 +33,11 @@ export async function load({ request }): Promise<DonationResult> {
 	const interval = recurring === 'year' ? 'year' : recurring === 'month' ? 'month' : 'once'
 
 	return {
+		sessionId: session.id,
 		stickerOrdered: session.metadata?.sticker_ordered === 'true',
 		interval,
 		name: session.customer_details?.individual_name ?? undefined,
 		address: session.customer_details?.address ?? undefined,
+		paymentStatus: session.payment_status,
 	}
 }

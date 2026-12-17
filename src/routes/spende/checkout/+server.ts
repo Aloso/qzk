@@ -11,6 +11,9 @@ const schema = z.object({
 })
 
 export async function POST({ request, getClientAddress }): Promise<Response> {
+	const successUrl = new URL('/spende/erfolg', request.url)
+	successUrl.search = 'provider=stripe&session_id={CHECKOUT_SESSION_ID}'
+
 	const formData = await request.formData()
 	const paymentInfo = schema.parse({
 		interval: formData.get('interval'),
@@ -19,12 +22,13 @@ export async function POST({ request, getClientAddress }): Promise<Response> {
 	})
 	await verifyCaptcha(paymentInfo.captchaToken, getClientAddress(), TURNSTILE_SECRET_KEY_DONATIONS)
 
-	const stripeClient = new Stripe(STRIPE_SECRET_KEY)
+	const stripeClient = new Stripe(STRIPE_SECRET_KEY, {
+		httpClient: Stripe.createFetchHttpClient(),
+	})
 	const session = await stripeClient.checkout.sessions.create({
 		mode: paymentInfo.interval === 'once' ? 'payment' : 'subscription',
 		ui_mode: 'hosted_page',
-		success_url:
-			'https://queereszentrumkassel.de/spende/erfolg?provider=stripe&session_id={CHECKOUT_SESSION_ID}',
+		success_url: successUrl.toString(),
 		cancel_url: 'https://queereszentrumkassel.de/spende',
 		line_items: [
 			{
