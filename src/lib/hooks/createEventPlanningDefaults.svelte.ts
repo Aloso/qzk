@@ -4,9 +4,10 @@ import type { TimeVariant, WithSubmitter } from '#lib/events/types.js'
 export interface FormValuesDescription {
 	titleDe: string
 	descDe: string
-	en: boolean
 	titleEn: string
 	descEn: string
+	summaryDe: string
+	summaryEn: string
 }
 
 export interface FormValuesPlace {
@@ -40,6 +41,9 @@ export interface FormValuesOrganisator {
 export interface FormValuesPersonalInfo {
 	yourName: string
 	yourEmail: string
+}
+
+export interface FormValuesOrgaNotes {
 	orgaNotes: string
 }
 
@@ -54,6 +58,7 @@ export type FormValues = FormValuesDescription &
 	FormValuesTime &
 	FormValuesOrganisator &
 	FormValuesPersonalInfo &
+	FormValuesOrgaNotes &
 	FormValuesDecoration
 
 const emptyDefaults: FormValues = {
@@ -61,7 +66,8 @@ const emptyDefaults: FormValues = {
 	titleEn: '',
 	descDe: '',
 	descEn: '',
-	en: false,
+	summaryDe: '',
+	summaryEn: '',
 	times: [{ variant: 'day' }],
 	placeType: 'QZ_1',
 	placeRoom: undefined,
@@ -102,13 +108,13 @@ export function createEventPlanningDefaults({ preselectedDate }: Options) {
 			defaults = emptyDefaults
 		},
 		setToDraft(draft: QuzEvent & WithSubmitter & { allTimes?: QuzEvent['times'] }) {
-			const en = !!draft.titleEn || (!!draft.descEn && draft.descEn !== '<p></p>')
 			defaults = {
 				titleDe: draft.titleDe,
 				titleEn: draft.titleEn ?? '',
 				descDe: draft.descDe,
 				descEn: draft.descEn ?? '',
-				en,
+				summaryDe: draft.summaryDe ?? '',
+				summaryEn: draft.summaryEn ?? '',
 				times: (draft.allTimes ?? draft.times).map(time => ({ ...time })),
 				placeType:
 					draft.place.name === 'QZ_1' || draft.place.name === 'QZ_2'

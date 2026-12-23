@@ -45,6 +45,8 @@ export const eventRowSchema = z.object({
 
 	titleDe: z.string(),
 	titleEn: nullToUndefined(z.string()),
+	summaryDe: nullToUndefined(z.string()),
+	summaryEn: nullToUndefined(z.string()),
 	descDe: z.string(),
 	descEn: nullToUndefined(z.string()),
 

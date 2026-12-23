@@ -10,6 +10,8 @@ export interface EventCommon {
 	state: EventState
 	titleDe: string
 	titleEn?: string
+	summaryDe?: string
+	summaryEn?: string
 	descDe: string
 	descEn?: string
 	website?: string

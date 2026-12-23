@@ -31,6 +31,7 @@
 			return desc
 		}
 	})
+	let summary = $derived(locale === 'de' ? event.summaryDe : (event.summaryEn ?? event.summaryDe))
 	let imgLabel = $derived(formatDateSoon(event.times[0]))
 
 	function formatDateSoon({ start, end }: Time) {
@@ -66,7 +67,13 @@
 		{locale === 'de' ? event.titleDe : (event.titleEn ?? event.titleDe)}
 	</h3>
 
-	<div class="event-description">{@html desc}</div>
+	<div class="event-description">
+		{#if summary}
+			{summary}
+		{:else}
+			{@html desc}
+		{/if}
+	</div>
 
 	{#if showMore}
 		<div class="event-place" aria-label="Ort">

@@ -54,11 +54,6 @@
 	<input type="text" bind:value={values.yourEmail} required />
 </label>
 
-{#if professional}
-	<div class="section-title">{m.pf_personal_data_notes()}</div>
-	<textarea bind:value={values.orgaNotes} class="full-width"></textarea>
-{/if}
-
 <style lang="scss">
 	.section-title {
 		font-weight: 600;
@@ -66,7 +61,6 @@
 		margin: 1.5rem 0 1rem 0;
 	}
 
-	textarea,
 	input:not([type='checkbox']) {
 		background-color: white;
 		border: 2px solid #aaa;
@@ -86,7 +80,6 @@
 		}
 	}
 
-	textarea,
 	input[type='text'] {
 		box-sizing: border-box;
 		width: calc(100% - 7.4rem);
@@ -94,10 +87,6 @@
 		@media (max-width: 33rem) {
 			width: 100%;
 		}
-	}
-
-	.full-width {
-		width: 100% !important;
 	}
 
 	label {

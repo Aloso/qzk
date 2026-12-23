@@ -1,4 +1,6 @@
 <script lang="ts">
+	import PlanningOrgaNotes from './steps/PlanningOrgaNotes.svelte'
+
 	import { getOrganizer, getPlace } from '#lib/utils/eventDraft.ts'
 
 	import type { QuzEvent } from '#backend/event.ts'
@@ -38,9 +40,11 @@
 
 		onSubmit({
 			titleDe: values.titleDe,
+			titleEn: values.titleEn,
+			summaryDe: values.summaryDe,
+			summaryEn: values.summaryEn,
 			descDe: values.descDe,
-			titleEn: values.en ? values.titleEn : undefined,
-			descEn: values.en ? values.descEn : undefined,
+			descEn: values.descEn,
 			times: values.times.filter((time): time is Time => !!time.start),
 			place: getPlace(values),
 			organizer: getOrganizer(values),
@@ -64,11 +68,13 @@
 
 <form onsubmit={submitForm} class="profesh-form">
 	<div class="mainbar">
+		<div class="section-title">Name und Beschreibung</div>
 		<PlanningDescription bind:values bind:valid={valid[0]} professional />
+		<PlanningOrgaNotes bind:values />
 	</div>
 	<div class="sidebar">
-		<PlanningTime bind:values bind:valid={valid[2]} professional />
 		<PlanningPlace bind:values bind:valid={valid[1]} professional />
+		<PlanningTime bind:values bind:valid={valid[2]} professional />
 		<PlanningOrganisators bind:values bind:valid={valid[3]} />
 		<PlanningPersonalInfo bind:values bind:valid={valid[4]} professional />
 		<PlanningDecoration bind:values bind:valid={valid[5]} />
@@ -101,6 +107,12 @@
 		@media (max-width: 78rem) {
 			grid-template: 'main' 'side' 'bottom' / 1fr;
 		}
+	}
+
+	.section-title {
+		font-weight: 600;
+		font-size: 1.5rem;
+		margin: 1.5rem 0 1rem 0;
 	}
 
 	.mainbar {

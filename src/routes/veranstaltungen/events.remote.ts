@@ -14,21 +14,24 @@ import {
 	limitEventForUser,
 	unauthorized,
 } from '#backend/permissions.ts'
+import { translateParts } from '#backend/translation.ts'
 import { login } from '#backend/user.ts'
-import { sanitizeHtml } from '#lib/utils/sanitize.ts'
+import { sanitizeHtml, sanitizeHtmlPlain } from '#lib/utils/sanitize.ts'
 import { command, query } from '$app/server'
 import { error } from '@sveltejs/kit'
 import { v4 as uuidV4 } from 'uuid'
 import * as z from 'zod'
 
-const eventSchema = z.object({
+const eventFieldsSchema = z.object({
 	id: z.uuid(),
 	state: z.enum(['draft', 'public', 'archived']),
 
-	titleDe: z.string().trim().nonempty(),
-	titleEn: z.string().trim().optional(),
-	descDe: z.string().trim().nonempty(),
-	descEn: z.string().trim().optional(),
+	titleDe: z.string().trim().nullish(),
+	titleEn: z.string().trim().nullish(),
+	summaryDe: z.string().trim().nullish(),
+	summaryEn: z.string().trim().nullish(),
+	descDe: z.string().trim().nullish(),
+	descEn: z.string().trim().nullish(),
 
 	website: z.string().trim().pipe(z.httpUrl()).optional(),
 	pictureUrl: z.string().trim().pipe(z.httpUrl()).optional(),
@@ -76,11 +79,47 @@ const eventSchema = z.object({
 	}),
 })
 
-const draftEventSchema = eventSchema
-	.extend({ state: z.literal('draft') })
+const hasRequiredEventText = (event: EventTextFields) =>
+	(!!event.titleDe?.trim() || !!event.titleEn?.trim()) &&
+	(!!event.descDe?.trim() || !!event.descEn?.trim())
+
+const requiredEventTextMessage =
+	'Name und Beschreibung müssen mindestens in einer Sprache ausgefüllt sein'
+
+const eventSchema = eventFieldsSchema.refine(hasRequiredEventText, {
+	message: requiredEventTextMessage,
+})
+
+const draftEventSchema = eventFieldsSchema
 	.omit({ id: true, orgaNotes: true })
+	.safeExtend({ state: z.literal('draft') })
+	.refine(hasRequiredEventText, { message: requiredEventTextMessage })
 
 export type QuzEventDraft = z.input<typeof draftEventSchema>
+
+type EventTextFields = {
+	titleDe?: string | null
+	titleEn?: string | null
+	summaryDe?: string | null
+	summaryEn?: string | null
+	descDe?: string | null
+	descEn?: string | null
+}
+
+type TranslatedEvent<T> = Omit<T, keyof EventTextFields> & {
+	titleDe: string
+	titleEn?: string
+	summaryDe?: string
+	summaryEn?: string
+	descDe: string
+	descEn?: string
+}
+
+const eventTextPairs = [
+	{ de: 'titleDe', en: 'titleEn', html: false },
+	{ de: 'summaryDe', en: 'summaryEn', html: false },
+	{ de: 'descDe', en: 'descEn', html: true },
+] as const
 
 export const listPublicEvents = query(async (): Promise<LimitedQuzEvent[]> => {
 	const events = await listQuzEvents({}, 'public')
@@ -97,13 +136,14 @@ export const getEventForEditing = query(z.uuid(), async (id: string) => {
 })
 
 export const createDraftEvent = command(draftEventSchema, async draftData => {
-	draftData.descDe = sanitizeHtml(draftData.descDe)
-	if (draftData.descEn) {
-		draftData.descEn = sanitizeHtml(draftData.descEn)
+	const translatedData = await translateMissingEventText(draftData)
+	translatedData.descDe = sanitizeHtml(translatedData.descDe)
+	if (translatedData.descEn) {
+		translatedData.descEn = sanitizeHtml(translatedData.descEn)
 	}
-	sortEventTimes(draftData.times)
+	sortEventTimes(translatedData.times)
 
-	return insertQuzEvent({ id: uuidV4(), ...draftData })
+	return insertQuzEvent({ id: uuidV4(), ...translatedData })
 })
 
 export const removeEvent = command(z.uuid(), async (id: string) => {
@@ -137,14 +177,65 @@ export const updateEvent = command(eventSchema, async eventData => {
 	if (event.state !== eventData.state) error(400)
 	if (!canEditEvent(user, event)) unauthorized()
 
-	eventData.descDe = sanitizeHtml(eventData.descDe)
-	if (eventData.descEn) {
-		eventData.descEn = sanitizeHtml(eventData.descEn)
+	const translatedData = await translateMissingEventText(eventData)
+	translatedData.descDe = sanitizeHtml(translatedData.descDe)
+	if (translatedData.descEn) {
+		translatedData.descEn = sanitizeHtml(translatedData.descEn)
 	}
-	sortEventTimes(eventData.times)
+	sortEventTimes(translatedData.times)
 
-	return updateQuzEvent(eventData)
+	return updateQuzEvent(translatedData)
 })
+
+async function translateMissingEventText<T extends EventTextFields>(
+	event: T,
+): Promise<TranslatedEvent<T>> {
+	const translated = { ...event } as EventTextFields
+	for (const targetLang of ['de', 'en'] as const) {
+		const sourceLang = targetLang === 'de' ? 'en' : 'de'
+		const missing = eventTextPairs.filter(pair => {
+			const source = translated[pair[sourceLang]]
+			const target = translated[pair[targetLang]]
+			return hasText(source) && !hasText(target)
+		})
+		if (!missing.length) continue
+
+		const results = await translateParts(
+			missing.map(pair => ({ text: translated[pair[sourceLang]]!.trim(), html: pair.html })),
+			sourceLang,
+			targetLang,
+		)
+		missing.forEach((pair, index) => {
+			translated[pair[targetLang]] = results[index].text
+		})
+	}
+
+	if (!hasText(translated.titleDe) || !hasText(translated.descDe)) {
+		error(400, 'Name und Beschreibung müssen mindestens in einer Sprache ausgefüllt sein')
+	}
+	const summaryDe = getSummary(translated.summaryDe, translated.descDe)
+	const summaryEn = getSummary(translated.summaryEn, translated.descEn ?? translated.descDe)
+
+	return {
+		...event,
+		titleDe: translated.titleDe,
+		titleEn: hasText(translated.titleEn) ? translated.titleEn : undefined,
+		summaryDe,
+		summaryEn,
+		descDe: translated.descDe,
+		descEn: hasText(translated.descEn) ? translated.descEn : undefined,
+	} as TranslatedEvent<T>
+}
+
+function getSummary(summary: string | null | undefined, description: string) {
+	if (hasText(summary)) return summary
+	const plainText = sanitizeHtmlPlain(description).trim()
+	return plainText.length > 300 ? `${plainText.slice(0, 300)}...` : plainText
+}
+
+function hasText(value: string | null | undefined): value is string {
+	return typeof value === 'string' && value.trim() !== ''
+}
 
 function sortEventTimes(times: QuzEvent['times']) {
 	times.sort((t1, t2) => {

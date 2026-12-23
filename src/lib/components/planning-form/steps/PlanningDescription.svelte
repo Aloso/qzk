@@ -2,6 +2,7 @@
 	import Insert from '#lib/components/Insert.svelte'
 	import type { FormValuesDescription } from '#lib/hooks/createEventPlanningDefaults.svelte.js'
 	import { m } from '#lib/paraglide/messages.js'
+	import { getLocale } from '#lib/paraglide/runtime.js'
 	import { translate } from '#lib/translation/index.js'
 	import TipTapEditor from '../../TipTapEditor.svelte'
 
@@ -12,109 +13,216 @@
 	}
 
 	let { values = $bindable(), valid = $bindable(), professional }: Props = $props()
-	let lastChangedLanguage = $state<'de' | 'en'>('de')
+	let currentLanguage = $state<'de' | 'en'>(getLocale())
+	let autoTranslate = $state(
+		!(
+			values.titleDe.trim() &&
+			values.titleEn.trim() &&
+			values.descDe.trim() &&
+			values.descEn.trim()
+		),
+	)
 	let showHelp = $state(false)
 	let translationError = $state<string>()
-	let deEditor = $state<TipTapEditor>()
-	let enEditor = $state<TipTapEditor>()
+	type TranslationTarget = 'titleDe' | 'titleEn' | 'summaryDe' | 'summaryEn' | 'descDe' | 'descEn'
+	const autoTranslatedFields = new Set<TranslationTarget>()
+	const oppositeField: Record<TranslationTarget, TranslationTarget> = {
+		titleDe: 'titleEn',
+		titleEn: 'titleDe',
+		summaryDe: 'summaryEn',
+		summaryEn: 'summaryDe',
+		descDe: 'descEn',
+		descEn: 'descDe',
+	}
 
-	let deValid = $derived(!!values.titleDe && isDescriptionValid(values.descDe))
-	let enValid = $derived(!values.en || (!!values.titleEn && isDescriptionValid(values.descEn)))
-	let sourceLang = $derived(lastChangedLanguage === 'de' || !enValid ? 'de' : 'en')
-	let translationButtonActive = $derived.by(() => {
-		if (sourceLang === 'de') return deValid && values.descDe.length > 12
-		else return enValid && values.descEn.length > 12
-	})
+	let validContent = $derived(
+		(!!values.titleDe.trim() || !!values.titleEn.trim()) &&
+			(isDescriptionValid(values.descDe) || isDescriptionValid(values.descEn)),
+	)
 
 	$effect(() => {
-		valid = deValid && enValid
-	})
-	$effect(() => {
-		values.titleDe
-		values.descDe
-		lastChangedLanguage = 'de'
-	})
-	$effect(() => {
-		values.titleEn
-		values.descEn
-		lastChangedLanguage = 'en'
+		valid = validContent
 	})
 
 	function isDescriptionValid(desc?: string) {
-		return !!desc && desc !== '<p></p>'
+		return !!desc?.trim() && desc.trim() !== '<p></p>'
 	}
 
-	async function translateFields() {
-		const lang = sourceLang
-		const targetLang = lang === 'de' ? 'en' : 'de'
-		const results = await translate(
-			[
-				{ text: lang === 'de' ? values.titleDe : values.titleEn },
-				{ text: lang === 'de' ? values.descDe : values.descEn, html: true },
-			],
-			lang,
-			targetLang,
-		)
-		if (typeof results === 'string') {
-			switch (results) {
-				case 'TOO_MANY_REQUESTS':
-					translationError = m.translate_error_too_many_requests()
-					return
-				case 'QUOTA_EXCEEDED':
-					translationError = m.translate_error_quota_exceeded()
-					return
-				case 'CONTENT_TOO_LARGE':
-					translationError = m.translate_error_content_too_large()
-					return
-				case 'INTERNAL':
-				default:
-					translationError = m.translate_error_internal()
-					return
+	function updateField(field: TranslationTarget, value: string) {
+		values[field] = value
+		autoTranslatedFields.delete(field)
+		if (!autoTranslate) return
+
+		const opposite = oppositeField[field]
+		if (autoTranslatedFields.has(opposite)) {
+			values[opposite] = ''
+			autoTranslatedFields.delete(opposite)
+		} else if (values[opposite].trim()) {
+			autoTranslate = false
+		}
+	}
+
+	function setAutoTranslate(enabled: boolean) {
+		autoTranslate = enabled
+		if (!enabled) return
+
+		const fields =
+			currentLanguage === 'de'
+				? (['titleDe', 'summaryDe', 'descDe'] as const)
+				: (['titleEn', 'summaryEn', 'descEn'] as const)
+		for (const field of fields) {
+			const opposite = oppositeField[field]
+			if (values[field].trim()) {
+				values[opposite] = ''
+				autoTranslatedFields.delete(opposite)
 			}
 		}
+	}
 
-		if (targetLang === 'en') {
-			values.titleEn = results[0].text
-			values.descEn = results[1].text
-			enEditor?.setHtmlValue(results[1].text)
-		} else {
-			values.titleDe = results[0].text
-			values.descDe = results[1].text
-			deEditor?.setHtmlValue(results[1].text)
+	async function selectLanguage(targetLang: 'de' | 'en') {
+		if (targetLang === currentLanguage) return
+		const sourceLang = currentLanguage
+		const fields: { source: string; target: TranslationTarget; html: boolean }[] =
+			targetLang === 'en'
+				? [
+						{ source: values.titleDe, target: 'titleEn', html: false },
+						{ source: values.summaryDe, target: 'summaryEn', html: false },
+						{ source: values.descDe, target: 'descEn', html: true },
+					]
+				: [
+						{ source: values.titleEn, target: 'titleDe', html: false },
+						{ source: values.summaryEn, target: 'summaryDe', html: false },
+						{ source: values.descEn, target: 'descDe', html: true },
+					]
+		const missingFields = fields.filter(
+			field => !!field.source.trim() && !values[field.target].trim(),
+		)
+
+		if (autoTranslate && missingFields.length) {
+			translationError = undefined
+			const results = await translate(
+				missingFields.map(field => ({ text: field.source, html: field.html })),
+				sourceLang,
+				targetLang,
+			)
+			if (typeof results === 'string') {
+				switch (results) {
+					case 'TOO_MANY_REQUESTS':
+						translationError = m.translate_error_too_many_requests()
+						break
+					case 'QUOTA_EXCEEDED':
+						translationError = m.translate_error_quota_exceeded()
+						break
+					case 'CONTENT_TOO_LARGE':
+						translationError = m.translate_error_content_too_large()
+						break
+					case 'INTERNAL':
+					default:
+						translationError = m.translate_error_internal()
+						break
+				}
+			} else {
+				missingFields.forEach((field, index) => {
+					values[field.target] = results[index].text
+					autoTranslatedFields.add(field.target)
+				})
+			}
 		}
+		currentLanguage = targetLang
 	}
 </script>
 
-<label>
-	<em class="required">{m.pf_event_name()}</em>
-	<input class="full-width" type="text" bind:value={values.titleDe} required />
-</label>
-<label for="desc-input-de">
-	<em class="required">{m.pf_description()}</em>
-	<TipTapEditor
-		id="desc-input-de"
-		bind:this={deEditor}
-		bind:htmlValue={values.descDe}
-		bind:showHelp
-		headingLevels={[2, 3, 4, 5]}
-	/>
-</label>
-<div class="hint">
-	<button type="button" class="a" onclick={() => (showHelp = !showHelp)}>{m.help()}</button>
+<div class="language-bar">
+	<div class="language-tabs" role="tablist" aria-label={m.pf_language_tabs()}>
+		<button
+			type="button"
+			role="tab"
+			aria-selected={currentLanguage === 'de'}
+			class:active={currentLanguage === 'de'}
+			onclick={() => selectLanguage('de')}>{m.pf_language_german()}</button
+		>
+		<button
+			type="button"
+			role="tab"
+			aria-selected={currentLanguage === 'en'}
+			class:active={currentLanguage === 'en'}
+			onclick={() => selectLanguage('en')}>{m.pf_language_english()}</button
+		>
+	</div>
+	<label class="auto-translate">
+		<input type="checkbox" bind:checked={() => autoTranslate, setAutoTranslate} />
+		{m.pf_auto_translate()}
+	</label>
 </div>
 
-<div class="translation-bar">
-	<label class="checkbox-label">
-		<input type="checkbox" bind:checked={values.en} />
-		{m.pf_english_version()}
+{#if currentLanguage === 'de'}
+	<label>
+		<em class="required">{m.pf_event_name()}</em>
+		<input
+			class="full-width"
+			type="text"
+			bind:value={() => values.titleDe, value => updateField('titleDe', value)}
+			required={!values.titleEn.trim()}
+		/>
 	</label>
+	<label>
+		<em>{m.pf_summary()} <i>– {m.pf_optional()}</i></em>
+		<textarea
+			class="full-width"
+			bind:value={
+				() => values.summaryDe, value => updateField('summaryDe', value.replaceAll('\n', ''))
+			}
+			maxlength="200"
+			rows="3"></textarea>
+		{#if values.summaryDe.length > 140}
+			<div class="length-warning">{200 - values.summaryDe.length} Zeichen verbleiben</div>
+		{/if}
+	</label>
+	<label for="desc-input-de">
+		<em class="required">{m.pf_description()}</em>
+		<TipTapEditor
+			id="desc-input-de"
+			bind:htmlValue={() => values.descDe, value => updateField('descDe', value)}
+			bind:showHelp
+			headingLevels={[2, 3, 4, 5]}
+		/>
+	</label>
+{:else}
+	<label>
+		<em class="required">{m.pf_event_name()}</em>
+		<input
+			class="full-width"
+			type="text"
+			bind:value={() => values.titleEn, value => updateField('titleEn', value)}
+			required={!values.titleDe.trim()}
+		/>
+	</label>
+	<label>
+		<em>{m.pf_summary()} <i>– {m.pf_optional()}</i></em>
+		<textarea
+			class="full-width"
+			bind:value={
+				() => values.summaryEn, value => updateField('summaryEn', value.replaceAll('\n', ''))
+			}
+			maxlength="200"
+			rows="3"></textarea>
+		{#if values.summaryEn.length > 140}
+			<div class="length-warning">{200 - values.summaryEn.length} Zeichen verbleiben</div>
+		{/if}
+	</label>
+	<label for="desc-input-en">
+		<em class="required">{m.pf_description()}</em>
+		<TipTapEditor
+			id="desc-input-en"
+			bind:htmlValue={() => values.descEn, value => updateField('descEn', value)}
+			bind:showHelp
+			headingLevels={[2, 3, 4, 5]}
+		/>
+	</label>
+{/if}
 
-	{#if values.en}
-		<button class="translate" onclick={translateFields} disabled={!translationButtonActive}>
-			{m.actions_translate()}
-			<div class="translate-with">{m.actions_translate_with()}</div>
-		</button>
-	{/if}
+<div class="hint">
+	<button type="button" class="a" onclick={() => (showHelp = !showHelp)}>{m.help()}</button>
 </div>
 
 {#if translationError}
@@ -123,24 +231,6 @@
 		{@html translationError}
 	</div>
 {/if}
-
-{#if values.en}
-	<label>
-		<em class="required">{m.pf_event_name_en()}</em>
-		<input class="full-width" type="text" bind:value={values.titleEn} required />
-	</label>
-	<label for="desc-input-en">
-		<em class="required">{m.pf_description_en()}</em>
-		<TipTapEditor
-			id="desc-input-en"
-			bind:this={enEditor}
-			bind:htmlValue={values.descEn}
-			bind:showHelp
-			headingLevels={[2, 3, 4, 5]}
-		/>
-	</label>
-{/if}
-
 {#if !professional}
 	<Insert template={m.pf_description_help()}>
 		{#snippet placeholder(type, content)}
@@ -168,6 +258,29 @@
 		border-radius: 15px;
 		transition: border-color 0.2s;
 		vertical-align: middle;
+
+		&:hover,
+		&:focus {
+			border-color: var(--color-theme);
+			outline: none;
+		}
+	}
+
+	textarea {
+		display: block;
+		box-sizing: border-box;
+		background-color: white;
+		border: 2px solid #aaa;
+		font: inherit;
+		font-size: 95%;
+		line-height: 1.4rem;
+		margin: 0;
+		padding: 10px 12px;
+		border-radius: 15px;
+		transition: border-color 0.2s;
+		width: 100%;
+		resize: none;
+		field-sizing: content;
 
 		&:hover,
 		&:focus {
@@ -207,41 +320,45 @@
 		}
 	}
 
-	.translation-bar {
+	.language-bar {
 		min-height: 2.3em;
 		display: flex;
 		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
 	}
 
-	.checkbox-label {
+	.language-tabs {
+		display: flex;
+		border-bottom: 2px solid #aaa;
+		gap: 0.25rem;
+
+		button {
+			font: inherit;
+			border: 0;
+			border-bottom: 3px solid transparent;
+			background: none;
+			padding: 0.55rem 0.8rem 0.4rem;
+			color: inherit;
+			cursor: pointer;
+
+			&.active {
+				border-bottom-color: var(--color-theme);
+				color: var(--color-theme);
+				font-weight: 700;
+			}
+		}
+	}
+
+	.auto-translate {
 		margin: 0;
 		display: flex;
 		align-items: center;
-		gap: 0.25em;
-	}
+		gap: 0.4em;
+		white-space: nowrap;
 
-	.translate {
-		font: inherit;
-		border: none;
-		border-radius: 0.5rem;
-		background-color: var(--color-theme);
-		color: white;
-		padding: 0.2rem 0.67rem 0.1rem;
-		text-align: right;
-		transition: background-color 0.2s;
-
-		&[disabled] {
-			opacity: 0.7;
-		}
-
-		&:not([disabled]):hover,
-		&:not([disabled]):active {
-			background-color: var(--color-link);
-			cursor: pointer;
-		}
-
-		.translate-with {
-			font-size: 0.7em;
+		input {
+			accent-color: var(--color-theme);
 		}
 	}
 
@@ -273,6 +390,10 @@
 		font-style: normal;
 		display: inline-block;
 		padding: 10px 0;
+
+		i {
+			color: green;
+		}
 	}
 
 	.hint {
@@ -285,6 +406,24 @@
 		&:hover,
 		&:focus-within {
 			opacity: 1;
+		}
+	}
+
+	.length-warning {
+		font-size: 0.85rem;
+		text-align: right;
+		margin-top: 7px;
+	}
+
+	.full-width {
+		width: 100% !important;
+	}
+
+	@media (max-width: 32rem) {
+		.language-bar {
+			align-items: flex-start;
+			flex-direction: column;
+			gap: 0.4rem;
 		}
 	}
 

@@ -96,9 +96,11 @@
 		const event: QuzEventDraft = {
 			state: 'draft',
 			titleDe: values.titleDe,
+			titleEn: values.titleEn,
+			summaryDe: values.summaryDe,
+			summaryEn: values.summaryEn,
 			descDe: values.descDe,
-			titleEn: values.en ? values.titleEn : undefined,
-			descEn: values.en ? values.descEn : undefined,
+			descEn: values.descEn,
 			times: values.times as Time[],
 			place: getPlace(values),
 			organizer: getOrganizer(values),
