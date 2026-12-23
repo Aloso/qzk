@@ -82,10 +82,9 @@
 		border: 2px solid #d6d6d6;
 		border-radius: 25px;
 		overflow: hidden;
-		height: 25rem;
+		min-height: 24rem;
 		display: flex;
 		flex-direction: column;
-		margin: 0 0 2rem 0;
 	}
 
 	.weekday-labels {

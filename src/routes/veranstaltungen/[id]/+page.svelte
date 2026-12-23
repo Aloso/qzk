@@ -219,11 +219,6 @@
 			</a>
 		</div>
 
-		{#if locale === 'de' ? event.summaryDe : (event.summaryEn ?? event.summaryDe)}
-			<p class="event-summary">
-				{locale === 'de' ? event.summaryDe : (event.summaryEn ?? event.summaryDe)}
-			</p>
-		{/if}
 		<div class="event-description">
 			{@html locale === 'de' ? event.descDe : (event.descEn ?? event.descDe)}
 		</div>

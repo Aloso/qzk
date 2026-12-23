@@ -112,9 +112,7 @@
 		display: flex;
 		flex-direction: column;
 		box-sizing: border-box;
-		height: 25rem;
 		border: none;
-		margin: 0 0 2rem 0;
 		padding: 1.5rem;
 		background-color: #f4f4f4;
 		box-shadow: inset 0 0 0 2px #0000000a;
@@ -177,24 +175,19 @@
 	}
 
 	.event-description {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
 		position: relative;
 		flex-grow: 1;
 		flex-shrink: 1;
 		overflow: hidden;
+		text-overflow: ellipsis;
+		line-clamp: 3;
+		-webkit-line-clamp: 3;
 		font-size: 1rem;
 
 		:global(p) {
 			line-height: 1.5;
-		}
-
-		&::after {
-			content: '';
-			display: block;
-			position: absolute;
-			width: 100%;
-			height: 50px;
-			bottom: 0;
-			background: linear-gradient(transparent, #f4f4f4);
 		}
 
 		:global(p),

@@ -8,6 +8,7 @@
 
 :root {
 	--color-theme: #{color.adjust(vars.$COLOR_T4, $lightness: 8%)};
+	--color-theme-focus: #{color.adjust(vars.$COLOR_T4, $lightness: -3%)};
 	--color-accent: #f000ec;
 	--color-link: #0020a0;
 	--color-text: #000c;

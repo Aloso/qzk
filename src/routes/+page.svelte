@@ -12,6 +12,7 @@
 
 	const today = new Date()
 	const filteredEvents = $derived(data.events?.filter(e => e.times.length > 0))
+	const displayedEvents = $derived(filteredEvents?.slice(0, 5))
 
 	let openCalendarDay = $state<Date>()
 </script>
@@ -25,41 +26,41 @@
 	<section class="important">
 		<h2 class="sidebar-title">{m.home_opening_hours()}</h2>
 		<OpeningHours {...data.generalInfo} />
+
+		<h2 class="sidebar-title">{m.home_calendar()}</h2>
+		<div class="calendar-wrapper">
+			<CalendarView
+				events={data.events}
+				showDate={today}
+				colorCoded
+				highlightedDate={openCalendarDay}
+				onClickDay={day => {
+					if (day === openCalendarDay) {
+						openCalendarDay = undefined
+					} else {
+						openCalendarDay = day
+					}
+				}}
+			/>
+		</div>
+
+		{#if openCalendarDay}
+			<DayDetail
+				day={openCalendarDay}
+				allEvents={data.events}
+				onClose={() => (openCalendarDay = undefined)}
+				onChangeDay={day => (openCalendarDay = day)}
+			/>
+		{/if}
 	</section>
 
 	<section class="events">
 		<h2>{m.home_events()}</h2>
 
 		<div class="event-container">
-			<div class="calendar-wrapper" class:is-expanded={openCalendarDay !== undefined}>
-				<CalendarView
-					events={data.events}
-					showDate={today}
-					colorCoded
-					highlightedDate={openCalendarDay}
-					onClickDay={day => {
-						if (day === openCalendarDay) {
-							openCalendarDay = undefined
-						} else {
-							openCalendarDay = day
-						}
-					}}
-				/>
-			</div>
-
-			{#if openCalendarDay}
-				<DayDetail
-					day={openCalendarDay}
-					allEvents={data.events}
-					onClose={() => (openCalendarDay = undefined)}
-				/>
-			{/if}
-
-			{#each filteredEvents as event (event.id)}
+			{#each displayedEvents as event (event.id)}
 				<EventViewSmall {event} />
 			{/each}
-			<div></div>
-			<div></div>
 		</div>
 		{#if filteredEvents}
 			<div class="label-bottom">
@@ -83,11 +84,6 @@
 		<h2 class="sidebar-title">{m.home_plan_event()}</h2>
 		<p>{m.home_select_day_to_plan()}</p>
 		<noscript><p>{m.noscript()}</p></noscript>
-		<!--
-		<p>Du möchtest etwas im Queeren Zentrum veranstalten?</p>
-
-		<a href="/planen" class="add-event">Neue Veranstaltung</a>
-		-->
 
 		<h2 class="sidebar-title">{m.home_new_blog_posts()}</h2>
 
@@ -143,17 +139,10 @@
 	}
 
 	.event-container {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-		gap: 0 2rem;
-		align-items: start;
-		margin: 1.25rem 0 0;
-	}
-
-	.calendar-wrapper.is-expanded {
-		@media (max-width: 750px) {
-			display: none;
-		}
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+		margin: 1.25rem 0 2rem;
 	}
 
 	.label-bottom {

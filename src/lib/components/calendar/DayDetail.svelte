@@ -11,10 +11,12 @@
 		day: Date
 		allEvents: (LimitedQuzEvent & { allTimes?: QuzEvent['times'] })[]
 		onClose: () => void
+		onChangeDay: (day: Date) => void
 	}
 
-	let { day, allEvents, onClose }: Props = $props()
+	let { day, allEvents, onClose, onChangeDay }: Props = $props()
 	let locale = getLocale()
+	let dialog = $state<HTMLDialogElement>()
 
 	let hourCycle = browser ? new Intl.Locale(navigator.language).getHourCycles?.()[0] : undefined
 
@@ -50,6 +52,12 @@
 		}
 	}
 
+	function changeDay(offset: number) {
+		const nextDay = new Date(day)
+		nextDay.setDate(nextDay.getDate() + offset)
+		onChangeDay(nextDay)
+	}
+
 	function formatTime(d: Date) {
 		const time = d.toLocaleTimeString(locale, {
 			timeZone: 'Europe/Berlin',
@@ -61,15 +69,43 @@
 	}
 </script>
 
-<div class="day-detail">
+<dialog
+	class="day-detail"
+	closedby="any"
+	bind:this={dialog}
+	{@attach el => el.showModal()}
+	onclose={onClose}
+>
 	<div class="top">
-		<button type="button" class="back-button" onclick={onClose} aria-label={m.actions_back()}
-		></button>
-		{day.toLocaleDateString(locale, {
-			day: 'numeric',
-			month: 'long',
-			weekday: 'long',
-		})}
+		<button
+			type="button"
+			class="day-nav"
+			onclick={() => changeDay(-1)}
+			aria-label={m.actions_back()}
+			title={m.actions_back()}
+		>
+			<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+				<path d="m15 18-6-6 6-6" />
+			</svg>
+		</button>
+		<h2 aria-live="polite">
+			{day.toLocaleDateString(locale, {
+				day: 'numeric',
+				month: 'long',
+				weekday: 'long',
+			})}
+		</h2>
+		<button
+			type="button"
+			class="day-nav"
+			onclick={() => changeDay(1)}
+			aria-label={m.actions_next()}
+			title={m.actions_next()}
+		>
+			<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+				<path d="m9 18 6-6-6-6" />
+			</svg>
+		</button>
 	</div>
 	<ul class="event-list">
 		{#each dayEvents as event (event.id)}
@@ -77,11 +113,16 @@
 				<a href={localizeHref(`/veranstaltungen/${event.id}`)} class="title"
 					>{locale === 'de' ? event.titleDe : (event.titleEn ?? event.titleDe)}</a
 				>
-
-				<br />
-				{[formatPlaceWithRoom(event.place), formatTimes(event.time[0])]
-					.filter(s => s !== undefined)
-					.join(' · ')}
+				{#if locale === 'de' ? event.summaryDe : (event.summaryEn ?? event.summaryDe)}
+					<div class="summary">
+						{locale === 'de' ? event.summaryDe : (event.summaryEn ?? event.summaryDe)}
+					</div>
+				{/if}
+				<div class="metadata">
+					{[formatPlaceWithRoom(event.place), formatTimes(event.time[0])]
+						.filter(s => s !== undefined)
+						.join(' · ')}
+				</div>
 			</li>
 		{:else}
 			<div class="empty">{m.home_no_events_on_day()}</div>
@@ -94,54 +135,82 @@
 		>
 			{m.home_add_event()}
 		</a>
+		<button
+			type="button"
+			class="close-button"
+			onclick={() => dialog?.close()}
+			aria-label={m.actions_close()}
+			title={m.actions_close()}>{m.actions_close()}</button
+		>
 	</div>
-</div>
+</dialog>
 
 <style lang="scss">
+	@use '../../../routes/mixins';
+
 	.day-detail {
 		box-sizing: border-box;
-		border: 2px solid #d6d6d6;
-		border-radius: 25px;
+		border-radius: 30px;
 		overflow: hidden;
-		height: 25rem;
+		width: min(34rem, calc(100vw - 2rem));
+		height: min(28rem, calc(100dvh - 2rem));
+		max-height: calc(100dvh - 2rem);
 		display: flex;
 		flex-direction: column;
-		margin: 0 0 2rem 0;
-		animation: 0.5s fade-in;
+		padding: 0;
+		color: inherit;
+		@include mixins.dialog;
 	}
 
 	.top {
-		display: flex;
-		gap: 0.5rem;
-		height: 2.4rem;
-		font-size: 1.1rem;
-		line-height: 2.4rem;
+		display: grid;
+		grid-template-columns: 2rem minmax(0, 1fr) 2rem;
+		align-items: center;
+		gap: 0.75rem;
+		min-height: 3rem;
+		padding: 0.5rem 1rem;
 
-		.back-button {
-			border: none;
-			width: 2.4rem;
-			height: 2.4rem;
-			padding: 0;
+		h2 {
+			font-family: inherit;
+			font-weight: 600;
+			font-size: 1.2rem;
+			line-height: 1.3;
 			margin: 0;
-			background-color: transparent;
-			border-radius: 100%;
-			font: inherit;
-			color: #555;
+			text-align: center;
+		}
 
-			&:hover,
-			&:focus {
+		.day-nav {
+			display: grid;
+			place-items: center;
+			border: none;
+			box-sizing: border-box;
+			width: 2rem;
+			height: 2rem;
+			flex: 0 0 auto;
+			padding: 0;
+			background-color: transparent;
+			border-radius: 50%;
+			font: inherit;
+			line-height: 1;
+			color: #444;
+			cursor: pointer;
+
+			svg {
+				width: 1.25rem;
+				height: 1.25rem;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+
+			&:hover {
 				background-color: #eee;
 			}
 
-			&::after {
-				content: '';
-				width: 0.5rem;
-				height: 0.5rem;
-				display: inline-block;
-				border: 2px solid #9700a8;
-				border-width: 0 0 0.15rem 0.15rem;
-				transform: rotate(45deg);
-				margin-right: -0.3rem;
+			&:focus-visible {
+				outline-color: var(--color-theme);
 			}
 		}
 	}
@@ -167,7 +236,7 @@
 				left: 0;
 				top: 7px;
 				width: 5px;
-				bottom: 7px;
+				bottom: 3px;
 				border-radius: 5px;
 				background-color: var(--badge-bg);
 			}
@@ -185,6 +254,23 @@
 				text-decoration-color: var(--color-accent);
 			}
 		}
+
+		.summary {
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+			line-clamp: 2;
+			overflow: hidden;
+			line-height: 1.35;
+			margin-top: 0.2rem;
+		}
+
+		.metadata {
+			color: #777;
+			font-size: 0.85rem;
+			line-height: 1.3;
+			margin-top: 0.25rem;
+		}
 	}
 
 	.empty {
@@ -193,14 +279,42 @@
 
 	.bottom {
 		padding: 1rem;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+
+		.close-button {
+			flex: 0 0 auto;
+			padding: 8px 12px;
+			border: 2px solid var(--color-theme);
+			border-radius: 10px;
+			font: inherit;
+			background-color: var(--color-theme);
+			color: white;
+			transition: background-color 0.2s;
+			cursor: pointer;
+
+			&:hover,
+			&:focus {
+				background-color: var(--color-theme-focus);
+				border-color: var(--color-theme-focus);
+			}
+
+			&:focus-visible {
+				outline: 2px solid var(--color-link);
+				outline-offset: 2px;
+			}
+		}
 
 		.plan-button {
 			display: inline-block;
-			background-color: var(--color-theme);
-			color: white;
-			border: none;
+			background-color: transparent;
+			color: var(--color-theme);
+			border: 2px solid var(--color-theme);
 			margin: 0;
-			padding: 10px 15px;
+			padding: 8px 12px;
 			border-radius: 10px;
 			font: inherit;
 			font-size: 1rem;
@@ -209,7 +323,7 @@
 
 			&:hover,
 			&:focus {
-				background-color: var(--color-link);
+				background-color: #0000000d;
 			}
 		}
 	}

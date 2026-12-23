@@ -173,10 +173,9 @@
 	}
 
 	.event-container {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-		gap: 0 2rem;
-		align-items: start;
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
 		margin: 1rem 0 0 0;
 	}
 </style>
