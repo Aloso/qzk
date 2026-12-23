@@ -1,8 +1,7 @@
-import { listQuzEvents, type LimitedQuzEvent } from '#backend/event.js'
+import { listQuzEvents } from '#backend/event.js'
 import { limitEventForUser } from '#backend/permissions.js'
 import data from '#lib/contentful/data.js'
 import { selectBlogPostPreview } from '#lib/contentful/selector/index.js'
-import type { BlogPostPreviewTransformed, GeneralInfoTransformed } from '#lib/data/index.js'
 import { getEndOfTime } from '#lib/events/intersections.js'
 
 interface Feedback {
@@ -10,14 +9,7 @@ interface Feedback {
 	date: number
 }
 
-export interface Data {
-	generalInfo: GeneralInfoTransformed
-	posts: BlogPostPreviewTransformed[]
-	events: LimitedQuzEvent[]
-	feedback?: Feedback
-}
-
-export async function load({ cookies }): Promise<Data> {
+export async function load({ cookies }) {
 	const eventsRaw = await listQuzEvents({}, 'public')
 	const eventsParsed = eventsRaw.map(e => limitEventForUser(undefined, e))
 

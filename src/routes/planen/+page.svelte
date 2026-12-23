@@ -112,7 +112,7 @@
 			<p>{m.plan_event_check_conflicts()}</p>
 			<div class="event-container">
 				{#each intersecting as event (event.id)}
-					<EventViewSmall {event} showMore openInNewTab />
+					<EventViewSmall {event} openInNewTab />
 				{/each}
 				<div></div>
 				<div></div>
@@ -175,7 +175,7 @@
 	.event-container {
 		display: flex;
 		flex-direction: column;
-		gap: 2rem;
+		gap: 1rem;
 		margin: 1rem 0 0 0;
 	}
 </style>

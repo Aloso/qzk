@@ -14,7 +14,7 @@
 {:else}
 	<section>
 		{#each data.posts as post (post.slug)}
-			<BlogPostPreview {post} withImage />
+			<BlogPostPreview {post} withImage large />
 		{/each}
 	</section>
 {/if}

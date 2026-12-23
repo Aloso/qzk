@@ -50,7 +50,7 @@
 	{/if}
 	<div class="blog-posts">
 		{#each data.posts as post (post.slug)}
-			<BlogPostPreview {post} withImage />
+			<BlogPostPreview {post} withImage large />
 		{/each}
 	</div>
 </div>

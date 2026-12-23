@@ -1,164 +1,163 @@
 <script lang="ts">
-	import { formatPlaceWithRoom } from '#lib/utils/formatData.ts'
-
 	import type { LimitedQuzEvent } from '#backend/event.ts'
 	import type { Time } from '#lib/events/types.js'
 	import { m } from '#lib/paraglide/messages.js'
 	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js'
-	import DOMPurify from 'dompurify'
+	import { sanitizeHtmlPlain } from '#lib/utils/sanitize.ts'
 	import { daysUntil } from '../timeCalc'
-	import EventDateTime from './EventDateTime.svelte'
-	import EventDateTimeDetailed from './EventDateTimeDetailed.svelte'
 
 	interface Props {
 		event: LimitedQuzEvent
-		showMore?: boolean
 		openInNewTab?: boolean
 	}
 
-	let { event, showMore = false, openInNewTab }: Props = $props()
+	let { event, openInNewTab }: Props = $props()
 	let locale = getLocale()
 
 	let hyphenateTitle = $derived(locale === 'de' && /\p{Alpha}{16,}/u.test(event.titleDe))
-	let desc = $derived.by(() => {
-		const desc = locale === 'en' ? (event.descEn ?? event.descDe) : event.descDe
-		if (DOMPurify.isSupported) {
-			return DOMPurify.sanitize(desc)
-		} else {
-			// on the server, we trust that the HTML is okay
-			// this may cause hydration mismatches, because DOMPurify may
-			// insert HTML entities and remove `target="_blank" from links.
-			return desc
-		}
-	})
+	let title = $derived(locale === 'de' ? event.titleDe : (event.titleEn ?? event.titleDe))
 	let summary = $derived(locale === 'de' ? event.summaryDe : (event.summaryEn ?? event.summaryDe))
-	let imgLabel = $derived(formatDateSoon(event.times[0]))
+	let description = $derived(locale === 'en' ? (event.descEn ?? event.descDe) : event.descDe)
+	let previewText = $derived(summary || sanitizeHtmlPlain(description))
+	let dateLabel = $derived(formatDate(event.times[0].start))
+	let startTime = $derived(formatStartTime(event.times[0]))
+	let place = $derived(formatEventPlace(event.place))
 
-	function formatDateSoon({ start, end }: Time) {
+	function formatDate(start: Date) {
 		const days = daysUntil(start)
-		if (days < 0 && end && daysUntil(end) >= 0) {
-			return m.event_current()
-		}
-		if (days >= 0 && days < 6) {
-			if (days === 0) return m.event_today()
-			else if (days === 1) return m.event_tomorrow()
-			else return start.toLocaleDateString(locale, { timeZone: 'Europe/Berlin', weekday: 'long' })
-		}
+		if (days === 0) return m.event_today()
+		if (days === 1) return m.event_tomorrow()
+		return start
+			.toLocaleDateString(locale, {
+				timeZone: 'Europe/Berlin',
+				day: 'numeric',
+				month: 'short',
+			})
+			.replace(/\.$/, '')
+	}
+
+	function formatStartTime(time: Time) {
+		if (time.variant === 'day' || time.variant === 'day-range') return undefined
+		return time.start.toLocaleTimeString(locale, {
+			timeZone: 'Europe/Berlin',
+			hour: locale === 'de' ? '2-digit' : 'numeric',
+			minute: '2-digit',
+		})
+	}
+
+	function formatEventPlace(place: LimitedQuzEvent['place']) {
+		if (place.type === 'ONLINE') return m.pf_place_online()
+		if (place.name === 'QZ_1') return `QuZ, ${m.pf_place_qz_1()}`
+		if (place.name === 'QZ_2') return `QuZ, ${m.pf_place_qz_2()}`
+		return place.address?.split(/\r?\n/, 1)[0].trim() || place.name
 	}
 </script>
 
-<div class="event">
+<article class="event">
 	<div
-		class="event-img"
+		class="event-date"
 		style={event.decoration
 			? `--gradient1: oklch(0.83 0.15 ${event.decoration.colors[0]});
 			   --gradient2: oklch(0.83 0.15 ${event.decoration.colors[1]});
 			   --image: url('/banner/${event.decoration.blendImage.replace(/\P{Alpha}/gu, '')}.png')`
 			: undefined}
 	>
-		{#if imgLabel}
-			<div class="event-img-label">
-				{imgLabel}
-			</div>
-		{/if}
+		<div class="date-label">{dateLabel}</div>
+		{#if startTime}<div class="start-time">{startTime}</div>{/if}
 	</div>
 
-	<h3 class="event-title" class:hyphenateTitle>
-		{locale === 'de' ? event.titleDe : (event.titleEn ?? event.titleDe)}
-	</h3>
-
-	<div class="event-description">
-		{#if summary}
-			{summary}
-		{:else}
-			{@html desc}
-		{/if}
-	</div>
-
-	{#if showMore}
-		<div class="event-place" aria-label="Ort">
-			{formatPlaceWithRoom(event.place)}
-		</div>
-	{/if}
-
-	<div class="bottom">
-		<div class="event-times" aria-label="Termin">
-			<span class="event-time">
-				{#if showMore}
-					<EventDateTimeDetailed time={event.times[0]} />
-				{:else}
-					<EventDateTime time={event.times[0]} />
-				{/if}
-			</span>
-		</div>
+	<div class="event-content">
 		<a
-			class="open-button"
+			class="event-title"
 			href={localizeHref(`/veranstaltungen/${event.id}`)}
 			target={openInNewTab ? '_blank' : undefined}
-			style={event.decoration
-				? `--bg: oklch(0.55 0.15 ${event.decoration.colors[1]}); --bg-focus: oklch(0.45 0.15 ${event.decoration.colors[1]})`
-				: undefined}
+			class:hyphenateTitle
 		>
-			{m.event_more_info()}
+			<h3>{title}</h3>
 		</a>
+		<a
+			class="event-summary"
+			href={localizeHref(`/veranstaltungen/${event.id}`)}
+			target={openInNewTab ? '_blank' : undefined}
+		>
+			{previewText}
+		</a>
+		<div class="event-place" aria-label={m.event_anchor_place()}>
+			<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+				<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+				<circle cx="12" cy="10" r="2.5" />
+			</svg>
+			<span>{place}</span>
+		</div>
 	</div>
-</div>
+</article>
 
 <style lang="scss">
-	@use 'sass:color';
-	@use '../../../routes/vars';
-
 	.event {
 		display: flex;
-		flex-direction: column;
+		align-items: stretch;
+		gap: 1rem;
 		box-sizing: border-box;
-		border: none;
-		padding: 1.5rem;
-		background-color: #f4f4f4;
-		box-shadow: inset 0 0 0 2px #0000000a;
-		border-radius: 25px;
+		border-bottom: 1px solid #ddd;
+		padding: 0 0 1rem 0;
 		text-align: left;
 		color: inherit;
 		font: inherit;
-		overflow: hidden;
-		max-width: calc(100vw - 2rem);
+	}
 
-		@media (max-width: 22rem) {
-			margin: 0 -1rem;
-			padding: 1rem;
-			border-radius: 0;
-			box-shadow: none;
-			max-width: 100vw;
+	.event-date {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-start;
+		box-sizing: border-box;
+		width: 5.5rem;
+		flex-shrink: 0;
+		padding: 0.7rem 0.5rem;
+		border-radius: 1rem;
+		text-align: center;
+		background-image:
+			var(--image, url('/banner/confetti.png')),
+			linear-gradient(to bottom, var(--gradient1, #ffc3b5), var(--gradient2, #a4dca8));
+		background-size: 120px, cover;
+		background-position: center;
+
+		.date-label {
+			font-size: 1.1rem;
+			font-weight: 600;
+			line-height: 1.25;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			max-width: 100%;
+		}
+
+		.start-time {
+			margin-top: 0.15rem;
+			font-size: 1rem;
+			line-height: 1.3;
 		}
 	}
 
-	.event-img {
-		display: block;
-		box-sizing: border-box;
-		margin: -1.5rem -1.5rem 1.5rem -1.5rem;
-		padding: 0.8rem 0;
-		min-height: 3.4rem;
-		background-image:
-			var(--image, url('/banner/confetti.png')),
-			linear-gradient(to right in oklab, var(--gradient1, #6fb0c9), var(--gradient2, #db71dd));
-		background-size: 120px, auto;
+	.event-content {
+		align-self: center;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.25rem;
+	}
 
-		@media (max-width: 22rem) {
-			margin: -1rem -1rem 1rem -1rem;
-		}
+	.event-title,
+	.event-summary {
+		color: inherit;
+		text-decoration: none;
 
-		.event-img-label {
-			display: inline-block;
-			text-transform: uppercase;
-			background-color: white;
-			margin: 0;
-			padding: 0.4rem 0.7rem;
-			border-radius: 0 8px 8px 0;
-			opacity: 0.8;
-			font-size: 1rem;
-			line-height: 1rem;
-			font-weight: 500;
-			letter-spacing: 0.05rem;
+		&:hover,
+		&:focus-visible {
+			text-decoration: underline;
+			text-decoration-color: var(--color-link);
+			text-underline-offset: 0.15em;
 		}
 	}
 
@@ -166,115 +165,47 @@
 		font-family: inherit;
 		font-weight: 600;
 		font-size: 1.15rem;
-		margin: 0 0 0.33rem 0;
-		line-height: 1.4;
+		line-height: 1.35;
+
+		h3 {
+			font: inherit;
+			margin: 0;
+		}
 
 		&.hyphenateTitle {
 			hyphens: auto;
 		}
 	}
 
-	.event-description {
+	.event-summary {
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
-		position: relative;
-		flex-grow: 1;
-		flex-shrink: 1;
+		line-clamp: 5;
+		-webkit-line-clamp: 5;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		line-clamp: 3;
-		-webkit-line-clamp: 3;
 		font-size: 1rem;
-
-		:global(p) {
-			line-height: 1.5;
-		}
-
-		:global(p),
-		:global(ul),
-		:global(ol),
-		:global(li),
-		:global(blockquote),
-		:global(h1),
-		:global(h2),
-		:global(h3),
-		:global(h4),
-		:global(h5),
-		:global(h6) {
-			font-size: inherit;
-			margin: 0.5rem 0;
-		}
-
-		:global(.a) {
-			color: var(--color-theme);
-		}
-	}
-
-	.bottom {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin: 1rem 0 0 0;
-
-		.event-times {
-			flex-grow: 1;
-			display: flex;
-			align-items: center;
-			gap: 0.33rem;
-		}
-
-		.open-button {
-			align-self: flex-end;
-			border: none;
-			background-color: var(--bg, color.adjust(vars.$COLOR_T4, $lightness: +8%));
-			color: white;
-			transition: background-color 0.2s;
-			border-radius: 8px;
-			font-family: inherit;
-			font-size: 1rem;
-			padding: 0.4rem 0.6rem;
-			text-decoration: none;
-
-			margin: 0;
-
-			&:hover,
-			&:focus {
-				background-color: var(--bg-focus, vars.$COLOR_T4);
-			}
-		}
+		line-height: 1.45;
 	}
 
 	.event-place {
-		margin: 1rem 0 0 0;
-		background-color: white;
-		padding: 0.4rem 0.6rem;
-		border-radius: 8px;
-		box-shadow: inset 0 0 0 2px #e5e5e5;
-	}
-
-	.event-time {
 		display: flex;
-		background-color: white;
-		padding: 0.4rem 0.6rem;
-		border-radius: 8px;
-		overflow: hidden;
-		box-shadow: inset 0 0 0 2px #e5e5e5;
+		align-items: center;
+		gap: 0.25rem;
+		margin-top: 0.35rem;
+		font-size: 0.9rem;
+		font-weight: 600;
+		line-height: 1.25;
 
-		:global(i) {
-			font-style: normal;
-			padding: 0.4rem 0.6rem;
-			margin: -0.4rem -0.6rem;
-			white-space: nowrap;
-
-			&:not(.lone) {
-				border-right: 2px solid #e5e5e5;
-				margin-right: 10px;
-			}
-		}
-
-		:global(em) {
-			font-style: normal;
-			font-weight: 600;
+		svg {
+			width: 1rem;
+			height: 1rem;
+			flex: 0 0 auto;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 2;
+			stroke-linecap: round;
+			stroke-linejoin: round;
 		}
 	}
 </style>

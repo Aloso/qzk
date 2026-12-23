@@ -3,9 +3,10 @@
 	import OpeningHours from '#lib/components/OpeningHours.svelte'
 	import CalendarView from '#lib/components/calendar/CalendarView.svelte'
 	import DayDetail from '#lib/components/calendar/DayDetail.svelte'
+	import DonationForm from '#lib/components/donate/DonationForm.svelte'
 	import EventViewSmall from '#lib/components/events/EventViewSmall.svelte'
-	import FeedbackForm from '#lib/components/feedback/FeedbackForm.svelte'
 	import { m } from '#lib/paraglide/messages.js'
+	import { localizeHref } from '#lib/paraglide/runtime.js'
 	import BlogPostPreview from './blog/BlogPostPreview.svelte'
 
 	const { data } = $props()
@@ -62,36 +63,36 @@
 				<EventViewSmall {event} />
 			{/each}
 		</div>
-		{#if filteredEvents}
-			<div class="label-bottom">
-				{#if filteredEvents.length > 0}
-					{m.home_event_limit_reached()}
-				{:else}
-					{m.home_no_events()}
-				{/if}
+		{#if filteredEvents?.length > 0}
+			<div class="events-actions">
+				<a class="events-link" href={localizeHref('/veranstaltungen')}>
+					{m.home_show_more_events()}
+				</a>
 			</div>
 		{/if}
 
+		<DonationForm />
+
+		<!--
 		{#if !data.feedback || data.feedback.date > Date.now() - 60_000}
 			<FeedbackForm submitted={data.feedback !== undefined} />
 		{/if}
+		-->
+
+		<h2>{m.home_new_blog_posts()}</h2>
+
+		<div class="blog-posts">
+			{#each data.posts as post (post.slug)}
+				<BlogPostPreview {post} withImage />
+			{/each}
+		</div>
 	</section>
 
 	<section class="social-and-blog">
 		<h2 class="sidebar-title">Instagram</h2>
 		<IgFeed />
 
-		<h2 class="sidebar-title">{m.home_plan_event()}</h2>
-		<p>{m.home_select_day_to_plan()}</p>
 		<noscript><p>{m.noscript()}</p></noscript>
-
-		<h2 class="sidebar-title">{m.home_new_blog_posts()}</h2>
-
-		<div class="blog-posts">
-			{#each data.posts as post (post.slug)}
-				<BlogPostPreview {post} />
-			{/each}
-		</div>
 	</section>
 </div>
 
@@ -141,13 +142,25 @@
 	.event-container {
 		display: flex;
 		flex-direction: column;
-		gap: 2rem;
-		margin: 1.25rem 0 2rem;
+		gap: 1rem;
+		margin: 1.25rem 0;
 	}
 
-	.label-bottom {
-		@media (max-width: 22rem) {
-			margin: 1rem 0 0 0;
+	.events-actions {
+		text-align: center;
+
+		.events-link {
+			color: inherit;
+			text-decoration: none;
+			display: inline-block;
+			padding: 0.5rem 0.7rem;
+			background-color: #eee;
+			border-radius: 10px;
+
+			&:hover,
+			&:focus {
+				background-color: #ceebff;
+			}
 		}
 	}
 

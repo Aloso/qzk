@@ -8,9 +8,11 @@
 	interface Props {
 		post: BlogPostPreviewTransformed
 		withImage?: boolean
+		large?: boolean
 	}
 
-	let { post, withImage }: Props = $props()
+	let { post, withImage, large }: Props = $props()
+	let imgSize = $derived(large ? 250 : 150)
 
 	function createAuthors(authors: PersonPreview[]) {
 		let authorsConcat = authors
@@ -24,9 +26,9 @@
 	}
 </script>
 
-<div class="blogPost" class:withImage>
+<div class="blogPost" class:large>
 	{#if withImage}
-		<Image class="BlogPostPreview-photo" img={post.photo} width={250} height={250} />
+		<Image class="BlogPostPreview-photo" img={post.photo} width={imgSize} height={imgSize} />
 	{/if}
 	<div class="right">
 		<h3 class="small-title">
@@ -85,12 +87,12 @@
 		font-family: inherit;
 		font-weight: 600;
 		margin: 0 0 0.5rem 0;
-		font-size: 1.4rem;
+		font-size: 1.1rem;
 
 		@media (min-width: 78.01rem) {
 			font-size: 1.2rem;
 
-			.withImage & {
+			.large & {
 				font-size: 1.4rem;
 			}
 		}
@@ -99,6 +101,11 @@
 	@media (max-width: 48rem) {
 		.blogPost {
 			flex-direction: column;
+		}
+
+		:global(.BlogPostPreview-photo) {
+			width: min(250px, 80%);
+			height: auto;
 		}
 	}
 

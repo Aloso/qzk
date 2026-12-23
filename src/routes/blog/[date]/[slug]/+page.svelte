@@ -66,15 +66,19 @@
 		width: 22rem;
 		margin: 2.8rem 0 0;
 
+		:global(h3) {
+			font-size: 1.2rem;
+		}
+
 		@media (max-width: 78rem) {
 			width: auto;
 			max-width: 44rem;
 			margin-top: 0;
 			border-top: 2px solid #ccc;
-		}
 
-		:global(h3) {
-			font-size: 1.5rem;
+			:global(h3) {
+				font-size: 1.5rem;
+			}
 		}
 
 		.blog-posts {
