@@ -97,7 +97,6 @@
 		display: grid;
 		grid-template: 'main side' 'bottom bottom' / 2fr 1fr;
 		gap: 0 3rem;
-		--background: #fff;
 
 		@media (max-width: 78rem) {
 			grid-template: 'main' 'side' 'bottom' / 1fr;

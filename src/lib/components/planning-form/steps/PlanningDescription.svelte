@@ -158,9 +158,7 @@
 {/if}
 
 <style lang="scss">
-	input:not([type='checkbox']),
-	:global(#desc-input-de),
-	:global(#desc-input-en) {
+	input:not([type='checkbox']) {
 		background-color: white;
 		border: 2px solid #aaa;
 		font: inherit;
@@ -178,6 +176,13 @@
 		}
 	}
 
+	:global(#desc-input-de),
+	:global(#desc-input-en) {
+		margin: 0;
+		padding: 6px 12px;
+		outline: none;
+	}
+
 	input:not([type='checkbox']),
 	:global(#desc-input-de),
 	:global(#desc-input-en) {
@@ -188,8 +193,8 @@
 
 	:global(#desc-input-de),
 	:global(#desc-input-en) {
-		padding-top: 0;
-		padding-bottom: 0;
+		padding-top: 0.1px;
+		padding-bottom: 0.1px;
 	}
 
 	label {

@@ -1,16 +1,16 @@
 <script lang="ts">
-	import StarterKit from '@tiptap/starter-kit'
+	import { m } from '#lib/paraglide/messages.js'
+	import { browser } from '$app/env'
+	import { Editor } from '@tiptap/core'
 	import Link from '@tiptap/extension-link'
 	import Subscript from '@tiptap/extension-subscript'
 	import Superscript from '@tiptap/extension-superscript'
-	import { Editor } from '@tiptap/core'
+	import StarterKit from '@tiptap/starter-kit'
 	import { onMount } from 'svelte'
 	import type { HTMLAttributes } from 'svelte/elements'
 	import type { EditingLink } from './TipTapLinkPopup.svelte'
 	import TipTapLinkPopup from './TipTapLinkPopup.svelte'
 	import { parseUrl } from './parseUrl'
-	import { browser } from '$app/env'
-	import { m } from '#lib/paraglide/messages.js'
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
 		htmlValue: string
@@ -158,273 +158,275 @@
 	}
 </script>
 
-{#if editor}
-	<div
-		class="control-group"
-		class:expanded
-		class:md={relativeWidth < 32}
-		class:sm={relativeWidth < 28}
-		class:xs={relativeWidth < 22}
-		class:show-help={showHelp}
-		bind:clientWidth
-	>
-		<div class="button-group g1">
-			<button
-				type="button"
-				onclick={toggleBold}
-				disabled={!s!.canBold}
-				class="text"
-				class:is-active={s!.bold}
-				title={m.editor_bold()}
-				aria-label={m.editor_bold()}
-			>
-				<b>{m.editor_bold_icon()}</b>
-			</button>
-			<button
-				type="button"
-				onclick={toggleItalic}
-				disabled={!s!.canItalic}
-				class="text"
-				class:is-active={s!.italic}
-				title={m.editor_italic()}
-				aria-label={m.editor_italic()}
-			>
-				<i>{m.editor_italic_icon()}</i>
-			</button>
-			<button
-				type="button"
-				onclick={toggleStrike}
-				disabled={!s!.canStrike}
-				class="text"
-				class:is-active={s!.strike}
-				title={m.editor_strike()}
-				aria-label={m.editor_strike()}
-			>
-				<s>{m.editor_strike_icon()}</s>
-			</button>
-		</div>
-		<div class="help h1">
-			Mit diesen Buttons kannst du den ausgewählten Text <em>fett</em> (<b>F</b>), <em>kursiv</em>
-			(<em>K</em>) bzw. <em>durchgestrichen</em> (<s>S</s>) machen.
-		</div>
-
-		<div class="button-group g2">
-			<button
-				type="button"
-				class:is-active={s!.link}
-				onclick={clickLink}
-				aria-label={m.editor_link()}
-				title={m.editor_link()}
-			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					height="24px"
-					viewBox="0 -960 960 960"
-					width="24px"
-					fill="currentColor"
-				>
-					<path
-						d="M440-280H280q-83 0-141.5-58.5T80-480q0-83 58.5-141.5T280-680h160v80H280q-50 0-85 35t-35 85q0 50 35 85t85 35h160v80ZM320-440v-80h320v80H320Zm200 160v-80h160q50 0 85-35t35-85q0-50-35-85t-85-35H520v-80h160q83 0 141.5 58.5T880-480q0 83-58.5 141.5T680-280H520Z"
-					></path>
-				</svg>
-			</button>
-			<button
-				type="button"
-				onclick={setHorizontalRule}
-				aria-label={m.editor_ruler()}
-				title={m.editor_ruler()}
-			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					height="24px"
-					viewBox="0 -960 960 960"
-					width="24px"
-					fill="currentColor"><path d="M160-440v-80h640v80H160Z"></path></svg
-				>
-			</button>
-			<button
-				type="button"
-				onclick={setHardBreak}
-				title={m.editor_line_break()}
-				aria-label={m.editor_line_break()}
-			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					height="24px"
-					viewBox="0 -960 960 960"
-					width="24px"
-					fill="currentColor"
-				>
-					<path d="M360-240 120-480l240-240 56 56-144 144h488v-160h80v240H272l144 144-56 56Z"
-					></path>
-				</svg>
-			</button>
-		</div>
-		<div class="help h2">
-			Hiermit kannst du einen <em>Link</em> einfügen oder bearbeiten, eine <em>Trennlinie</em>
-			einfügen, und einen <em>Manuellen Zeilenumbruch</em> einfügen.
-		</div>
-
-		<div class="button-group g3">
-			<button
-				type="button"
-				onclick={toggleBlockquote}
-				disabled={!s!.canBlockQuote}
-				class:is-active={s!.blockquote}
-				title={m.editor_quote()}
-				aria-label={m.editor_quote()}
-			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					height="24px"
-					viewBox="0 -960 960 960"
-					width="24px"
-					fill="currentColor"
-				>
-					<path
-						d="m228-240 92-160q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 23-5.5 42.5T458-480L320-240h-92Zm360 0 92-160q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 23-5.5 42.5T818-480L680-240h-92ZM320-500q25 0 42.5-17.5T380-560q0-25-17.5-42.5T320-620q-25 0-42.5 17.5T260-560q0 25 17.5 42.5T320-500Zm360 0q25 0 42.5-17.5T740-560q0-25-17.5-42.5T680-620q-25 0-42.5 17.5T620-560q0 25 17.5 42.5T680-500Zm0-60Zm-360 0Z"
-					></path>
-				</svg>
-			</button>
-			<button
-				type="button"
-				onclick={toggleBulletList}
-				class:is-active={s!.bulletList}
-				title={m.editor_ul()}
-				aria-label={m.editor_ul()}
-			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					height="24px"
-					viewBox="0 -960 960 960"
-					width="24px"
-					fill="currentColor"
-				>
-					<path
-						d="M360-200v-80h480v80H360Zm0-240v-80h480v80H360Zm0-240v-80h480v80H360ZM200-160q-33 0-56.5-23.5T120-240q0-33 23.5-56.5T200-320q33 0 56.5 23.5T280-240q0 33-23.5 56.5T200-160Zm0-240q-33 0-56.5-23.5T120-480q0-33 23.5-56.5T200-560q33 0 56.5 23.5T280-480q0 33-23.5 56.5T200-400Zm0-240q-33 0-56.5-23.5T120-720q0-33 23.5-56.5T200-800q33 0 56.5 23.5T280-720q0 33-23.5 56.5T200-640Z"
-					></path>
-				</svg>
-			</button>
-			<button
-				type="button"
-				onclick={toggleOrderedList}
-				class:is-active={s!.orderedList}
-				title={m.editor_ol()}
-				aria-label={m.editor_ol()}
-			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					height="24px"
-					viewBox="0 -960 960 960"
-					width="24px"
-					fill="currentColor"
-				>
-					<path
-						d="M120-80v-60h100v-30h-60v-60h60v-30H120v-60h120q17 0 28.5 11.5T280-280v40q0 17-11.5 28.5T240-200q17 0 28.5 11.5T280-160v40q0 17-11.5 28.5T240-80H120Zm0-280v-110q0-17 11.5-28.5T160-510h60v-30H120v-60h120q17 0 28.5 11.5T280-560v70q0 17-11.5 28.5T240-450h-60v30h100v60H120Zm60-280v-180h-60v-60h120v240h-60Zm180 440v-80h480v80H360Zm0-240v-80h480v80H360Zm0-240v-80h480v80H360Z"
-					></path>
-				</svg>
-			</button>
-		</div>
-		<div class="help h3">
-			Hiermit kannst du den Absatz als <em>Zitat</em>, als <em>Aufzählung</em> oder als
-			<em>nummerierte Liste</em> formatieren.
-		</div>
-
-		<div class="button-group g4">
-			<select
-				value={s!.paragraph ? 'P' : s!.headingLevel !== undefined ? `H${s!.headingLevel}` : ''}
-			>
-				<option value="P" onclick={setParagraph}>{m.editor_paragraph()}</option>
-				{#each headingLevels as level (level)}
-					<option
-						value="H{level}"
-						onclick={() => editor!.chain().focus().setHeading({ level }).run()}
-						>{m.editor_heading({ level })}</option
-					>
-				{/each}
-			</select>
-		</div>
-		<div class="help h4">
-			Auswahl, ob die Auswahl ein Absatz oder eine Überschrift ist. Bei Überschriften kannst du
-			auswählen, welche Ebene: "Überschrift 1" für den Titel, "Überschrift 2" für die 2. Ebene, und
-			so weiter.
-		</div>
-
-		<div class="button-group g5">
-			<button
-				type="button"
-				onclick={undo}
-				disabled={!s!.canUndo}
-				aria-label={m.editor_undo()}
-				title={m.editor_undo()}
-			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					height="24px"
-					viewBox="0 -960 960 960"
-					width="24px"
-					fill="currentColor"
-				>
-					<path
-						d="M280-200v-80h284q63 0 109.5-40T720-420q0-60-46.5-100T564-560H312l104 104-56 56-200-200 200-200 56 56-104 104h252q97 0 166.5 63T800-420q0 94-69.5 157T564-200H280Z"
-					></path>
-				</svg>
-			</button>
-			<button
-				type="button"
-				onclick={redo}
-				disabled={!s!.canRedo}
-				aria-label={m.editor_redo()}
-				title={m.editor_redo()}
-			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					height="24px"
-					viewBox="0 -960 960 960"
-					width="24px"
-					fill="currentColor"
-				>
-					<path
-						d="M396-200q-97 0-166.5-63T160-420q0-94 69.5-157T396-640h252L544-744l56-56 200 200-200 200-56-56 104-104H396q-63 0-109.5 40T240-420q0 60 46.5 100T396-280h284v80H396Z"
-					></path>
-				</svg>
-			</button>
-		</div>
-		<div class="help h5">Rückgängig und wiederholen</div>
-
-		<div class="button-group expander">
-			<button
-				type="button"
-				onclick={() => (expanded = !expanded)}
-				class:is-active={expanded}
-				title={m.editor_more_actions()}
-				aria-label={m.editor_more_actions()}
-				style="flex-grow: 0.2"
-			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					height="24px"
-					viewBox="0 -960 960 960"
-					width="24px"
-					fill="currentColor"
-				>
-					<path
-						d="M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z"
-					></path>
-				</svg>
-			</button>
-		</div>
-		<div class="help expander-help">Tippe hier, um weitere Aktionen auszuklappen</div>
-
-		<div class="expander-div"></div>
-
-		<button type="button" class="close-help is-active" onclick={() => (showHelp = false)}
-			>{m.editor_close_help()}</button
+<div class="border">
+	{#if editor}
+		<div
+			class="control-group"
+			class:expanded
+			class:md={relativeWidth < 32}
+			class:sm={relativeWidth < 28}
+			class:xs={relativeWidth < 22}
+			class:show-help={showHelp}
+			bind:clientWidth
 		>
-	</div>
-{/if}
+			<div class="button-group g1">
+				<button
+					type="button"
+					onclick={toggleBold}
+					disabled={!s!.canBold}
+					class="text"
+					class:is-active={s!.bold}
+					title={m.editor_bold()}
+					aria-label={m.editor_bold()}
+				>
+					<b>{m.editor_bold_icon()}</b>
+				</button>
+				<button
+					type="button"
+					onclick={toggleItalic}
+					disabled={!s!.canItalic}
+					class="text"
+					class:is-active={s!.italic}
+					title={m.editor_italic()}
+					aria-label={m.editor_italic()}
+				>
+					<i>{m.editor_italic_icon()}</i>
+				</button>
+				<button
+					type="button"
+					onclick={toggleStrike}
+					disabled={!s!.canStrike}
+					class="text"
+					class:is-active={s!.strike}
+					title={m.editor_strike()}
+					aria-label={m.editor_strike()}
+				>
+					<s>{m.editor_strike_icon()}</s>
+				</button>
+			</div>
+			<div class="help h1">
+				Mit diesen Buttons kannst du den ausgewählten Text <em>fett</em> (<b>F</b>), <em>kursiv</em>
+				(<em>K</em>) bzw. <em>durchgestrichen</em> (<s>D</s>) machen.
+			</div>
 
-<div bind:this={element} {...rest}></div>
+			<div class="button-group g2">
+				<button
+					type="button"
+					class:is-active={s!.link}
+					onclick={clickLink}
+					aria-label={m.editor_link()}
+					title={m.editor_link()}
+				>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						height="24px"
+						viewBox="0 -960 960 960"
+						width="24px"
+						fill="currentColor"
+					>
+						<path
+							d="M440-280H280q-83 0-141.5-58.5T80-480q0-83 58.5-141.5T280-680h160v80H280q-50 0-85 35t-35 85q0 50 35 85t85 35h160v80ZM320-440v-80h320v80H320Zm200 160v-80h160q50 0 85-35t35-85q0-50-35-85t-85-35H520v-80h160q83 0 141.5 58.5T880-480q0 83-58.5 141.5T680-280H520Z"
+						></path>
+					</svg>
+				</button>
+				<button
+					type="button"
+					onclick={setHorizontalRule}
+					aria-label={m.editor_ruler()}
+					title={m.editor_ruler()}
+				>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						height="24px"
+						viewBox="0 -960 960 960"
+						width="24px"
+						fill="currentColor"><path d="M160-440v-80h640v80H160Z"></path></svg
+					>
+				</button>
+				<button
+					type="button"
+					onclick={setHardBreak}
+					title={m.editor_line_break()}
+					aria-label={m.editor_line_break()}
+				>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						height="24px"
+						viewBox="0 -960 960 960"
+						width="24px"
+						fill="currentColor"
+					>
+						<path d="M360-240 120-480l240-240 56 56-144 144h488v-160h80v240H272l144 144-56 56Z"
+						></path>
+					</svg>
+				</button>
+			</div>
+			<div class="help h2">
+				Hiermit kannst du einen <em>Link</em> einfügen oder bearbeiten, eine <em>Trennlinie</em>
+				einfügen, und einen <em>Manuellen Zeilenumbruch</em> einfügen.
+			</div>
+
+			<div class="button-group g3">
+				<button
+					type="button"
+					onclick={toggleBlockquote}
+					disabled={!s!.canBlockQuote}
+					class:is-active={s!.blockquote}
+					title={m.editor_quote()}
+					aria-label={m.editor_quote()}
+				>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						height="24px"
+						viewBox="0 -960 960 960"
+						width="24px"
+						fill="currentColor"
+					>
+						<path
+							d="m228-240 92-160q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 23-5.5 42.5T458-480L320-240h-92Zm360 0 92-160q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 23-5.5 42.5T818-480L680-240h-92ZM320-500q25 0 42.5-17.5T380-560q0-25-17.5-42.5T320-620q-25 0-42.5 17.5T260-560q0 25 17.5 42.5T320-500Zm360 0q25 0 42.5-17.5T740-560q0-25-17.5-42.5T680-620q-25 0-42.5 17.5T620-560q0 25 17.5 42.5T680-500Zm0-60Zm-360 0Z"
+						></path>
+					</svg>
+				</button>
+				<button
+					type="button"
+					onclick={toggleBulletList}
+					class:is-active={s!.bulletList}
+					title={m.editor_ul()}
+					aria-label={m.editor_ul()}
+				>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						height="24px"
+						viewBox="0 -960 960 960"
+						width="24px"
+						fill="currentColor"
+					>
+						<path
+							d="M360-200v-80h480v80H360Zm0-240v-80h480v80H360Zm0-240v-80h480v80H360ZM200-160q-33 0-56.5-23.5T120-240q0-33 23.5-56.5T200-320q33 0 56.5 23.5T280-240q0 33-23.5 56.5T200-160Zm0-240q-33 0-56.5-23.5T120-480q0-33 23.5-56.5T200-560q33 0 56.5 23.5T280-480q0 33-23.5 56.5T200-400Zm0-240q-33 0-56.5-23.5T120-720q0-33 23.5-56.5T200-800q33 0 56.5 23.5T280-720q0 33-23.5 56.5T200-640Z"
+						></path>
+					</svg>
+				</button>
+				<button
+					type="button"
+					onclick={toggleOrderedList}
+					class:is-active={s!.orderedList}
+					title={m.editor_ol()}
+					aria-label={m.editor_ol()}
+				>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						height="24px"
+						viewBox="0 -960 960 960"
+						width="24px"
+						fill="currentColor"
+					>
+						<path
+							d="M120-80v-60h100v-30h-60v-60h60v-30H120v-60h120q17 0 28.5 11.5T280-280v40q0 17-11.5 28.5T240-200q17 0 28.5 11.5T280-160v40q0 17-11.5 28.5T240-80H120Zm0-280v-110q0-17 11.5-28.5T160-510h60v-30H120v-60h120q17 0 28.5 11.5T280-560v70q0 17-11.5 28.5T240-450h-60v30h100v60H120Zm60-280v-180h-60v-60h120v240h-60Zm180 440v-80h480v80H360Zm0-240v-80h480v80H360Zm0-240v-80h480v80H360Z"
+						></path>
+					</svg>
+				</button>
+			</div>
+			<div class="help h3">
+				Hiermit kannst du den Absatz als <em>Zitat</em>, als <em>Aufzählung</em> oder als
+				<em>nummerierte Liste</em> formatieren.
+			</div>
+
+			<div class="button-group g4">
+				<select
+					value={s!.paragraph ? 'P' : s!.headingLevel !== undefined ? `H${s!.headingLevel}` : ''}
+				>
+					<option value="P" onclick={setParagraph}>{m.editor_paragraph()}</option>
+					{#each headingLevels as level (level)}
+						<option
+							value="H{level}"
+							onclick={() => editor!.chain().focus().setHeading({ level }).run()}
+							>{m.editor_heading({ level })}</option
+						>
+					{/each}
+				</select>
+			</div>
+			<div class="help h4">
+				Auswahl, ob die Auswahl ein Absatz oder eine Überschrift ist. Bei Überschriften kannst du
+				auswählen, welche Ebene: "Überschrift 1" für den Titel, "Überschrift 2" für die 2. Ebene,
+				und so weiter.
+			</div>
+
+			<div class="button-group g5">
+				<button
+					type="button"
+					onclick={undo}
+					disabled={!s!.canUndo}
+					aria-label={m.editor_undo()}
+					title={m.editor_undo()}
+				>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						height="24px"
+						viewBox="0 -960 960 960"
+						width="24px"
+						fill="currentColor"
+					>
+						<path
+							d="M280-200v-80h284q63 0 109.5-40T720-420q0-60-46.5-100T564-560H312l104 104-56 56-200-200 200-200 56 56-104 104h252q97 0 166.5 63T800-420q0 94-69.5 157T564-200H280Z"
+						></path>
+					</svg>
+				</button>
+				<button
+					type="button"
+					onclick={redo}
+					disabled={!s!.canRedo}
+					aria-label={m.editor_redo()}
+					title={m.editor_redo()}
+				>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						height="24px"
+						viewBox="0 -960 960 960"
+						width="24px"
+						fill="currentColor"
+					>
+						<path
+							d="M396-200q-97 0-166.5-63T160-420q0-94 69.5-157T396-640h252L544-744l56-56 200 200-200 200-56-56 104-104H396q-63 0-109.5 40T240-420q0 60 46.5 100T396-280h284v80H396Z"
+						></path>
+					</svg>
+				</button>
+			</div>
+			<div class="help h5">Rückgängig und wiederholen</div>
+
+			<div class="button-group expander">
+				<button
+					type="button"
+					onclick={() => (expanded = !expanded)}
+					class:is-active={expanded}
+					title={m.editor_more_actions()}
+					aria-label={m.editor_more_actions()}
+					style="flex-grow: 0.2"
+				>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						height="24px"
+						viewBox="0 -960 960 960"
+						width="24px"
+						fill="currentColor"
+					>
+						<path
+							d="M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z"
+						></path>
+					</svg>
+				</button>
+			</div>
+			<div class="help expander-help">Tippe hier, um weitere Aktionen auszuklappen</div>
+
+			<div class="expander-div"></div>
+
+			<button type="button" class="close-help is-active" onclick={() => (showHelp = false)}>
+				{m.editor_close_help()}
+			</button>
+		</div>
+	{/if}
+
+	<div class="editor" bind:this={element} {...rest}></div>
+</div>
 
 <TipTapLinkPopup
 	{editingLink}
@@ -442,23 +444,41 @@
 <style lang="scss">
 	@use '../../routes/vars';
 
+	.border {
+		border: 2px solid var(--editor-border, #aaa);
+		border-radius: var(--editor-border-radius, 15px);
+		background-color: var(--editor-bg, white);
+		transition: border-color 0.2s;
+
+		&:hover,
+		&:focus-within {
+			--editor-border: var(--editor-border-focus, var(--color-theme));
+			outline: none;
+		}
+	}
+
+	.editor {
+		color: black;
+	}
+
 	.control-group {
 		display: flex;
 		flex-wrap: wrap;
-		margin: 0 0 0.4rem 0;
+		margin: 0;
+		padding: 5px;
 		gap: 0.25rem 0.6rem;
+		background-color: var(--editor-bg, white);
+		box-shadow: 0 1.75px 0 var(--editor-border, #aaa);
+		border-top-left-radius: var(--editor-border-radius, 15px);
+		border-top-right-radius: var(--editor-border-radius, 15px);
+		transition: box-shadow 0.2s;
 
 		position: sticky;
-		top: 73px;
+		top: 66px;
 		z-index: 1;
-		background: var(--background, #eee);
-		box-shadow:
-			0 -10px 0 var(--background, #eee),
-			0 1px 4px 5px var(--background, #eee);
 
 		@media (max-width: vars.$DESKTOP_BP) {
-			top: 81px;
-			margin-top: 10px;
+			top: calc(4rem + 2px);
 		}
 
 		&:not(.show-help):not(.expanded) {
