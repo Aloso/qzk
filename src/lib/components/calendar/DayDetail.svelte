@@ -71,9 +71,16 @@
 
 <dialog
 	class="day-detail"
-	closedby="any"
+	closedby="closerequest"
 	bind:this={dialog}
 	{@attach el => el.showModal()}
+	onclick={event => {
+		if (event.target === event.currentTarget) {
+			event.preventDefault()
+			event.stopPropagation()
+			event.currentTarget.close()
+		}
+	}}
 	onclose={onClose}
 >
 	<div class="top">
