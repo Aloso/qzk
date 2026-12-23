@@ -57,8 +57,8 @@
 	<div
 		class="event-date"
 		style={event.decoration
-			? `--gradient1: oklch(0.88 0.15 ${event.decoration.colors[0]});
-			   --gradient2: oklch(0.88 0.15 ${event.decoration.colors[1]});
+			? `--gradient1: oklch(0.92 0.12 ${event.decoration.colors[0]});
+			   --gradient2: oklch(0.92 0.12 ${event.decoration.colors[1]});
 			   --image: url('/banner/${event.decoration.blendImage.replace(/\P{Alpha}/gu, '')}.png')`
 			: undefined}
 	>
@@ -100,7 +100,7 @@
 		box-sizing: border-box;
 		border-bottom: 1px solid #ddd;
 		padding: 0 0 1rem 0;
-		text-align: left;
+		align-items: start;
 		color: inherit;
 		font: inherit;
 	}
@@ -111,7 +111,9 @@
 		align-items: center;
 		justify-content: flex-start;
 		box-sizing: border-box;
+		align-self: stretch;
 		width: 5.5rem;
+		max-height: 7rem;
 		flex-shrink: 0;
 		padding: 0.7rem 0.5rem;
 		border-radius: 1rem;
@@ -140,12 +142,15 @@
 	}
 
 	.event-content {
-		align-self: center;
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 0.25rem;
+	}
+
+	.event-title {
+		text-box: trim-start;
 	}
 
 	.event-title,
@@ -186,6 +191,15 @@
 		text-overflow: ellipsis;
 		font-size: 1rem;
 		line-height: 1.45;
+
+		@media (min-width: 600px) {
+			line-clamp: 4;
+			-webkit-line-clamp: 4;
+		}
+		@media (min-width: 750px) {
+			line-clamp: 3;
+			-webkit-line-clamp: 3;
+		}
 	}
 
 	.event-place {

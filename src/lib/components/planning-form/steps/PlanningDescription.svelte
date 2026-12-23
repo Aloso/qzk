@@ -172,10 +172,10 @@
 			bind:value={
 				() => values.summaryDe, value => updateField('summaryDe', value.replaceAll('\n', ''))
 			}
-			maxlength="200"
+			maxlength="170"
 			rows="3"></textarea>
-		{#if values.summaryDe.length > 140}
-			<div class="length-warning">{200 - values.summaryDe.length} Zeichen verbleiben</div>
+		{#if values.summaryDe.length > 120}
+			<div class="length-warning">{170 - values.summaryDe.length} Zeichen verbleiben</div>
 		{/if}
 	</label>
 	<label for="desc-input-de">
@@ -204,10 +204,10 @@
 			bind:value={
 				() => values.summaryEn, value => updateField('summaryEn', value.replaceAll('\n', ''))
 			}
-			maxlength="200"
+			maxlength="170"
 			rows="3"></textarea>
-		{#if values.summaryEn.length > 140}
-			<div class="length-warning">{200 - values.summaryEn.length} Zeichen verbleiben</div>
+		{#if values.summaryEn.length > 120}
+			<div class="length-warning">{170 - values.summaryEn.length} Zeichen verbleiben</div>
 		{/if}
 	</label>
 	<label for="desc-input-en">
