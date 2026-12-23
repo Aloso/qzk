@@ -23,14 +23,9 @@
 
 	let { editingLink, onClose, onUpdate }: Props = $props()
 
-	let overlay = $state<HTMLElement>()
-	let urlInput = $state<HTMLInputElement>()
-
 	let error = $state<string>()
 	let info = $derived.by(() => {
-		if (editingLink && urlInput) {
-			urlInput.focus()
-
+		if (editingLink) {
 			if (!editingLink.isCreating) {
 				try {
 					const protocol = new URL(editingLink.url).protocol.replace(':', '')
@@ -64,12 +59,6 @@
 	})
 	let isEditingParams = $state(false)
 	let isTested = $state(false)
-
-	$effect(() => {
-		if (editingLink && urlInput) {
-			urlInput.focus()
-		}
-	})
 
 	$effect(() => {
 		if (editingLink?.url) {
@@ -121,160 +110,126 @@
 </script>
 
 {#if editingLink}
-	<div
-		class="overlay"
-		role="button"
-		tabindex="0"
-		bind:this={overlay}
-		onclick={e => {
-			if (e.target === overlay) onClose()
-		}}
-		onkeydown={e => {
-			if (e.key === 'Escape') onClose()
-		}}
-	>
-		<div class="popup">
-			<h2>Link {editingLink.isCreating ? 'hinzufügen' : 'bearbeiten'}</h2>
-			<form onsubmit={onSubmit}>
-				{#if editingLink.text}
-					<p>
-						Text:<br />
-						<strong>{editingLink.text}</strong>
-					</p>
-				{/if}
-				<label class="url-label">
-					<!-- This hack (using a Unicode character that looks similar to an "a" in "Mail") prevents Bitwarden from interpreting this as a login form -->
-					URL oder <span aria-label="Mail">E-Mаil</span>:<br />
-					<input type="text" bind:value={editingLink.url} bind:this={urlInput} />
-				</label>
-				{#if error}
-					<p class="error">{error}</p>
-				{:else if params?.length}
-					{#if isEditingParams}
-						<div class="params">
-							Die URL hat Parameter, die möglicherweise dem Tracking dienen und nicht benötigt
-							werden:
+	<dialog class="popup" {@attach el => el.showModal()} closedby="any" onclose={onClose}>
+		<h2>Link {editingLink.isCreating ? 'hinzufügen' : 'bearbeiten'}</h2>
+		<form onsubmit={onSubmit}>
+			{#if editingLink.text}
+				<p>
+					Text:<br />
+					<strong>{editingLink.text}</strong>
+				</p>
+			{/if}
+			<label class="url-label">
+				<!-- This hack (using a Unicode character that looks similar to an "a" in "Mail") prevents Bitwarden from interpreting this as a login form -->
+				URL oder <span aria-label="Mail">E-Mаil</span>:<br />
+				<input type="text" bind:value={editingLink.url} />
+			</label>
+			{#if error}
+				<p class="error">{error}</p>
+			{:else if params?.length}
+				{#if isEditingParams}
+					<div class="params">
+						Die URL hat Parameter, die möglicherweise dem Tracking dienen und nicht benötigt werden:
 
-							<table>
-								<tbody>
-									{#each params as { key, value, enabled }, i (i)}
-										<tr>
-											<th>
-												<label>
-													<input
-														type="checkbox"
-														checked={enabled}
-														onchange={e => {
-															params![i].enabled = (e.target as HTMLInputElement).checked
-															isTested = false
-														}}
-													/>
-													{key}
-												</label>
-											</th>
-											<td>
-												{value.slice(0, 100) || '\xA0'}
-												{#if value.length > 100}
-													...
-													<details class="collapsed">
-														<summary>vollständig anzeigen</summary>
-														{value}
-													</details>
-												{/if}
-											</td>
-										</tr>
-									{/each}
-								</tbody>
-							</table>
+						<table>
+							<tbody>
+								{#each params as { key, value, enabled }, i (i)}
+									<tr>
+										<th>
+											<label>
+												<input
+													type="checkbox"
+													checked={enabled}
+													onchange={e => {
+														params![i].enabled = (e.target as HTMLInputElement).checked
+														isTested = false
+													}}
+												/>
+												{key}
+											</label>
+										</th>
+										<td>
+											{value.slice(0, 100) || '\xA0'}
+											{#if value.length > 100}
+												...
+												<details class="collapsed">
+													<summary>vollständig anzeigen</summary>
+													{value}
+												</details>
+											{/if}
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
 
-							<div class="param-help">
-								<details>
-									<summary>Die neue URL funktioniert nicht richtig?</summary>
+						<div class="param-help">
+							<details>
+								<summary>Die neue URL funktioniert nicht richtig?</summary>
 
-									<p>
-										Dann verwendet die Website Parameter, die nicht entfernt werden können. Setze
-										einen Haken bei diesen Parametern und probiere es nochmal.
-									</p>
-								</details>
+								<p>
+									Dann verwendet die Website Parameter, die nicht entfernt werden können. Setze
+									einen Haken bei diesen Parametern und probiere es nochmal.
+								</p>
+							</details>
 
-								<details>
-									<summary>Woran erkenne ich Tracking-Parameter?</summary>
+							<details>
+								<summary>Woran erkenne ich Tracking-Parameter?</summary>
 
-									<p>
-										Tracking-Parameter enthalten oft unsinnige Zeichenfolgen (z.B.
-										31801ce293e62d13), Informationen über dich, über deinen Browser, oder andere
-										Websites.
-									</p>
-									<p>Meistens können alle Parameter bedenkenlos entfernt werden.</p>
-								</details>
-							</div>
-
-							{#if isTested}
-								<button type="button" class="apply" onclick={cleanUrl}>Übernehmen</button>
-							{:else}
-								<a
-									class="button apply"
-									href={cleanedUrl!.href}
-									target="_blank"
-									rel="noreferrer noopener"
-									onclick={() => (isTested = true)}
-								>
-									Bereinigte URL testen
-								</a>
-							{/if}
-							<button type="button" onclick={() => (isEditingParams = false)}>Abbrechen</button>
+								<p>
+									Tracking-Parameter enthalten oft unsinnige Zeichenfolgen (z.B. 31801ce293e62d13),
+									Informationen über dich, über deinen Browser, oder andere Websites.
+								</p>
+								<p>Meistens können alle Parameter bedenkenlos entfernt werden.</p>
+							</details>
 						</div>
-					{:else}
-						<div class="open-params">
-							<button type="button" onclick={() => (isEditingParams = true)}>
-								Tracking-Parameter entfernen
-							</button>
-						</div>
-					{/if}
-				{:else if info}
-					<p class="info">{info}</p>
-				{/if}
 
-				<div class="controls">
-					<button type="button" onclick={onClose}>Abbrechen</button>
-					<button type="submit" class="submit-button">Fertig</button>
-					{#if !editingLink.isCreating}
-						<button type="button" class="delete-button" onclick={removeLink}>Link entfernen</button>
-					{/if}
-				</div>
-			</form>
-		</div>
-	</div>
+						{#if isTested}
+							<button type="button" class="apply" onclick={cleanUrl}>Übernehmen</button>
+						{:else}
+							<a
+								class="button apply"
+								href={cleanedUrl!.href}
+								target="_blank"
+								rel="noreferrer noopener"
+								onclick={() => (isTested = true)}
+							>
+								Bereinigte URL testen
+							</a>
+						{/if}
+						<button type="button" onclick={() => (isEditingParams = false)}>Abbrechen</button>
+					</div>
+				{:else}
+					<div class="open-params">
+						<button type="button" onclick={() => (isEditingParams = true)}>
+							Tracking-Parameter entfernen
+						</button>
+					</div>
+				{/if}
+			{:else if info}
+				<p class="info">{info}</p>
+			{/if}
+
+			<div class="controls">
+				<button type="button" onclick={onClose}>Abbrechen</button>
+				<button type="submit" class="submit-button">Fertig</button>
+				{#if !editingLink.isCreating}
+					<button type="button" class="delete-button" onclick={removeLink}>Link entfernen</button>
+				{/if}
+			</div>
+		</form>
+	</dialog>
 {/if}
 
 <style lang="scss">
 	@use '../../routes/vars';
-
-	.overlay {
-		box-sizing: border-box;
-		display: flex;
-		position: fixed;
-		left: 0;
-		top: 0;
-		right: 0;
-		bottom: 0;
-		background-color: #0003;
-		animation: 0.3s fade-in;
-		z-index: 1001;
-		overflow: auto;
-		padding: 4rem 1.2rem;
-		color: black;
-	}
+	@use '../../routes/mixins';
 
 	.popup {
-		margin: auto;
-		display: block;
-		box-sizing: border-box;
-		background-color: white;
 		border-radius: 30px;
 		padding: min(2.5rem, 1.5rem + 1vw);
-		width: calc(33rem + 2vw);
-		max-width: 95vw;
+		width: min(95vw, 33rem + 2vw);
+		@include mixins.dialog;
 
 		h2 {
 			margin-top: 0;

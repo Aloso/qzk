@@ -4,7 +4,6 @@
 	import ImportantInfo from '#lib/components/ImportantInfo.svelte'
 	import Footer from '#lib/components/nav/Footer.svelte'
 	import Header from '#lib/components/nav/Header.svelte'
-	import SearchWrapper from '#lib/components/search/SearchWrapper.svelte'
 	import type { Navigations } from '#lib/data/index.js'
 	import {
 		extractLocaleFromNavigator,
@@ -88,8 +87,6 @@
 	{/if}
 
 	<Footer links={data.navigations.footer} />
-
-	<SearchWrapper />
 </div>
 
 <style>

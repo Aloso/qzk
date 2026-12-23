@@ -8,9 +8,10 @@
 	interface Props {
 		url: string
 		links: Navigations['header']
+		onSearch: () => void
 	}
 
-	let { url, links }: Props = $props()
+	let { url, links, onSearch }: Props = $props()
 	let locale = getLocale()
 
 	const locales = [
@@ -77,7 +78,7 @@
 		</div>
 	</div>
 
-	<button class="a" onclick={() => window.postMessage({ type: 'search' })}>
+	<button class="a" onclick={onSearch}>
 		<span class="nav-link-inner">
 			<img src="/search.svg" alt="Suche" title="Suche" />
 		</span>

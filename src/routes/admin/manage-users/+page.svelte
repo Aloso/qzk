@@ -86,167 +86,156 @@
 {#if changingUserId}
 	<dialog
 		class="edit-modal"
-		onclick={e => {
-			if (e.target instanceof HTMLDialogElement) {
-				e.target.close()
-				changingUserId = undefined
-			}
-		}}
+		closedby="any"
 		{@attach d => d.showModal()}
+		onclose={() => (changingUserId = undefined)}
 	>
-		<div class="modal-inner">
-			<h2>User bearbeiten</h2>
-			<form
-				{...changeUser.enhance(async form => {
-					try {
-						if (await form.submit()) {
-							form.element.reset()
-							changingUserId = undefined
-							await refreshAll()
-						}
-					} catch {
-						// do nothing
+		<h2>User bearbeiten</h2>
+		<form
+			{...changeUser.enhance(async form => {
+				try {
+					if (await form.submit()) {
+						form.element.reset()
+						changingUserId = undefined
+						await refreshAll()
 					}
-				})}
-			>
-				<input {...changeUser.fields.id.as('hidden', changingUserId)} />
+				} catch {
+					// do nothing
+				}
+			})}
+		>
+			<input {...changeUser.fields.id.as('hidden', changingUserId)} />
 
-				<label for="name">Name:</label>
-				<input id="name" {...changeUser.fields.name.as('text')} />
-				{#each changeUser.fields.name.issues() as issue (issue)}
+			<label for="name">Name:</label>
+			<input id="name" {...changeUser.fields.name.as('text')} />
+			{#each changeUser.fields.name.issues() as issue (issue)}
+				<p class="error">{issue.message}</p>
+			{/each}
+
+			<label for="email">E-Mail-Adresse:</label>
+			<input id="email" {...changeUser.fields.email.as('email')} />
+			{#each changeUser.fields.email.issues() as issue (issue)}
+				<p class="error">{issue.message}</p>
+			{/each}
+
+			<p>Rollen:</p>
+			<label>
+				<input {...changeUser.fields.isUserManager.as('checkbox')} />
+				{roleTranslations.userManager}
+			</label>
+
+			<label>
+				<input {...changeUser.fields.isCoordinator.as('checkbox')} />
+				{roleTranslations.coordinator}
+			</label>
+
+			<label>
+				<input {...changeUser.fields.isGroupLead.as('checkbox')} />
+				{roleTranslations.groupLead}
+			</label>
+
+			{#if data.user?.roles.includes('webmaster')}
+				<label>
+					<input {...changeUser.fields.isWebmaster.as('checkbox')} />
+					{roleTranslations.webmaster}
+				</label>
+			{/if}
+
+			<div class="dialog-controls">
+				<button type="button" class="form-button" onclick={() => (changingUserId = undefined)}>
+					Abbruch
+				</button>
+				<button type="button" class="form-button delete" onclick={deleteSelectedUser}>
+					Löschen
+				</button>
+				<button type="submit" class="form-button" disabled={!!changeUser.pending}>
+					Speichern
+				</button>
+			</div>
+			{#each changeUser.fields.allIssues() as issue (issue)}
+				{#if !issue.path.length}
 					<p class="error">{issue.message}</p>
-				{/each}
-
-				<label for="email">E-Mail-Adresse:</label>
-				<input id="email" {...changeUser.fields.email.as('email')} />
-				{#each changeUser.fields.email.issues() as issue (issue)}
-					<p class="error">{issue.message}</p>
-				{/each}
-
-				<p>Rollen:</p>
-				<label>
-					<input {...changeUser.fields.isUserManager.as('checkbox')} />
-					{roleTranslations.userManager}
-				</label>
-
-				<label>
-					<input {...changeUser.fields.isCoordinator.as('checkbox')} />
-					{roleTranslations.coordinator}
-				</label>
-
-				<label>
-					<input {...changeUser.fields.isGroupLead.as('checkbox')} />
-					{roleTranslations.groupLead}
-				</label>
-
-				{#if data.user?.roles.includes('webmaster')}
-					<label>
-						<input {...changeUser.fields.isWebmaster.as('checkbox')} />
-						{roleTranslations.webmaster}
-					</label>
 				{/if}
-
-				<div class="dialog-controls">
-					<button type="button" class="form-button" onclick={() => (changingUserId = undefined)}>
-						Abbruch
-					</button>
-					<button type="button" class="form-button delete" onclick={deleteSelectedUser}>
-						Löschen
-					</button>
-					<button type="submit" class="form-button" disabled={!!changeUser.pending}>
-						Speichern
-					</button>
-				</div>
-				{#each changeUser.fields.allIssues() as issue (issue)}
-					{#if !issue.path.length}
-						<p class="error">{issue.message}</p>
-					{/if}
-				{/each}
-			</form>
-		</div>
+			{/each}
+		</form>
 	</dialog>
 {/if}
 
 {#if creatingUser}
 	<dialog
 		class="edit-modal"
-		onclick={e => {
-			if (e.target instanceof HTMLDialogElement) {
-				e.target.close()
-				creatingUser = false
-			}
-		}}
+		closedby="any"
 		{@attach d => d.showModal()}
+		onclose={() => (creatingUser = false)}
 	>
-		<div class="modal-inner">
-			<h2>Neuen User erstellen</h2>
-			<form
-				{...createUser.enhance(async form => {
-					try {
-						if (await form.submit()) {
-							form.element.reset()
-							creatingUser = false
-						}
-					} catch {
-						// do nothing
+		<h2>Neuen User erstellen</h2>
+		<form
+			{...createUser.enhance(async form => {
+				try {
+					if (await form.submit()) {
+						form.element.reset()
+						creatingUser = false
 					}
-				})}
-			>
-				<label for="name">Name:</label>
-				<input id="name" {...createUser.fields.name.as('text')} />
-				{#each createUser.fields.name.issues() as issue (issue)}
+				} catch {
+					// do nothing
+				}
+			})}
+		>
+			<label for="name">Name:</label>
+			<input id="name" {...createUser.fields.name.as('text')} />
+			{#each createUser.fields.name.issues() as issue (issue)}
+				<p class="error">{issue.message}</p>
+			{/each}
+
+			<label for="email">E-Mail-Adresse:</label>
+			<input id="email" {...createUser.fields.email.as('email')} />
+			{#each createUser.fields.email.issues() as issue (issue)}
+				<p class="error">{issue.message}</p>
+			{/each}
+
+			<p>Rollen:</p>
+			<label>
+				<input {...createUser.fields.isCoordinator.as('checkbox', false)} />
+				{roleTranslations.coordinator}
+			</label>
+
+			<label>
+				<input {...createUser.fields.isUserManager.as('checkbox', false)} />
+				{roleTranslations.userManager}
+			</label>
+
+			<label>
+				<input {...createUser.fields.isGroupLead.as('checkbox', false)} />
+				{roleTranslations.groupLead}
+			</label>
+
+			{#if data.user?.roles.includes('webmaster')}
+				<label>
+					<input {...createUser.fields.isWebmaster.as('checkbox', false)} />
+					{roleTranslations.webmaster}
+				</label>
+			{/if}
+
+			<div class="dialog-controls">
+				<button type="button" class="form-button" onclick={() => (creatingUser = false)}>
+					Abbruch
+				</button>
+				<button type="submit" class="form-button" disabled={!!createUser.pending}>
+					Speichern
+				</button>
+			</div>
+			{#each createUser.fields.allIssues() as issue (issue)}
+				{#if !issue.path.length}
 					<p class="error">{issue.message}</p>
-				{/each}
-
-				<label for="email">E-Mail-Adresse:</label>
-				<input id="email" {...createUser.fields.email.as('email')} />
-				{#each createUser.fields.email.issues() as issue (issue)}
-					<p class="error">{issue.message}</p>
-				{/each}
-
-				<p>Rollen:</p>
-				<label>
-					<input {...createUser.fields.isCoordinator.as('checkbox', false)} />
-					{roleTranslations.coordinator}
-				</label>
-
-				<label>
-					<input {...createUser.fields.isUserManager.as('checkbox', false)} />
-					{roleTranslations.userManager}
-				</label>
-
-				<label>
-					<input {...createUser.fields.isGroupLead.as('checkbox', false)} />
-					{roleTranslations.groupLead}
-				</label>
-
-				{#if data.user?.roles.includes('webmaster')}
-					<label>
-						<input {...createUser.fields.isWebmaster.as('checkbox', false)} />
-						{roleTranslations.webmaster}
-					</label>
 				{/if}
-
-				<div class="dialog-controls">
-					<button type="button" class="form-button" onclick={() => (creatingUser = false)}>
-						Abbruch
-					</button>
-					<button type="submit" class="form-button" disabled={!!createUser.pending}>
-						Speichern
-					</button>
-				</div>
-				{#each createUser.fields.allIssues() as issue (issue)}
-					{#if !issue.path.length}
-						<p class="error">{issue.message}</p>
-					{/if}
-				{/each}
-			</form>
-		</div>
+			{/each}
+		</form>
 	</dialog>
 {/if}
 
 <style lang="scss">
 	@use '../../vars';
+	@use '../../mixins';
 
 	h1 {
 		margin: 0;
@@ -300,42 +289,12 @@
 
 	.edit-modal {
 		box-sizing: border-box;
-		position: fixed;
-		z-index: 10000000;
-		top: 10rem;
-		left: 0;
-		right: 0;
-		margin-inline: auto;
-		width: 100%;
-		max-width: 600px;
+		width: min(95vw, 600px);
 		min-height: 50%;
-		margin: 0 auto;
-		padding: 0;
-		box-shadow:
-			0 0.5rem 2rem #0002,
-			0 0 0.2rem #0001;
-		background-color: white;
-		border: none;
 		border-radius: 2rem;
-
-		&[open] {
-			display: flex;
-			flex-direction: column;
-		}
-
-		@media (max-width: vars.$DESKTOP_BP) {
-			top: unset;
-			bottom: 0;
-			border-radius: 2rem 2rem 0 0;
-			box-shadow:
-				0 -0.5rem 2rem #0002,
-				0 0 0.2rem #0001;
-		}
-	}
-
-	.modal-inner {
 		padding: 2rem;
 		flex: 1;
+		@include mixins.dialog;
 	}
 
 	h2 {

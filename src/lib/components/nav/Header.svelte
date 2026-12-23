@@ -17,12 +17,21 @@
 	let { url, links }: Props = $props()
 	let y = $state(0)
 	let mobileOpen = $state(false)
+	let searchOpen = $state(false)
 
 	afterNavigate(() => {
 		mobileOpen = false
 	})
 
 	let showSmall = $derived(y > 20 && !mobileOpen)
+
+	function onSearchOpen() {
+		searchOpen = true
+	}
+
+	function onSearchClose() {
+		searchOpen = false
+	}
 </script>
 
 <svelte:window bind:scrollY={y} />
@@ -34,7 +43,7 @@
 		</a>
 
 		<div class="header-ii">
-			<DesktopNav {links} {url} />
+			<DesktopNav {links} {url} onSearch={onSearchOpen} />
 		</div>
 	</div>
 </header>
@@ -48,7 +57,7 @@
 		</a>
 	{/if}
 
-	<button class="mobile-nav-button search" onclick={() => window.postMessage({ type: 'search' })}>
+	<button class="mobile-nav-button search" onclick={onSearchOpen}>
 		<img src="/search.svg" alt="Suche" />
 	</button>
 	<button class="mobile-nav-button menu" onclick={() => (mobileOpen = !mobileOpen)}>
@@ -59,6 +68,12 @@
 
 	<MobileNav {links} {url} smaller={y > 20 && !mobileOpen} open={mobileOpen} />
 </header>
+
+{#if searchOpen}
+	{#await import('../Search.svelte') then Search}
+		<Search.default onselect={onSearchClose} onclose={onSearchClose} />
+	{/await}
+{/if}
 
 <style lang="scss">
 	@use 'sass:color';
