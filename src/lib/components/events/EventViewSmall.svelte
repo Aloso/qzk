@@ -57,8 +57,8 @@
 	<div
 		class="event-date"
 		style={event.decoration
-			? `--gradient1: oklch(0.83 0.15 ${event.decoration.colors[0]});
-			   --gradient2: oklch(0.83 0.15 ${event.decoration.colors[1]});
+			? `--gradient1: oklch(0.88 0.15 ${event.decoration.colors[0]});
+			   --gradient2: oklch(0.88 0.15 ${event.decoration.colors[1]});
 			   --image: url('/banner/${event.decoration.blendImage.replace(/\P{Alpha}/gu, '')}.png')`
 			: undefined}
 	>
@@ -118,7 +118,7 @@
 		text-align: center;
 		background-image:
 			var(--image, url('/banner/confetti.png')),
-			linear-gradient(to bottom, var(--gradient1, #ffc3b5), var(--gradient2, #a4dca8));
+			linear-gradient(to bottom, var(--gradient1, #ffd5ca), var(--gradient2, #c1e9c2));
 		background-size: 120px, cover;
 		background-position: center;
 
