@@ -56,21 +56,19 @@ h3 {
 	font-family: vars.$FONT_HEADING;
 	letter-spacing: 0;
 	margin: 1em 0;
+	font-weight: 600;
 }
 
 h1 {
 	font-size: vars.$FONT_SIZE_H1;
-	font-weight: 400;
 }
 
 h2 {
 	font-size: vars.$FONT_SIZE_H2;
-	font-weight: 500;
 }
 
 h3 {
 	font-size: vars.$FONT_SIZE_H3;
-	font-weight: 600;
 }
 
 h4 {
