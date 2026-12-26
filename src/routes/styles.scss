@@ -1,8 +1,8 @@
 @use 'sass:color';
 @use './vars';
 
-@use '../../static/asap/asap';
-@use '../../static/laila/laila';
+@use '../../static/inclusive-sans/index.css';
+@use '../../static/andika/andika';
 
 @use './contentful';
 
@@ -17,14 +17,11 @@
 	font-family: vars.$FONT_BODY;
 	color: var(--color-text);
 	font-size: min(118.75%, 98% + 0.3vw);
+	letter-spacing: -0.5%;
 	scroll-padding-top: 85px;
 
 	@media (min-width: 1000px) {
 		scroll-padding-top: 75px;
-	}
-
-	@supports (font-variation-settings: normal) {
-		font-family: AsapVariable, sans-serif;
 	}
 }
 
@@ -53,16 +50,10 @@ a,
 
 h1,
 h2,
-h3,
-h4,
-h5,
-h6 {
+h3 {
 	font-family: vars.$FONT_HEADING;
+	letter-spacing: 0;
 	margin: 1em 0;
-
-	@supports (font-variation-settings: normal) {
-		font-family: vars.$FONT_HEADING_VARIABLE;
-	}
 }
 
 h1 {

@@ -11,10 +11,8 @@ $FONT_FALLBACK:
 	'Helvetica Neue',
 	sans-serif;
 
-$FONT_BODY: Asap, $FONT_FALLBACK;
-$FONT_BODY_VARIABLE: AsapVariable, $FONT_FALLBACK;
-$FONT_HEADING: Laila, Asap, $FONT_FALLBACK;
-$FONT_HEADING_VARIABLE: Laila, AsapVariable, $FONT_FALLBACK;
+$FONT_BODY: 'Inclusive Sans Variable', $FONT_FALLBACK;
+$FONT_HEADING: Andika, 'Inclusive Sans Variable', $FONT_FALLBACK;
 
 $FONT_SIZE_H1: min(2.6rem, 2.2rem + 0.5vw);
 $FONT_SIZE_H2: min(2.1rem, 1.8rem + 0.4vw);

@@ -513,10 +513,7 @@
 		font-weight: 600;
 		margin: 1rem 0;
 		font-family: vars.$FONT_HEADING;
-
-		@supports (font-variation-settings: normal) {
-			font-family: vars.$FONT_HEADING_VARIABLE;
-		}
+		letter-spacing: 0;
 	}
 
 	#termine {
