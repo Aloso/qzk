@@ -67,8 +67,7 @@
 
 <div class="donations">
 	<a
-		class="accordion-button"
-		class:active={tab === 'lastschrift'}
+		class={{ 'accordion-button': true, active: tab === 'lastschrift' }}
 		href={tab === 'lastschrift' ? localizeHref('/spende/auswahl') : localizeHref('/spende')}
 		data-sveltekit-reset="false"
 	>
@@ -167,8 +166,7 @@
 	-->
 
 	<a
-		class="accordion-button"
-		class:active={tab === 'ueberweisung'}
+		class={{ 'accordion-button': true, active: tab === 'ueberweisung' }}
 		href={tab === 'ueberweisung'
 			? localizeHref('/spende/auswahl')
 			: localizeHref('/spende/ueberweisung')}
@@ -218,7 +216,8 @@
 
 				<p>
 					<a
-						class="button flex"
+						class="button primary flex"
+						style="--button-link-primary-background: var(--color-theme)"
 						href="http://assets.ctfassets.net/xjajqvdw74ml/5JA7xY5oaR4v7c3BDBVU4o/242c6d6b8b7f005922759faf330c128c/Vereinfachter_Spendennachweis.pdf"
 						download="Vereinfachter_Spendennachweis_QuZ.pdf"
 					>
@@ -239,19 +238,17 @@
 <style lang="scss">
 	@use 'sass:color';
 	@use '../../../routes/vars.scss' as vars;
-	@use '../../utils/glitter.scss' as *;
 
 	p {
 		margin: 1rem 0;
 	}
 
-	p,
-	.checkout-button {
+	p {
 		font-size: 1.166666667rem;
 	}
 
 	.donations {
-		max-width: 44rem;
+		max-width: 46rem;
 	}
 
 	.button-icon {
@@ -263,10 +260,10 @@
 	.accordion-button {
 		display: block;
 		text-decoration: none;
-		border: 2px solid vars.$COLOR_T2;
+		border: 1px solid vars.$COLOR_T2;
 		background-color: color.adjust(vars.$COLOR_T1, $lightness: 3%);
 		padding: 1rem;
-		margin-bottom: -2px;
+		margin-bottom: -1px;
 		color: black;
 		font-size: 1.15rem;
 		transition: 0.2s;
@@ -317,8 +314,8 @@
 			white 70%,
 			white 100%
 		);
-		border: 2px solid vars.$COLOR_T2;
-		margin-bottom: -2px;
+		border: 1px solid vars.$COLOR_T2;
+		margin-bottom: -1px;
 		padding: 1.5rem;
 		object-position: top;
 		object-fit: none;
@@ -358,8 +355,7 @@
 				line-height: 1.6rem;
 			}
 
-			p,
-			.checkout-button {
+			p {
 				font-size: 1.08rem;
 			}
 
@@ -391,24 +387,9 @@
 		}
 	}
 
-	.button {
-		display: inline-block;
-		text-decoration: none;
-		background-color: color.adjust(vars.$COLOR_T4, $lightness: 10%);
-		color: white;
-		padding: 0.4rem 0.75rem;
-		border-radius: 0.5rem;
-		transition: 0.2s background-color;
-
-		&.flex {
-			display: inline-flex;
-			gap: 0.5rem;
-		}
-
-		&:hover,
-		&:focus {
-			background-color: vars.$COLOR_T4;
-		}
+	.button.flex {
+		display: inline-flex;
+		gap: 0.5rem;
 	}
 
 	.payment-provider-icon {
@@ -422,7 +403,7 @@
 		max-width: 100%;
 		padding: 0.5rem;
 		font-size: 1.15rem;
-		border: 2px solid #ccc;
+		border: 1px solid #ccc;
 		border-radius: 1rem;
 
 		table {
@@ -446,31 +427,6 @@
 		p {
 			font-size: 1rem;
 			line-height: 1.5rem;
-		}
-	}
-
-	.checkout-button {
-		display: block;
-		line-height: 1.8;
-		border-radius: 15px;
-
-		&.primary {
-			text-shadow:
-				1px 1px 3px vars.$COLOR_T4,
-				-1px -1px 3px vars.$COLOR_T4;
-
-			@include glitter($base-brightness: 0.2, $maximum-brightness: 0.8);
-		}
-
-		&:not(.primary) {
-			color: vars.$COLOR_T4;
-			background-color: white;
-			box-shadow: inset 0 0 0 1.5px color.adjust(vars.$COLOR_T4, $lightness: 10%);
-
-			&:hover,
-			&:focus {
-				background-color: vars.$COLOR_T1;
-			}
 		}
 	}
 

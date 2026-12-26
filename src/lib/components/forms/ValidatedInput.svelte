@@ -41,25 +41,24 @@
 	})
 </script>
 
-<label>
+<label class="block">
 	<div class="label-text">{label}</div>
 
 	{#if type === 'textarea'}
 		<textarea
 			{name}
 			{value}
-			class:invalid={errorVisible}
+			class={{ invalid: errorVisible }}
 			{style}
 			oninput={e => (value = e.currentTarget.value)}
 			onfocus={() => (focused = true)}
-			onblur={() => (focused = false)}
-		></textarea>
+			onblur={() => (focused = false)}></textarea>
 	{:else}
 		<input
 			{type}
 			{name}
 			{value}
-			class:invalid={errorVisible}
+			class={{ invalid: errorVisible }}
 			{style}
 			oninput={e => (value = e.currentTarget.value)}
 			onfocus={() => (focused = true)}
@@ -85,21 +84,7 @@
 
 	input,
 	textarea {
-		box-sizing: border-box;
-		border: 2px solid #aaa;
-		border-radius: 15px;
-		background-color: white;
-		font: inherit;
-		padding: 15px;
-		transition: border-color 0.2s;
-		width: 100%;
 		resize: vertical;
-
-		&:hover,
-		&:focus {
-			border-color: var(--color-theme);
-			outline: none;
-		}
 
 		&.invalid {
 			border-color: red;

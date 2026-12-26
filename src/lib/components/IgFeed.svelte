@@ -96,8 +96,8 @@
 		min-height: calc(194px + 14.6666666667rem);
 
 		@media (max-width: 78rem) {
-			max-width: 44rem;
-			min-height: calc(221px + 0.6666666667 * min(44rem, 100vw - 2rem));
+			max-width: 46rem;
+			min-height: calc(221px + 0.6666666667 * min(46rem, 100vw - 2rem));
 		}
 
 		@media (max-width: 517px) {

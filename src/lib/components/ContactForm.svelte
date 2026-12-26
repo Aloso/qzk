@@ -65,11 +65,11 @@
 
 <style lang="scss">
 	form {
-		background-color: #eee;
-		border: 2px solid #ddd;
+		background-color: #f5f5f5;
+		border: 1px solid #ccc;
 		border-radius: 30px;
 		padding: 30px;
-		max-width: 44rem;
+		max-width: 46rem;
 		box-sizing: border-box;
 
 		@media (max-width: 38rem) {

@@ -2,7 +2,7 @@
 	display: block;
 	margin: 1rem 0;
 	padding: 1rem;
-	border: 2px solid #c2d8fa;
+	border: 1px solid #c2d8fa;
 	background-color: #e8f7ff;
 	border-radius: 1rem;
 	text-decoration: none;
@@ -27,7 +27,7 @@
 
 	p:first-child {
 		margin-top: 0;
-		text-box-trim: trim-start;
+		text-box-trim: trim-both;
 	}
 
 	p:last-child {

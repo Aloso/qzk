@@ -58,22 +58,22 @@
 			<div class="add-slot-area">
 				{m.pf_datetime_next()}
 				<div class="add-slot-options">
-					<button type="button" class="add-slot-action" onclick={() => addSlotAfterDays(7)}>
+					<button type="button" class="small" onclick={() => addSlotAfterDays(7)}>
 						{m.pf_datetime_after_weeks({ count: 1 })}
 					</button>
-					<button type="button" class="add-slot-action" onclick={() => addSlotAfterDays(14)}>
+					<button type="button" class="small" onclick={() => addSlotAfterDays(14)}>
 						{m.pf_datetime_after_weeks({ count: 2 })}
 					</button>
-					<button type="button" class="add-slot-action" onclick={() => addSlotAfterDays(21)}>
+					<button type="button" class="small" onclick={() => addSlotAfterDays(21)}>
 						{m.pf_datetime_after_weeks({ count: 3 })}
 					</button>
-					<button type="button" class="add-slot-action" onclick={addCustomSlot}>
+					<button type="button" class="small" onclick={addCustomSlot}>
 						{m.pf_datetime_other_date()}
 					</button>
 				</div>
 			</div>
 		{:else}
-			<button type="button" class="add-slot" onclick={() => (isAddingTimes = true)}>
+			<button type="button" class="plain add-slot" onclick={() => (isAddingTimes = true)}>
 				{m.pf_datetime_add()}
 			</button>
 		{/if}
@@ -131,12 +131,13 @@
 		font: inherit;
 		font-size: 0.9rem;
 		padding: 0.5rem 0.67rem;
-		background: #0001;
-		border: 2px solid #aaa;
-		border-radius: 0 0 20px 20px;
+		background: #ddd;
+		border: 1px solid #aaa;
+		border-radius: 0 0 1rem 1rem;
+		transition: background-color 0.2s;
 
 		&:hover {
-			background: #0002;
+			background: #ccc;
 		}
 	}
 
@@ -145,8 +146,8 @@
 		flex-direction: column;
 		gap: 0.5rem;
 		background: #eee;
-		border: 2px solid #aaa;
-		border-radius: 0 0 20px 20px;
+		border: 1px solid #aaa;
+		border-radius: 0 0 1rem 1rem;
 		padding: 0.75rem 1rem 1rem 1rem;
 	}
 
@@ -154,23 +155,6 @@
 		display: flex;
 		gap: 0.5rem;
 		flex-wrap: wrap;
-	}
-
-	.add-slot-action {
-		font-family: inherit;
-		font-weight: normal;
-		font-size: 0.9rem;
-		border: none;
-		color: inherit;
-		background-color: #0001;
-		display: inline-block;
-		padding: 0.4rem 0.6rem;
-		border-radius: 10px;
-
-		&:hover,
-		&:focus {
-			background-color: #0002;
-		}
 	}
 
 	.checkbox-label {

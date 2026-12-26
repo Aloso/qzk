@@ -32,7 +32,7 @@
 	img {
 		display: block;
 		object-fit: cover;
-		background-color: #eee;
+		background-color: #f5f5f5;
 		text-align: center;
 		line-height: 1.5rem;
 		color: #777;

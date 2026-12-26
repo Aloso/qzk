@@ -138,14 +138,14 @@
 			type="button"
 			role="tab"
 			aria-selected={currentLanguage === 'de'}
-			class:active={currentLanguage === 'de'}
+			class={['plain', { active: currentLanguage === 'de' }]}
 			onclick={() => selectLanguage('de')}>{m.pf_language_german()}</button
 		>
 		<button
 			type="button"
 			role="tab"
 			aria-selected={currentLanguage === 'en'}
-			class:active={currentLanguage === 'en'}
+			class={['plain', { active: currentLanguage === 'en' }]}
 			onclick={() => selectLanguage('en')}>{m.pf_language_english()}</button
 		>
 	</div>
@@ -222,7 +222,7 @@
 {/if}
 
 <div class="hint">
-	<button type="button" class="a" onclick={() => (showHelp = !showHelp)}>{m.help()}</button>
+	<button type="button" class="a plain" onclick={() => (showHelp = !showHelp)}>{m.help()}</button>
 </div>
 
 {#if translationError}
@@ -249,44 +249,18 @@
 
 <style lang="scss">
 	input:not([type='checkbox']) {
-		background-color: white;
-		border: 2px solid #aaa;
-		font: inherit;
-		font-size: 95%;
 		margin: 0;
-		padding: 10px 12px;
-		border-radius: 15px;
-		transition: border-color 0.2s;
 		vertical-align: middle;
-
-		&:hover,
-		&:focus {
-			border-color: var(--color-theme);
-			outline: none;
-		}
 	}
 
 	textarea {
 		display: block;
 		box-sizing: border-box;
-		background-color: white;
-		border: 2px solid #aaa;
-		font: inherit;
-		font-size: 95%;
 		line-height: 1.4rem;
 		margin: 0;
-		padding: 10px 12px;
-		border-radius: 15px;
-		transition: border-color 0.2s;
 		width: 100%;
 		resize: none;
 		field-sizing: content;
-
-		&:hover,
-		&:focus {
-			border-color: var(--color-theme);
-			outline: none;
-		}
 	}
 
 	:global(#desc-input-de),
@@ -330,7 +304,7 @@
 
 	.language-tabs {
 		display: flex;
-		border-bottom: 2px solid #aaa;
+		border-bottom: 1px solid #aaa;
 		gap: 0.25rem;
 
 		button {

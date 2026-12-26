@@ -54,8 +54,8 @@
 	}
 
 	.mainbar {
-		width: 44rem;
-		max-width: 44rem;
+		width: 46rem;
+		max-width: 46rem;
 
 		@media (max-width: 78rem) {
 			width: auto;
@@ -63,7 +63,7 @@
 	}
 
 	.sidebar {
-		width: 22rem;
+		width: 23rem;
 		margin: 2.8rem 0 0;
 
 		:global(h3) {
@@ -72,7 +72,7 @@
 
 		@media (max-width: 78rem) {
 			width: auto;
-			max-width: 44rem;
+			max-width: 46rem;
 			margin-top: 0;
 			border-top: 2px solid #ccc;
 
@@ -100,7 +100,7 @@
 		border-radius: 30px;
 		margin-bottom: 1rem;
 		width: 100%;
-		max-width: 44rem;
+		max-width: 46rem;
 		height: auto;
 	}
 </style>

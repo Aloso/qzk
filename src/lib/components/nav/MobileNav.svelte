@@ -39,15 +39,14 @@
 </script>
 
 {#if open}
-	<nav class:smaller transition:slide>
+	<nav class={{ smaller }} transition:slide>
 		<div class="nav-inner">
 			{#each links as link, i (i)}
-				<div class="nav-group" class:extended={openGroup === i}>
+				<div class={{ 'nav-group': true, extended: openGroup === i }}>
 					<div class="nav-row">
 						<a
-							class="a nav-link"
+							class={{ a: true, 'nav-link': true, active: isNavItem(link, url) }}
 							href={localizeHref(link.href ?? '/')}
-							class:active={isNavItem(link, url)}
 						>
 							{link[locale]}
 						</a>
@@ -71,7 +70,10 @@
 
 			<div class="nav-group donation">
 				<div class="nav-row">
-					<a class="a nav-link fancy-glitter" href={localizeHref('/spende')}>
+					<a
+						class="a nav-link button plain round glitter fancy-glitter"
+						href={localizeHref('/spende')}
+					>
 						<i class="heart"></i>
 						{m.donations_button()}
 					</a>
@@ -96,7 +98,6 @@
 <style lang="scss">
 	@use 'sass:color';
 	@use '../../../routes/vars';
-	@use '../../utils/glitter.scss' as *;
 
 	nav {
 		position: absolute;
@@ -215,10 +216,10 @@
 
 			&.fancy-glitter {
 				display: flex;
-				background-color: vars.$COLOR_T2;
 				flex-direction: row;
 				align-items: center;
 				gap: 1rem;
+				background-color: vars.$COLOR_T2;
 
 				.heart {
 					display: block;
@@ -231,15 +232,12 @@
 
 				&:hover,
 				&:focus {
-					color: #51006c;
 					background-color: color.adjust(vars.$COLOR_T2, $lightness: -7%);
 
 					.heart {
 						filter: brightness(0.8);
 					}
 				}
-
-				@include glitter($base-brightness: 0.2, $maximum-brightness: 1);
 			}
 		}
 	}

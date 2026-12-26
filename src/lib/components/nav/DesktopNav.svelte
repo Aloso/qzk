@@ -26,8 +26,7 @@
 			<div class="nav-group">
 				<a
 					href={localizeHref(link.href ?? '/')}
-					class="a"
-					class:active={isNavItem(link, deLocalizeHref(url))}
+					class={{ a: true, active: isNavItem(link, deLocalizeHref(url)) }}
 				>
 					<span class="nav-link-inner">{link[locale]}</span>
 				</a>
@@ -43,15 +42,14 @@
 		{:else}
 			<a
 				href={localizeHref(link.href ?? '/')}
-				class="a"
-				class:active={isNavItem(link, deLocalizeHref(url))}
+				class={{ a: true, active: isNavItem(link, deLocalizeHref(url)) }}
 			>
 				<span class="nav-link-inner">{link[locale]}</span>
 			</a>
 		{/if}
 	{/each}
 
-	<a href={localizeHref('/spende')} class="a fancy-glitter">
+	<a href={localizeHref('/spende')} class="a button plain round glitter fancy-glitter">
 		<i class="heart"></i>
 		<span class="nav-link-inner">{m.donations_button()}</span>
 	</a>
@@ -70,7 +68,7 @@
 						localStorage.locale = locale
 						setLocale(locale)
 					}}
-					class:active={locale === getLocale()}
+					class={{ active: locale === getLocale() }}
 				>
 					{label}
 				</a>
@@ -78,7 +76,7 @@
 		</div>
 	</div>
 
-	<button class="a" onclick={onSearch}>
+	<button class="a plain" onclick={onSearch}>
 		<span class="nav-link-inner">
 			<img src="/search.svg" alt="Suche" title="Suche" />
 		</span>
@@ -88,7 +86,6 @@
 <style lang="scss">
 	@use 'sass:color';
 	@use '../../../routes/vars';
-	@use '../../utils/glitter.scss' as *;
 
 	nav {
 		display: flex;
@@ -193,10 +190,10 @@
 		}
 
 		&.fancy-glitter {
-			background-color: vars.$COLOR_T2;
 			flex-direction: row;
 			align-items: center;
 			gap: 0.5rem;
+			background-color: vars.$COLOR_T2;
 
 			.heart {
 				display: block;
@@ -209,15 +206,12 @@
 
 			&:hover,
 			&:focus {
-				color: #51006c;
 				background-color: color.adjust(vars.$COLOR_T2, $lightness: -7%);
 
 				.heart {
 					filter: brightness(0.8);
 				}
 			}
-
-			@include glitter($base-brightness: 0.2, $maximum-brightness: 1);
 		}
 	}
 

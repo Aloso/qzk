@@ -70,7 +70,7 @@
 
 <style lang="scss">
 	section {
-		max-width: 44rem;
+		max-width: 46rem;
 		margin: 0 auto;
 	}
 

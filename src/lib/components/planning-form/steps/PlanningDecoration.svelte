@@ -163,21 +163,8 @@
 	}
 
 	select {
-		background-color: white;
-		border: 2px solid #aaa;
-		font: inherit;
-		font-size: 95%;
 		margin: 0;
-		padding: 10px 12px;
-		border-radius: 15px;
 		min-width: 50px;
-		transition: border-color 0.2s;
 		vertical-align: middle;
-
-		&:hover,
-		&:focus-visible {
-			border-color: var(--color-theme);
-			outline: none;
-		}
 	}
 </style>

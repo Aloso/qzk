@@ -6,7 +6,7 @@
 	import { m } from '#lib/paraglide/messages.js'
 	import { localizeHref } from '#lib/paraglide/runtime.js'
 	import { goto } from '$app/navigation'
-	import { error } from '@sveltejs/kit'
+	import { error, isHttpError } from '@sveltejs/kit'
 	import { onMount } from 'svelte'
 	import { getEventForEditing, updateEvent } from '../events.remote'
 
@@ -30,9 +30,17 @@
 		evState = (params.get('state') as EventState) ?? 'draft'
 		const key = params.get('key') ?? error(404)
 
-		const eventForEditing = await getEventForEditing(key)
-		event = eventForEditing
-		defaults.setToDraft(eventForEditing)
+		try {
+			const eventForEditing = await getEventForEditing(key)
+			event = eventForEditing
+			defaults.setToDraft(eventForEditing)
+		} catch (e) {
+			if (isHttpError(e) && e.status === 401) {
+				status = { type: 'error', message: 'Keine Berechtigung!' }
+			} else {
+				status = { type: 'error', message: 'Veranstaltung konnte nicht geladen werden' }
+			}
+		}
 	})
 
 	async function onSubmit(newEvent: Omit<QuzEvent, 'id' | 'state'>) {
@@ -60,6 +68,8 @@
 
 {#if event}
 	<PlanningFormProfesh {status} defaults={defaults.values} {onSubmit} />
+{:else if status.type === 'error'}
+	<div style="text-align: center; margin: 4rem 0; color: darkred">{status.message}</div>
 {:else}
 	<div style="text-align: center; margin: 4rem 0">{m.loading()}</div>
 {/if}

@@ -5,9 +5,11 @@
 @use '../../static/andika/andika';
 
 @use './contentful';
+@use './forms';
 
 :root {
 	--color-theme: #{color.adjust(vars.$COLOR_T4, $lightness: 8%)};
+	--color-theme-hover: #{color.adjust(vars.$COLOR_T4, $lightness: -3%)};
 	--color-theme-focus: #{color.adjust(vars.$COLOR_T4, $lightness: -3%)};
 	--color-accent: #f000ec;
 	--color-link: #0020a0;
@@ -16,7 +18,7 @@
 	--link-decoration-hover: 1.67px underline var(--color-accent);
 	font-family: vars.$FONT_BODY;
 	color: var(--color-text);
-	font-size: min(118.75%, 98% + 0.3vw);
+	font-size: min(112%, 98% + 0.3vw);
 	letter-spacing: -0.5%;
 	scroll-padding-top: 85px;
 
@@ -108,7 +110,7 @@ ol {
 	font-size: 1.16667rem;
 
 	.smaller-paragraphs & {
-		font-size: 1.1rem;
+		font-size: 1rem;
 	}
 }
 
@@ -126,7 +128,7 @@ blockquote {
 
 hr {
 	border: 2px solid #ccc;
-	border-width: 2px 0 0 0;
+	border-width: 1px 0 0 0;
 	margin: 2rem 0;
 }
 

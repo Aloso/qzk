@@ -176,7 +176,7 @@
 			<div class="admin-controls">
 				{#if canEditEvent(data.user, event)}
 					<a
-						class="admin-button edit"
+						class="button primary admin-button edit"
 						href={localizeHref(
 							`/veranstaltungen/bearbeiten?${new URLSearchParams({
 								key: event.id!,
@@ -188,12 +188,14 @@
 					</a>
 				{/if}
 				{#if event.state === 'draft' || (event.state !== 'archived' && canEditEventState(data.user, event))}
-					<button class="admin-button delete" onclick={deleteOrArchive}>
+					<button class="primary admin-button delete" onclick={deleteOrArchive}>
 						{event.state === 'draft' ? m.actions_delete() : m.actions_archive()}
 					</button>
 				{/if}
 				{#if event.state !== 'public' && canEditEventState(data.user, event)}
-					<button class="admin-button publish" onclick={publish}>{m.actions_publish()}</button>
+					<button class="primary admin-button publish" onclick={publish}>
+						{m.actions_publish()}
+					</button>
 				{/if}
 			</div>
 		{/if}
@@ -252,9 +254,9 @@
 			{/each}
 
 			{#if !showAll && (event.times.length > 5 || (futureTimes.length && pastTimes.length))}
-				<button class="show-all-times" onclick={() => (showAll = true)}
-					>{m.actions_show_all()}</button
-				>
+				<button class="show-all-times" onclick={() => (showAll = true)}>
+					{m.actions_show_all()}
+				</button>
 			{/if}
 		</div>
 		{#if nextTime && (nextTime.variant === 'day' || nextTime.variant === 'day-range')}
@@ -293,12 +295,12 @@
 					{event.place.address}
 				</p>
 				<p>
-					<a class="button-link" href={localizeHref('/wegbeschreibung')}>
+					<a class="button" href={localizeHref('/wegbeschreibung')}>
 						{m.event_anchor_directions()}
 					</a>
 
 					<a
-						class="button-link"
+						class="button"
 						href={event.place.name === 'QZ_1'
 							? 'https://maps.app.goo.gl/UcrvgAGBe8dn5b9F6' // Mauerstraße 11 / Kurfürstenstraße 1
 							: 'https://maps.app.goo.gl/jpvpLPUh4KpDrsaJ6'}
@@ -371,7 +373,7 @@
 
 	.main {
 		flex-grow: 1;
-		max-width: 44rem;
+		max-width: 46rem;
 
 		:global(h1) {
 			margin-bottom: 0.65rem;
@@ -422,7 +424,7 @@
 		margin: 2rem 0 0 0;
 
 		@media (max-width: vars.$DESKTOP_BP) {
-			width: 44rem;
+			width: 46rem;
 			min-width: unset;
 			margin-top: 0;
 		}
@@ -435,10 +437,10 @@
 		align-items: center;
 		flex-wrap: wrap;
 		margin-top: 1rem;
-		max-width: 44rem;
-		border-radius: 25px;
+		max-width: 46rem;
+		border-radius: 1rem;
 		background-color: #fff9c8;
-		border: 2px solid #f0e587;
+		border: 1px solid #f0e587;
 		padding: 1rem;
 		min-height: calc(4rem + 4px);
 		box-sizing: border-box;
@@ -474,21 +476,14 @@
 	.admin-button {
 		--bg: var(--color-theme);
 		--bg-hover: var(--color-link);
+		--form-button-background: var(--bg);
+		--form-primary-background: var(--bg);
+		--button-link-primary-background: var(--bg);
+		--form-primary-foreground: #fff;
+		--button-link-primary-foreground: #fff;
 
-		display: inline-block;
-		border: none;
-		background-color: var(--bg);
-		color: white;
-		padding: 0.4rem 0.7rem;
-		border-radius: 10px;
-		font-family: inherit;
-		font-weight: normal;
-		font-size: 1rem;
-		line-height: 1.2rem;
-		text-decoration: none;
-		cursor: pointer;
-
-		&:hover {
+		&:hover,
+		&:focus {
 			background-color: var(--bg-hover);
 		}
 
@@ -532,7 +527,7 @@
 			var(--gradient1, transparent),
 			var(--gradient2, transparent)
 		);
-		box-shadow: inset 0 0 0 2px #0001;
+		box-shadow: inset 0 0 0 1px #0001;
 		padding: 0.7rem 1rem;
 		border-radius: 15px;
 		font-size: 1.05rem;
@@ -570,22 +565,6 @@
 
 	.address {
 		white-space: pre-line;
-	}
-
-	.button-link {
-		color: black;
-		text-decoration: none;
-		display: inline-block;
-		padding: 0.4rem 0.7rem;
-		margin-right: 0.5rem;
-		background-color: #eee;
-		border-radius: 10px;
-		font-size: 1rem;
-
-		&:hover,
-		&:focus {
-			background-color: #ceebff;
-		}
 	}
 
 	.break {

@@ -48,16 +48,16 @@
 			}
 
 			a {
-				margin: 0 0 -2px 0;
+				margin: 0 0 -1px 0;
 				width: 100%;
 
 				&:first-child {
-					border-radius: 15px 15px 0 0;
+					border-radius: 10px 10px 0 0;
 				}
 
 				&:last-child {
-					border-bottom-left-radius: 15px;
-					border-bottom-right-radius: 15px;
+					border-bottom-left-radius: 10px;
+					border-bottom-right-radius: 10px;
 					border-top-right-radius: 0;
 				}
 			}
@@ -68,9 +68,9 @@
 		}
 
 		a {
-			margin: 0 -2px 0 0;
+			margin: 0 -1px 0 0;
 			background-color: #eee;
-			border: 2px solid #ccc;
+			border: 1px solid #ccc;
 			padding: 0.5rem 0.8rem;
 			white-space: nowrap;
 			color: #333;
@@ -89,12 +89,12 @@
 			}
 
 			&:first-child {
-				border-radius: 15px 0 0 15px;
+				border-radius: 15px 0 0 10px;
 			}
 
 			&:last-child {
-				border-top-right-radius: 15px;
-				border-bottom-right-radius: 15px;
+				border-top-right-radius: 10px;
+				border-bottom-right-radius: 10px;
 			}
 
 			&.active {

@@ -137,14 +137,14 @@
 	</ul>
 	<div class="bottom">
 		<a
-			class="plan-button"
+			class="button secondary plan-button"
 			href={localizeHref(`/planen?date=${encodeURIComponent(day.toISOString())}`)}
 		>
 			{m.home_add_event()}
 		</a>
 		<button
 			type="button"
-			class="close-button"
+			class="primary close-button"
 			onclick={() => dialog?.close()}
 			aria-label={m.actions_close()}
 			title={m.actions_close()}>{m.actions_close()}</button
@@ -294,44 +294,12 @@
 
 		.close-button {
 			flex: 0 0 auto;
-			padding: 8px 12px;
-			border: 2px solid var(--color-theme);
-			border-radius: 10px;
-			font: inherit;
-			background-color: var(--color-theme);
-			color: white;
-			transition: background-color 0.2s;
-			cursor: pointer;
-
-			&:hover,
-			&:focus {
-				background-color: var(--color-theme-focus);
-				border-color: var(--color-theme-focus);
-			}
-
-			&:focus-visible {
-				outline: 2px solid var(--color-link);
-				outline-offset: 2px;
-			}
 		}
 
 		.plan-button {
 			display: inline-block;
-			background-color: transparent;
-			color: var(--color-theme);
-			border: 2px solid var(--color-theme);
 			margin: 0;
-			padding: 8px 12px;
-			border-radius: 10px;
-			font: inherit;
 			font-size: 1rem;
-			transition: background-color 0.2s;
-			text-decoration: none;
-
-			&:hover,
-			&:focus {
-				background-color: #0000000d;
-			}
 		}
 	}
 </style>

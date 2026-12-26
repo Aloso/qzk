@@ -9,7 +9,7 @@
 
 <div class="tabs">
 	{#each tabs as tab (tab)}
-		<button class:active={active === tab} onclick={() => (active = tab)}>
+		<button class="plain" class:active={active === tab} onclick={() => (active = tab)}>
 			{tab}
 		</button>
 	{/each}
@@ -28,9 +28,9 @@
 
 		button {
 			flex-grow: 1;
-			margin: 0 -2px 0 0;
+			margin: 0 -1px 0 0;
 			background-color: white;
-			border: 2px solid vars.$COLOR_T2;
+			border: 1px solid vars.$COLOR_T2;
 			padding: 0.5rem 0.8rem;
 			white-space: nowrap;
 			color: #333;
@@ -48,12 +48,12 @@
 			}
 
 			&:first-child {
-				border-radius: 15px 0 0 15px;
+				border-radius: 10px 0 0 10px;
 			}
 
 			&:last-child {
-				border-top-right-radius: 15px;
-				border-bottom-right-radius: 15px;
+				border-top-right-radius: 10px;
+				border-bottom-right-radius: 10px;
 			}
 
 			&.active {

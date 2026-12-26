@@ -20,7 +20,7 @@
 <style lang="scss">
 	.emoji {
 		font-size: 1.6rem;
-		border: 2px solid transparent;
+		border: 1px solid transparent;
 		background-color: transparent;
 		border-radius: 10px;
 		padding: 5px;

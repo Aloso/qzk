@@ -134,7 +134,7 @@
 
 	section {
 		flex-grow: 2;
-		max-width: 44rem;
+		max-width: 46rem;
 
 		&.omitFirst > :global(h1:first-child) {
 			display: none;
@@ -176,7 +176,7 @@
 	.toc {
 		flex-grow: 1;
 		width: 21rem;
-		max-width: 44rem;
+		max-width: 46rem;
 		margin-top: 1.2rem;
 		position: sticky;
 		top: 5rem;
@@ -224,9 +224,9 @@
 
 		.toc {
 			position: static;
-			background-color: #eee;
-			border: 2px solid #ddd;
-			border-radius: 20px;
+			background-color: #f5f5f5;
+			border: 1px solid #ccc;
+			border-radius: 1rem;
 			padding: 1rem 1.2rem;
 			width: auto;
 

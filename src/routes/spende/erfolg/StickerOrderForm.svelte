@@ -72,20 +72,20 @@
 			{m.donated_sticker_germany()}
 		</address>
 	{:else}
-		<label>
+		<label class="block">
 			{m.donated_sticker_name()}
 			<input bind:value={stickerName} autocomplete="name" required />
 		</label>
-		<label>
+		<label class="block">
 			{m.donated_sticker_street()}
 			<input bind:value={line1} autocomplete="address-line1" required />
 		</label>
-		<label>
+		<label class="block">
 			{m.donated_sticker_street_extra()}
 			<input bind:value={line2} autocomplete="address-line2" />
 		</label>
 		<div class="address-row">
-			<label>
+			<label class="block">
 				{m.donated_sticker_postal_code()}
 				<input
 					bind:value={postalCode}
@@ -97,7 +97,7 @@
 					required
 				/>
 			</label>
-			<label>
+			<label class="block">
 				{m.donated_sticker_city()}
 				<input bind:value={city} autocomplete="address-level2" required />
 			</label>
@@ -106,7 +106,7 @@
 	{#if errorMessage}
 		<p class="error" role="alert">{errorMessage}</p>
 	{/if}
-	<button type="submit" disabled={!!saveStickerAddress.pending}>
+	<button type="submit" class="large primary" disabled={!!saveStickerAddress.pending}>
 		{saveStickerAddress.pending ? m.donated_sticker_ordering() : m.donated_sticker_order()}
 	</button>
 </form>
@@ -144,14 +144,7 @@
 	}
 
 	input {
-		box-sizing: border-box;
-		display: block;
-		width: 100%;
 		margin-top: 0.35rem;
-		padding: 0.6rem 0.75rem;
-		border: 1px solid #888;
-		border-radius: 0.25rem;
-		font: inherit;
 	}
 
 	input[type='checkbox'] {
@@ -178,17 +171,8 @@
 	}
 
 	button {
-		padding: 0.65rem 1rem;
 		margin-top: 1.5rem;
-		border: 0;
-		border-radius: 0.35rem;
-		background: var(--color-theme);
-		color: white;
-		font: inherit;
-		cursor: pointer;
-
 		&:disabled {
-			cursor: wait;
 			opacity: 0.7;
 		}
 	}

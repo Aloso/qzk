@@ -50,7 +50,7 @@
 <li class="calendar-day" class:isCurrentMonth class:isHighlighted class:isToday>
 	<button
 		type="button"
-		class="day-button"
+		class="day-button plain"
 		onclick={() => onClick?.(dayStart)}
 		title={dayEvents.map(e => (locale === 'de' ? e.titleDe : (e.titleEn ?? e.titleDe))).join('\n')}
 	>
@@ -121,7 +121,7 @@
 		align-items: stretch;
 		font-family: inherit;
 		font-weight: normal;
-		padding: 0.7rem 5px 0;
+		padding: 0.6rem 5px 0.2rem;
 		border: none;
 		background-color: transparent;
 	}
@@ -130,7 +130,7 @@
 		color: #0000008c;
 		font-size: 1.14rem;
 		padding: 0.05rem 0;
-		border: 2px solid transparent;
+		border: 1px solid transparent;
 
 		.isCurrentMonth & {
 			color: black;
@@ -170,8 +170,8 @@
 	.events-badge {
 		display: inline-block;
 		background-color: var(--badge-bg, vars.$COLOR_T3);
-		border-radius: 0.5rem;
-		height: 0.5rem;
-		width: 0.5rem;
+		border-radius: 0.46rem;
+		height: 0.46rem;
+		width: 0.46rem;
 	}
 </style>

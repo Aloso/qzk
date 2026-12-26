@@ -35,7 +35,7 @@
 		const [endDate = ''] = end?.toISOString().split('T') ?? []
 
 		const format = { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' } as const
-		const startTime = variant.startsWith('time') ? start!.toLocaleTimeString('de-DE', format) : ''
+		const startTime = variant.startsWith('time') ? start?.toLocaleTimeString('de-DE', format) : ''
 		const endTime = variant === 'time-range' ? end!.toLocaleTimeString('de-DE', format) : ''
 
 		return { startDate, startTime, endDate, endTime, longerPeriod: variant === 'day-range' }
@@ -87,20 +87,20 @@
 		<em class="required">
 			{values.longerPeriod ? m.pf_datetime_date_start() : m.pf_datetime_date()}
 		</em>
-		<input type="date" bind:value={values.startDate} required />
+		<input type="date" class="plain" bind:value={values.startDate} required />
 	</label>
 
 	{#if values.longerPeriod}
 		<label>
 			<em class="required">{m.pf_datetime_date_end()}</em>
-			<input type="date" bind:value={values.endDate} required={values.longerPeriod} />
+			<input type="date" class="plain" bind:value={values.endDate} required={values.longerPeriod} />
 		</label>
 	{:else}
 		<label>
 			<em class="required">{m.pf_datetime_time()}</em>
 			<div class="times">
-				<input type="time" bind:value={values.startTime} />
-				{m.pf_datetime_until()} <input type="time" bind:value={values.endTime} />
+				<input type="time" class="plain" bind:value={values.startTime} />
+				{m.pf_datetime_until()} <input type="time" class="plain" bind:value={values.endTime} />
 			</div>
 		</label>
 	{/if}
@@ -120,18 +120,18 @@
 	.time-slot {
 		display: flex;
 		gap: 0.75rem;
-		border: 2px solid #aaa;
+		border: 1px solid #aaa;
 		padding: 0.8rem;
-		margin: 0 0 -2px 0;
+		margin: 0 0 -1px 0;
 		background-color: white;
 
 		&:first-child {
-			border-top-left-radius: 20px;
-			border-top-right-radius: 20px;
+			border-top-left-radius: 1rem;
+			border-top-right-radius: 1rem;
 		}
 		&:last-child {
-			border-bottom-left-radius: 20px;
-			border-bottom-right-radius: 20px;
+			border-bottom-left-radius: 1rem;
+			border-bottom-right-radius: 1rem;
 		}
 	}
 

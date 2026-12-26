@@ -35,7 +35,7 @@
 					<textarea {...postFeedback.fields.textResponse.as('text')}></textarea>
 					<input {...postFeedback.fields.emotion.as('number', emotion)} type="hidden" />
 
-					<button type="submit" class="submit-button">{m.feedback_submit()}</button>
+					<button type="submit" class="submit-button primary">{m.feedback_submit()}</button>
 				</form>
 			{/if}
 		{/if}
@@ -82,18 +82,6 @@
 	.submit-button {
 		display: block;
 		margin-top: 1rem;
-		color: white;
-		background-color: #c737da;
-		border: none;
-		font: inherit;
-		padding: 0.5rem 1rem;
-		border-radius: 10px;
-		transition: background-color 0.2s;
-
-		&:hover,
-		&:focus {
-			background-color: #ae0ec3;
-		}
 	}
 
 	.question {
@@ -113,16 +101,6 @@
 		min-height: 100px;
 		resize: vertical;
 		margin: 0.3rem 0;
-		border: 2px solid #00000042;
-		border-radius: 10px;
-		font: inherit;
-		padding: 0.4rem 0.5rem;
 		box-sizing: border-box;
-
-		&:hover,
-		&:focus {
-			border-color: #ee6cff;
-			outline: none;
-		}
 	}
 </style>

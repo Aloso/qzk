@@ -174,7 +174,7 @@
 					type="button"
 					onclick={toggleBold}
 					disabled={!s!.canBold}
-					class="text"
+					class="text plain"
 					class:is-active={s!.bold}
 					title={m.editor_bold()}
 					aria-label={m.editor_bold()}
@@ -185,7 +185,7 @@
 					type="button"
 					onclick={toggleItalic}
 					disabled={!s!.canItalic}
-					class="text"
+					class="text plain"
 					class:is-active={s!.italic}
 					title={m.editor_italic()}
 					aria-label={m.editor_italic()}
@@ -196,7 +196,7 @@
 					type="button"
 					onclick={toggleStrike}
 					disabled={!s!.canStrike}
-					class="text"
+					class="text plain"
 					class:is-active={s!.strike}
 					title={m.editor_strike()}
 					aria-label={m.editor_strike()}
@@ -212,7 +212,7 @@
 			<div class="button-group g2">
 				<button
 					type="button"
-					class:is-active={s!.link}
+					class={['plain', { 'is-active': s!.link }]}
 					onclick={clickLink}
 					aria-label={m.editor_link()}
 					title={m.editor_link()}
@@ -231,6 +231,7 @@
 				</button>
 				<button
 					type="button"
+					class="plain"
 					onclick={setHorizontalRule}
 					aria-label={m.editor_ruler()}
 					title={m.editor_ruler()}
@@ -245,6 +246,7 @@
 				</button>
 				<button
 					type="button"
+					class="plain"
 					onclick={setHardBreak}
 					title={m.editor_line_break()}
 					aria-label={m.editor_line_break()}
@@ -271,7 +273,7 @@
 					type="button"
 					onclick={toggleBlockquote}
 					disabled={!s!.canBlockQuote}
-					class:is-active={s!.blockquote}
+					class={['plain', { 'is-active': s!.blockquote }]}
 					title={m.editor_quote()}
 					aria-label={m.editor_quote()}
 				>
@@ -290,7 +292,7 @@
 				<button
 					type="button"
 					onclick={toggleBulletList}
-					class:is-active={s!.bulletList}
+					class={['plain', { 'is-active': s!.bulletList }]}
 					title={m.editor_ul()}
 					aria-label={m.editor_ul()}
 				>
@@ -309,7 +311,7 @@
 				<button
 					type="button"
 					onclick={toggleOrderedList}
-					class:is-active={s!.orderedList}
+					class={['plain', { 'is-active': s!.orderedList }]}
 					title={m.editor_ol()}
 					aria-label={m.editor_ol()}
 				>
@@ -354,6 +356,7 @@
 			<div class="button-group g5">
 				<button
 					type="button"
+					class="plain"
 					onclick={undo}
 					disabled={!s!.canUndo}
 					aria-label={m.editor_undo()}
@@ -373,6 +376,7 @@
 				</button>
 				<button
 					type="button"
+					class="plain"
 					onclick={redo}
 					disabled={!s!.canRedo}
 					aria-label={m.editor_redo()}
@@ -397,7 +401,7 @@
 				<button
 					type="button"
 					onclick={() => (expanded = !expanded)}
-					class:is-active={expanded}
+					class={['plain', { 'is-active': expanded }]}
 					title={m.editor_more_actions()}
 					aria-label={m.editor_more_actions()}
 					style="flex-grow: 0.2"
@@ -419,7 +423,11 @@
 
 			<div class="expander-div"></div>
 
-			<button type="button" class="close-help is-active" onclick={() => (showHelp = false)}>
+			<button
+				type="button"
+				class="secondary close-help is-active"
+				onclick={() => (showHelp = false)}
+			>
 				{m.editor_close_help()}
 			</button>
 		</div>
@@ -445,7 +453,7 @@
 	@use '../../routes/vars';
 
 	.border {
-		border: 2px solid var(--editor-border, #aaa);
+		border: 1px solid var(--editor-border, #aaa);
 		border-radius: var(--editor-border-radius, 15px);
 		background-color: var(--editor-bg, white);
 		transition: border-color 0.2s;
@@ -453,32 +461,47 @@
 		&:hover,
 		&:focus-within {
 			--editor-border: var(--editor-border-focus, var(--color-theme));
-			outline: none;
+		}
+
+		&:focus-within {
+			--editor-border-width: 2px;
+			outline: 1px solid var(--editor-border-focus, var(--color-theme));
 		}
 	}
 
 	.editor {
 		color: black;
+
+		:global(p),
+		:global(ul),
+		:global(ol),
+		:global(blockquote) {
+			font-size: inherit;
+		}
+
+		:global(blockquote) {
+			padding: 0.1px 1rem;
+		}
 	}
 
 	.control-group {
 		display: flex;
 		flex-wrap: wrap;
-		margin: 0;
+		margin: 0 0 calc(-1 * var(--editor-border-width, 1px)) 0;
 		padding: 5px;
 		gap: 0.25rem 0.6rem;
 		background-color: var(--editor-bg, white);
-		box-shadow: 0 1.75px 0 var(--editor-border, #aaa);
+		border-bottom: var(--editor-border-width, 1px) solid var(--editor-border, #aaa);
 		border-top-left-radius: var(--editor-border-radius, 15px);
 		border-top-right-radius: var(--editor-border-radius, 15px);
-		transition: box-shadow 0.2s;
+		transition: border-bottom-color 0.2s;
 
 		position: sticky;
-		top: 66px;
+		top: calc(3rem + 7px);
 		z-index: 1;
 
 		@media (max-width: vars.$DESKTOP_BP) {
-			top: calc(4rem + 2px);
+			top: calc(4rem + 1px);
 		}
 
 		&:not(.show-help):not(.expanded) {
@@ -548,7 +571,7 @@
 
 	select {
 		opacity: 0.85;
-		border: 2px solid #0003;
+		border: 1px solid #0004;
 		background: transparent;
 		padding: 3px 10px;
 		font: inherit;
@@ -656,7 +679,7 @@
 	.close-help {
 		max-width: unset;
 		flex-grow: 0;
-		font-size: 1.08rem;
+		font-size: 0.95em;
 		padding: 3px 10px;
 		display: none;
 	}

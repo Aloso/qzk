@@ -42,7 +42,7 @@
 		<div class="teaser smaller-paragraphs">
 			{@html post.teaser}
 		</div>
-		<a class="open-link" href={localizeHref(`/blog/${post.published}/${post.slug}`)}>
+		<a class="button open-link" href={localizeHref(`/blog/${post.published}/${post.slug}`)}>
 			{m.blog_open()}
 		</a>
 	</div>
@@ -106,20 +106,6 @@
 		:global(.BlogPostPreview-photo) {
 			width: min(250px, 80%);
 			height: auto;
-		}
-	}
-
-	.open-link {
-		color: inherit;
-		text-decoration: none;
-		display: inline-block;
-		padding: 0.5rem 0.7rem;
-		background-color: #eee;
-		border-radius: 10px;
-
-		&:hover,
-		&:focus {
-			background-color: #ceebff;
 		}
 	}
 </style>

@@ -17,8 +17,7 @@
 
 <div class="price-cols">
 	<button
-		class="price-button"
-		class:active={amount === 5 && !customAmount}
+		class={['price-button', 'plain', { active: amount === 5 && !customAmount }]}
 		type="button"
 		onclick={() => {
 			amount = 5
@@ -28,8 +27,7 @@
 		5 €
 	</button>
 	<button
-		class="price-button"
-		class:active={amount === 10 && !customAmount}
+		class={['price-button', 'plain', { active: amount === 10 && !customAmount }]}
 		type="button"
 		onclick={() => {
 			amount = 10
@@ -39,8 +37,7 @@
 		10 €
 	</button>
 	<button
-		class="price-button"
-		class:active={amount === 20 && !customAmount}
+		class={['price-button', 'plain', { active: amount === 20 && !customAmount }]}
 		type="button"
 		onclick={() => {
 			amount = 20
@@ -50,8 +47,7 @@
 		20 €
 	</button>
 	<button
-		class="price-button"
-		class:active={amount === 50 && !customAmount}
+		class={['price-button', 'plain', { active: amount === 50 && !customAmount }]}
 		type="button"
 		onclick={() => {
 			amount = 50
@@ -64,7 +60,7 @@
 	{#if customAmount}
 		<div class="price-input-wrapper">
 			<input
-				class="price-input"
+				class="price-input plain"
 				type="number"
 				min="1"
 				step="1"
@@ -78,8 +74,7 @@
 		</div>
 	{:else}
 		<button
-			class="price-button text"
-			class:active={customAmount}
+			class={['price-button', 'plain', { text: true, active: customAmount }]}
 			type="button"
 			onclick={() => {
 				amount = 0
@@ -109,8 +104,8 @@
 		height: 3.3rem;
 		padding: 0;
 		background-color: white;
-		border: 2px solid vars.$COLOR_T2;
-		border-radius: 0.75rem;
+		border: 1px solid vars.$COLOR_T2;
+		border-radius: 10px;
 		width: 55px;
 		flex-grow: 1;
 		transition: 0.2s;
@@ -147,7 +142,7 @@
 		min-width: 85px;
 		flex-grow: 1;
 		background-color: vars.$COLOR_T2;
-		border: 2px solid color.adjust(vars.$COLOR_T2, $lightness: -10%);
+		border: 1px solid color.adjust(vars.$COLOR_T2, $lightness: -10%);
 		border-radius: 0.75rem;
 		overflow: hidden;
 		font-weight: 600;

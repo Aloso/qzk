@@ -65,7 +65,7 @@
 		</div>
 		{#if filteredEvents?.length > 0}
 			<div class="events-actions">
-				<a class="events-link" href={localizeHref('/veranstaltungen')}>
+				<a class="button events-link" href={localizeHref('/veranstaltungen')}>
 					{m.home_show_more_events()}
 				</a>
 			</div>
@@ -109,7 +109,7 @@
 
 		@media (max-width: 78rem) {
 			grid-template: 'important' 'events' 'social-and-blog' / 1fr;
-			max-width: 44rem;
+			max-width: 46rem;
 		}
 	}
 
@@ -148,20 +148,6 @@
 
 	.events-actions {
 		text-align: center;
-
-		.events-link {
-			color: inherit;
-			text-decoration: none;
-			display: inline-block;
-			padding: 0.5rem 0.7rem;
-			background-color: #eee;
-			border-radius: 10px;
-
-			&:hover,
-			&:focus {
-				background-color: #ceebff;
-			}
-		}
 	}
 
 	.important {

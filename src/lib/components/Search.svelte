@@ -54,7 +54,12 @@
 </script>
 
 <dialog class="search-popup" closedby="any" {@attach el => el.showModal()} {onclose}>
-	<input type="search" bind:value={searchQuery} placeholder={m.header_search_placeholder()} />
+	<input
+		type="search"
+		class="plain"
+		bind:value={searchQuery}
+		placeholder={m.header_search_placeholder()}
+	/>
 
 	{#if error}
 		{m.header_search_error()}
@@ -93,8 +98,13 @@
 					</span>
 				{/if}
 			</a>
+			<hr />
 		{/each}
 	</div>
+
+	{#if !searchResults && debouncedQuery}
+		Lädt...
+	{/if}
 
 	{#if searchResults?.nbHits && searchResults.nbHits > searchResults.hits.length}
 		Es werden die ersten {searchResults.hits.length} Ergebnisse angezeigt.
@@ -118,12 +128,13 @@
 
 	.search-popup {
 		box-sizing: border-box;
-		border-radius: 30px;
-		padding: min(3rem, 1.5rem + 1.3vw);
+		border-radius: 1.5rem;
+		padding: 2rem;
 		width: calc(700px + 2vw);
 		max-width: calc(100vw - 2.4rem);
 		@include mixins.dialog;
 		margin-top: 6rem;
+		max-height: calc(95vh - 8rem);
 	}
 
 	input {
@@ -131,22 +142,22 @@
 		width: 100%;
 		font: inherit;
 		font-size: 1.5rem;
-		padding: 0.3rem 0;
+		padding: 0.4rem 1rem;
 		margin: 0 0 1rem 0;
-		border: none;
-		border-bottom: 2px solid #0002;
-		transition: border-bottom-color 0.2s;
+		border: 1px solid #0002;
+		border-radius: 10px;
+		transition: border-color 0.2s;
 
 		&:hover,
 		&:focus {
-			border-bottom-color: var(--color-accent);
-			outline: none;
+			border-color: var(--color-accent);
+			outline: 1px solid var(--color-accent);
 		}
 	}
 
 	.result {
 		display: block;
-		margin: 1.5rem 0;
+		margin: 1rem 0;
 		color: inherit;
 		text-decoration: none;
 
@@ -193,5 +204,9 @@
 		svg {
 			vertical-align: middle;
 		}
+	}
+
+	hr {
+		margin: 1rem 0;
 	}
 </style>

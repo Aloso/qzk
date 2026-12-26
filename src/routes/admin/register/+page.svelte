@@ -17,7 +17,7 @@
 	<input {...setPassword.fields.userName.as('hidden', data.userName)} />
 	<input {...setPassword.fields.token.as('hidden', data.token)} />
 
-	<label>
+	<label class="block">
 		Passwort:
 		<input {...setPassword.fields.newPassword.as('password')} />
 	</label>
@@ -25,7 +25,7 @@
 		<p class="error">{issue.message}</p>
 	{/each}
 
-	<label>
+	<label class="block">
 		Passwort wiederholen:
 		<input {...setPassword.fields.repeatPassword.as('password')} />
 	</label>
@@ -33,7 +33,7 @@
 		<p class="error">{issue.message}</p>
 	{/each}
 
-	<button type="submit" disabled={!!setPassword.pending}>Passwort setzen</button>
+	<button type="submit" class="primary" disabled={!!setPassword.pending}>Passwort setzen</button>
 </form>
 
 <style lang="scss">
@@ -53,22 +53,7 @@
 	}
 
 	input {
-		display: block;
-		box-sizing: border-box;
-		width: 100%;
 		margin: 0.5rem 0 0 0;
-		background-color: white;
-		border: 2px solid #aaa;
-		padding: 0.5rem 1rem;
-		border-radius: 10px;
-		font: inherit;
-		transition: 0.2s;
-
-		&:hover,
-		&:focus {
-			border-color: var(--color-theme);
-			outline: none;
-		}
 
 		&.error {
 			border-color: red;
@@ -77,18 +62,6 @@
 
 	button {
 		display: block;
-		background-color: var(--color-theme);
-		border: none;
-		color: white;
-		padding: 0.5rem 1rem;
-		border-radius: 10px;
-		font: inherit;
-		transition: 0.2s;
-
-		&:hover,
-		&:focus {
-			background-color: var(--color-link);
-		}
 	}
 
 	.error {

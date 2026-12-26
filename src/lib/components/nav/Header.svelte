@@ -57,10 +57,10 @@
 		</a>
 	{/if}
 
-	<button class="mobile-nav-button search" onclick={onSearchOpen}>
+	<button class="mobile-nav-button search plain" onclick={onSearchOpen}>
 		<img src="/search.svg" alt="Suche" />
 	</button>
-	<button class="mobile-nav-button menu" onclick={() => (mobileOpen = !mobileOpen)}>
+	<button class="mobile-nav-button menu plain" onclick={() => (mobileOpen = !mobileOpen)}>
 		{#key mobileOpen}
 			<img src={mobileOpen ? burgerClose : burger} alt="Menü" transition:fade />
 		{/key}

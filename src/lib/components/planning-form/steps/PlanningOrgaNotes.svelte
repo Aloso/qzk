@@ -21,27 +21,10 @@
 	}
 
 	textarea {
-		background-color: white;
-		border: 2px solid #aaa;
-		font: inherit;
-		font-size: 95%;
-		margin: 0;
-		padding: 10px 12px;
-		border-radius: 15px;
-		min-width: 50px;
-		transition: border-color 0.2s;
-		vertical-align: middle;
-
-		&:hover,
-		&:focus {
-			border-color: var(--color-theme);
-			outline: none;
-		}
-	}
-
-	textarea {
 		box-sizing: border-box;
 		width: calc(100% - 7.4rem);
+		field-sizing: content;
+		resize: none;
 
 		@media (max-width: 33rem) {
 			width: 100%;

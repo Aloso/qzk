@@ -79,10 +79,9 @@
 <style lang="scss">
 	.calendar {
 		box-sizing: border-box;
-		border: 2px solid #d6d6d6;
+		border: 1px solid #ccc;
 		border-radius: 25px;
 		overflow: hidden;
-		min-height: 24rem;
 		display: flex;
 		flex-direction: column;
 	}

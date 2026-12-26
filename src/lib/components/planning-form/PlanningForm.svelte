@@ -127,10 +127,10 @@
 </script>
 
 {#if !formLoaded}
-	<form class:popup>{m.pf_loading()}</form>
+	<form class={{ popup: true }}>{m.pf_loading()}</form>
 {/if}
 
-<form onsubmit={submitForm} class:popup class:hidden={!formLoaded}>
+<form onsubmit={submitForm} class={{ popup, hidden: !formLoaded }}>
 	<Progress min={1} max={6} value={step} bind:elem={progressElem} />
 
 	{#if step === 1}
@@ -149,7 +149,9 @@
 
 	<div class="nav-buttons">
 		{#if step > 1}
-			<button type="button" onclick={() => step--}>{m.actions_back()}</button>
+			<button type="button" class="secondary large" onclick={() => step--}
+				>{m.actions_back()}</button
+			>
 		{:else}
 			<div></div>
 		{/if}
@@ -157,12 +159,18 @@
 		{#if step === 6}
 			<button
 				type="submit"
+				class="primary large"
 				disabled={!valid[step - 1] || (status.type === 'error' && status.missing)}
 			>
 				{m.actions_submit()}
 			</button>
 		{:else}
-			<button type="button" disabled={!valid[step - 1]} onclick={() => step++}>
+			<button
+				type="button"
+				class="primary large"
+				disabled={!valid[step - 1]}
+				onclick={() => step++}
+			>
 				{m.actions_next()}
 			</button>
 		{/if}
@@ -180,8 +188,8 @@
 <style lang="scss">
 	form {
 		box-sizing: border-box;
-		background-color: #eee;
-		border: 2px solid #ddd;
+		background-color: #f5f5f5;
+		border: 1px solid #ccc;
 		border-radius: 30px;
 		padding: 30px;
 		width: 100%;
@@ -214,19 +222,7 @@
 	}
 
 	button {
-		background-color: var(--color-theme);
-		border: none;
-		color: white;
-		padding: 15px;
-		border-radius: 15px;
 		margin: 1rem 0 0 0;
-		font: inherit;
-		cursor: pointer;
-
-		&:hover,
-		&:focus {
-			background-color: var(--color-link);
-		}
 
 		&:disabled {
 			opacity: 0.5;

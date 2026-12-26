@@ -65,7 +65,7 @@
 
 	a {
 		background-color: #eee;
-		border: 2px solid #aaa;
+		border: 1px solid #aaa;
 		border-radius: 0;
 		padding: 0.2rem 0.7rem;
 		color: black;
@@ -74,7 +74,7 @@
 		text-decoration: none;
 		transition: background-color 0.2s;
 		cursor: pointer;
-		margin-left: -2px;
+		margin-left: -1px;
 
 		&:hover,
 		&:focus {
@@ -88,12 +88,12 @@
 		}
 
 		&:first-of-type {
-			border-top-left-radius: 15px;
-			border-bottom-left-radius: 15px;
+			border-top-left-radius: 10px;
+			border-bottom-left-radius: 10px;
 		}
 		&:last-of-type {
-			border-top-right-radius: 15px;
-			border-bottom-right-radius: 15px;
+			border-top-right-radius: 10px;
+			border-bottom-right-radius: 10px;
 		}
 	}
 </style>

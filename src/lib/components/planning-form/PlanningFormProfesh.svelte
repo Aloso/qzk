@@ -90,7 +90,7 @@
 
 		<button
 			type="submit"
-			class="submit-button"
+			class="submit-button primary"
 			disabled={status.type === 'error' && status.missing}
 		>
 			Speichern
@@ -118,13 +118,13 @@
 	.mainbar {
 		grid-area: main;
 		width: 2fr;
-		max-width: 44rem;
+		max-width: 46rem;
 	}
 
 	.sidebar {
 		grid-area: side;
 		width: 1fr;
-		max-width: 44rem;
+		max-width: 46rem;
 	}
 
 	.bottom {
@@ -135,9 +135,9 @@
 		align-items: center;
 		flex-wrap: wrap;
 		margin-top: 1rem;
-		border-radius: 25px;
+		border-radius: 1rem;
 		background-color: #fff9c8;
-		border: 2px solid #f0e587;
+		border: 1px solid #f0e587;
 		padding: 1rem;
 		min-height: calc(4rem + 4px);
 		box-sizing: border-box;
@@ -146,25 +146,6 @@
 			font-size: 1rem;
 			margin: 0;
 			flex-grow: 1;
-		}
-
-		.submit-button {
-			display: inline-block;
-			border: none;
-			background-color: var(--color-theme);
-			color: white;
-			padding: 0.4rem 0.7rem;
-			border-radius: 10px;
-			font-family: inherit;
-			font-weight: normal;
-			font-size: 1rem;
-			line-height: 1.2rem;
-			text-decoration: none;
-			cursor: pointer;
-
-			&:hover {
-				background-color: var(--color-link);
-			}
 		}
 
 		.error {

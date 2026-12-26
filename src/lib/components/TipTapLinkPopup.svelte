@@ -185,10 +185,10 @@
 						</div>
 
 						{#if isTested}
-							<button type="button" class="apply" onclick={cleanUrl}>Übernehmen</button>
+							<button type="button" class="apply primary" onclick={cleanUrl}>Übernehmen</button>
 						{:else}
 							<a
-								class="button apply"
+								class="button primary apply"
 								href={cleanedUrl!.href}
 								target="_blank"
 								rel="noreferrer noopener"
@@ -197,11 +197,13 @@
 								Bereinigte URL testen
 							</a>
 						{/if}
-						<button type="button" onclick={() => (isEditingParams = false)}>Abbrechen</button>
+						<button type="button" class="secondary" onclick={() => (isEditingParams = false)}>
+							Abbrechen
+						</button>
 					</div>
 				{:else}
 					<div class="open-params">
-						<button type="button" onclick={() => (isEditingParams = true)}>
+						<button type="button" class="secondary" onclick={() => (isEditingParams = true)}>
 							Tracking-Parameter entfernen
 						</button>
 					</div>
@@ -211,10 +213,12 @@
 			{/if}
 
 			<div class="controls">
-				<button type="button" onclick={onClose}>Abbrechen</button>
-				<button type="submit" class="submit-button">Fertig</button>
+				<button type="button" class="secondary" onclick={onClose}>Abbrechen</button>
+				<button type="submit" class="submit-button primary">Fertig</button>
 				{#if !editingLink.isCreating}
-					<button type="button" class="delete-button" onclick={removeLink}>Link entfernen</button>
+					<button type="button" class="delete-button secondary" onclick={removeLink}>
+						Link entfernen
+					</button>
 				{/if}
 			</div>
 		</form>
@@ -241,27 +245,14 @@
 		margin: 1rem 0;
 
 		input {
-			box-sizing: border-box;
-			border: 2px solid #aaa;
-			border-radius: 8px;
-			font: inherit;
-			background-color: white;
-			color: black;
-			padding: 8px 12px;
 			margin: 5px 0 0 0;
 			width: 100%;
-			transition: 0.2s;
-
-			&:hover,
-			&:focus {
-				border-color: var(--color-theme);
-				outline: none;
-			}
 		}
 	}
 
 	.params {
-		background-color: #eee;
+		border: 1px solid #ddd;
+		background-color: #f5f5f5;
 		border-radius: 15px;
 		padding: 15px;
 
@@ -281,10 +272,10 @@
 
 		table {
 			border-collapse: collapse;
-			border: 2px solid #ccc;
+			border: 1px solid #bbb;
 			display: table;
-			width: calc(100% + 30px);
-			margin: 1rem -15px;
+			width: calc(100% + 32px);
+			margin: 1rem -16px;
 
 			tr:nth-child(odd) {
 				background-color: white;
@@ -329,28 +320,8 @@
 			}
 		}
 	}
-	.params button,
-	.open-params button,
-	a.button {
-		border: none;
-		color: black;
-		background-color: #0001;
-		border-radius: 8px;
-		font: inherit;
-		padding: 7px 10px;
-		text-decoration: none;
-
-		&:hover,
-		&:focus {
-			background-color: #0002;
-		}
-	}
-
 	.params button.apply,
-	a.button.apply {
-		color: white;
-		background-color: var(--color-theme);
-
+	.button.apply {
 		&:hover,
 		&:focus {
 			opacity: 0.85;
@@ -375,18 +346,10 @@
 		button {
 			display: block;
 			margin: 0;
-			font: inherit;
 			font-size: 1.1rem;
-			padding: 12px 15px;
-			border-radius: 12px;
 			transition: 0.2s;
-			text-decoration: none;
-			border: none;
 
 			&.submit-button {
-				color: white;
-				background-color: var(--color-theme);
-
 				&:hover,
 				&:focus {
 					opacity: 0.85;

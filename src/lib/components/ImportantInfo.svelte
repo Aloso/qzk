@@ -11,7 +11,7 @@
 <style lang="scss">
 	.important-info {
 		background-color: #ffedb9;
-		border-bottom: 2px solid #0001;
+		border-bottom: 1px solid #0001;
 		padding: 0.75rem 1rem;
 		margin: 0 0 -1rem 0;
 

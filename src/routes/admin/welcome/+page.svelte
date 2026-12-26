@@ -21,7 +21,7 @@
 			<p class="error">{issue.message}</p>
 		{/each}
 
-		<button type="submit" disabled={!!saveUser.pending}>Speichern</button>
+		<button type="submit" class="primary" disabled={!!saveUser.pending}>Speichern</button>
 
 		<p class="info">
 			<b>Hinweis</b>: Wenn du deinen Namen änderst, wirst du danach einmal ausgeloggt.
@@ -67,7 +67,7 @@
 			<p class="error">{issue.message}</p>
 		{/each}
 
-		<button type="submit" disabled={!!saveUser.pending}>Aktualisieren</button>
+		<button type="submit" class="primary" disabled={!!saveUser.pending}>Aktualisieren</button>
 
 		<p class="info"><b>Hinweis</b>: Du wirst nach dem Aktualisieren ausgeloggt.</p>
 	</form>
@@ -88,11 +88,12 @@
 		&:hover,
 		&:focus,
 		&[open] {
-			background-color: #ceebff;
+			background-color: #f5f5f5;
+			outline: 1px solid #ccc;
 		}
 
 		&[open] summary {
-			border-bottom: 2px solid white;
+			border-bottom: 1px solid #ccc;
 		}
 
 		> form {
@@ -103,7 +104,7 @@
 	summary {
 		font-size: 1.1rem;
 		cursor: pointer;
-		color: var(--color-link);
+		color: var(--color-theme);
 		padding: 0.5rem 1rem;
 	}
 
@@ -119,37 +120,13 @@
 	.text-input {
 		display: block;
 		margin: 5px 0;
-		padding: 0.4rem 0.6rem;
-		font: inherit;
 		width: 100%;
-		box-sizing: border-box;
-		background-color: white;
-		border: 2px solid #a2d4f6;
-		border-radius: 5px;
-
-		&:hover,
-		&:focus {
-			border-color: var(--color-link);
-			outline: none;
-		}
 	}
 
 	button[type='submit'] {
 		display: block;
 		margin: 1rem 0 0 0;
-		padding: 0.4rem 0.6rem;
-		font: inherit;
 		width: 100%;
-		box-sizing: border-box;
-		background-color: #a3daff;
-		border: 2px solid #88c3eb;
-		border-radius: 5px;
-
-		&:hover,
-		&:focus {
-			border-color: var(--color-link);
-			outline: none;
-		}
 	}
 
 	.error {

@@ -1,0 +1,279 @@
+@use '../lib/utils/glitter' as glitter;
+
+@mixin focus-ring {
+	border-color: var(--form-focus-color, var(--color-theme, #8832a8));
+	outline: 1px solid var(--form-focus-color, var(--color-theme, #8832a8));
+}
+
+@mixin variant-hover {
+	&.primary:hover,
+	&.primary:focus {
+		background-color: var(--color-theme-hover, #491946);
+		border-color: var(--color-theme-hover, #491946);
+	}
+
+	&.secondary:hover,
+	&.secondary:focus {
+		color: var(--color-theme-hover, #491946);
+		border-color: var(--color-theme-hover, #491946);
+		outline: 1px solid var(--color-theme-hover, #491946);
+	}
+}
+
+@mixin size-and-shape {
+	&.small {
+		padding: 0.3rem 0.5rem;
+		font-size: 0.85em;
+	}
+
+	&.large {
+		padding: 0.65rem 0.85rem;
+		font-size: 1.05em;
+	}
+
+	&.round {
+		border-radius: 100px;
+	}
+}
+
+:where(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+	cursor: not-allowed;
+}
+
+button,
+input:is([type='button'], [type='submit'], [type='reset']) {
+	&:not(.plain) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4em;
+		box-sizing: border-box;
+		border: 0;
+		border-radius: 10px;
+		font: inherit;
+		padding: 0.46rem 0.75rem;
+		font-size: 0.95em;
+		background-color: var(--form-button-background, #0001);
+		color: var(--color-text, #111);
+		line-height: 1.25;
+		vertical-align: middle;
+		cursor: pointer;
+		outline: none;
+		transition:
+			background-color 0.2s,
+			filter 0.2s;
+
+		&:hover:not(.primary, .secondary),
+		&:focus:not(.primary, .secondary) {
+			background-color: var(--form-button-hover-background, #0002);
+		}
+	}
+
+	&:focus-visible:not(.plain) {
+		@include focus-ring;
+	}
+
+	@include size-and-shape;
+
+	&.primary {
+		border-color: var(--form-primary-background, var(--color-theme, #8832a8));
+		background-color: var(--form-primary-background, var(--color-theme, #8832a8));
+		color: var(--form-primary-foreground, #fff);
+	}
+
+	&.secondary {
+		border: 1px solid
+			var(--form-secondary-border, var(--form-primary-background, var(--color-theme, #8832a8)));
+		background-color: var(--form-secondary-background, #fff);
+		color: var(
+			--form-secondary-foreground,
+			var(--form-primary-background, var(--color-theme, #8832a8))
+		);
+	}
+
+	@include variant-hover;
+
+	&.glitter {
+		@include glitter.glitter($maximum-brightness: var(--glitter-maximum-brightness, 1));
+	}
+
+	&.primary.glitter {
+		--glitter-maximum-brightness: 0.8;
+	}
+}
+
+.button {
+	&:not(.plain) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4em;
+		box-sizing: border-box;
+		border: 0;
+		border-radius: 10px;
+		font: inherit;
+		padding: 0.46rem 0.75rem;
+		font-size: 0.95em;
+		background-color: var(--form-button-background, #0001);
+		color: var(--color-text, #111);
+		line-height: 1.25;
+		text-decoration: none;
+		vertical-align: middle;
+		cursor: pointer;
+		outline: none;
+		transition:
+			background-color 0.2s,
+			filter 0.2s;
+
+		&:hover:not(.primary, .secondary),
+		&:focus:not(.primary, .secondary) {
+			background-color: var(--form-button-hover-background, #ccecff);
+		}
+	}
+
+	&:focus-visible:not(.plain) {
+		@include focus-ring;
+	}
+
+	@include size-and-shape;
+
+	&.primary {
+		border-color: var(
+			--button-link-primary-background,
+			var(--form-primary-background, var(--color-link, #0020a0))
+		);
+		background-color: var(
+			--button-link-primary-background,
+			var(--form-primary-background, var(--color-link, #0020a0))
+		);
+		color: var(--button-link-primary-foreground, #fff);
+	}
+
+	&.secondary {
+		border: 1px solid
+			var(--form-secondary-border, var(--form-primary-background, var(--color-theme, #8832a8)));
+		background-color: var(--form-secondary-background, #fff);
+		color: var(
+			--form-secondary-foreground,
+			var(--form-primary-background, var(--color-theme, #8832a8))
+		);
+	}
+
+	@include variant-hover;
+
+	&.glitter {
+		@include glitter.glitter($maximum-brightness: var(--glitter-maximum-brightness, 1));
+	}
+}
+
+:where(
+	input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='range']):not(
+			[type='button']
+		):not([type='submit']):not([type='reset']),
+	select,
+	textarea
+) {
+	&:not(.plain) {
+		box-sizing: border-box;
+		border: 1px solid #aaa;
+		border-radius: 10px;
+		padding: 0.46rem 0.75rem;
+		font-size: 0.95em;
+		background-color: #fff;
+		color: var(--color-text, #111);
+		font: inherit;
+	}
+
+	&:focus-visible:not(.plain) {
+		@include focus-ring;
+	}
+
+	@include size-and-shape;
+}
+
+:where(input[type='checkbox'], input[type='radio']) {
+	&:not(.plain) {
+		box-sizing: border-box;
+		inline-size: 1.1em;
+		block-size: 1.1em;
+		margin: 0 0.35em 0 0;
+		border: 1px solid #aaa;
+		accent-color: var(--color-theme, #8832a8);
+		vertical-align: -0.12em;
+	}
+
+	&.small {
+		inline-size: 0.9em;
+		block-size: 0.9em;
+	}
+
+	&.medium {
+		inline-size: 1.1em;
+		block-size: 1.1em;
+	}
+
+	&.large {
+		inline-size: 1.35em;
+		block-size: 1.35em;
+	}
+
+	&.cornered {
+		border-radius: 10px;
+	}
+
+	&.round {
+		border-radius: 100px;
+	}
+
+	&:focus-visible:not(.plain) {
+		@include focus-ring;
+	}
+}
+
+:where(input[type='checkbox']:not(.plain)) {
+	border-radius: 10px;
+}
+
+:where(input[type='radio']:not(.plain)) {
+	border-radius: 100px;
+}
+
+:where(input[type='range']) {
+	&:not(.plain) {
+		accent-color: var(--color-theme, #8832a8);
+		block-size: 1rem;
+	}
+
+	&.small {
+		block-size: 0.75rem;
+	}
+
+	&.medium {
+		block-size: 1rem;
+	}
+
+	&.large {
+		block-size: 1.25rem;
+	}
+
+	&.cornered {
+		border-radius: 10px;
+	}
+
+	&.round {
+		border-radius: 100px;
+	}
+
+	&:focus-visible:not(.plain) {
+		@include focus-ring;
+	}
+}
+
+label.block {
+	display: block;
+
+	:where(input:not([type='hidden']), select, textarea, button, a.button, .button) {
+		display: block;
+		width: 100%;
+	}
+}

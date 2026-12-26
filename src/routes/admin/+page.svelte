@@ -42,7 +42,7 @@
 
 <form onsubmit={submit} method="POST" action="/admin/login">
 	<h1>Admin-Bereich</h1>
-	<label>
+	<label class="block">
 		Name:
 		<input
 			name="user"
@@ -51,7 +51,7 @@
 			class:error={submitted && username === ''}
 		/>
 	</label>
-	<label>
+	<label class="block">
 		Passwort:
 		<input
 			name="password"
@@ -61,7 +61,11 @@
 		/>
 	</label>
 	<input type="hidden" name="redirectTo" value={redirectTo} />
-	<button type="submit" class:error={submitted && (username === '' || password === '')}>
+	<button
+		type="submit"
+		class="primary"
+		class:error={submitted && (username === '' || password === '')}
+	>
 		Anmelden
 	</button>
 	{#if loginFailed}
@@ -85,22 +89,7 @@
 	}
 
 	input {
-		display: block;
-		box-sizing: border-box;
-		width: 100%;
 		margin: 0.5rem 0 0 0;
-		background-color: white;
-		border: 2px solid #aaa;
-		padding: 0.5rem 1rem;
-		border-radius: 10px;
-		font: inherit;
-		transition: 0.2s;
-
-		&:hover,
-		&:focus {
-			border-color: var(--color-theme);
-			outline: none;
-		}
 
 		&.error {
 			border-color: red;
@@ -109,18 +98,6 @@
 
 	button {
 		display: block;
-		background-color: var(--color-theme);
-		border: none;
-		color: white;
-		padding: 0.5rem 1rem;
-		border-radius: 10px;
-		font: inherit;
-		transition: 0.2s;
-
-		&:hover,
-		&:focus {
-			background-color: var(--color-link);
-		}
 	}
 
 	.error {

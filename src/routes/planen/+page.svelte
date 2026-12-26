@@ -137,7 +137,7 @@
 
 		.form-left {
 			flex-grow: 1;
-			max-width: 44rem;
+			max-width: 46rem;
 		}
 
 		@media (max-width: 78rem) {

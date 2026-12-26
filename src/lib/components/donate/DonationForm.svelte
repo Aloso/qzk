@@ -13,16 +13,17 @@
 			</div>
 			<p>{m.donations_callout_text()}</p>
 		</div>
-		<a class="donate-button" href={localizeHref('/spende')}>
+		<a
+			class="button primary round glitter donate-button"
+			style="--button-link-primary-background: var(--color-theme)"
+			href={localizeHref('/spende')}
+		>
 			{m.donations_button()}
 		</a>
 	</div>
 </section>
 
 <style lang="scss">
-	@use '../../../routes/vars';
-	@use '../../utils/glitter' as *;
-
 	.donation {
 		margin-top: 2rem;
 		border: 2px solid transparent;
@@ -69,29 +70,15 @@
 
 	.donate-button {
 		box-sizing: border-box;
-		position: relative;
-		isolation: isolate;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		min-width: 8rem;
 		min-height: 2.5rem;
-		padding: 0.45rem 1.2rem;
-		overflow: hidden;
-		border-radius: 999px;
-		background: #c737da;
-		color: white;
+		padding: 0.46rem 1.2rem;
 		font: inherit;
 		font-size: 1.1rem;
 		font-weight: 600;
-		text-decoration: none;
-		transition: background-color 0.2s;
-		@include glitter($base-brightness: 0.2, $maximum-brightness: 0.8);
-
-		&:hover,
-		&:focus-visible {
-			background-color: #ae0ec3;
-		}
 
 		&:focus-visible {
 			outline: 3px solid #6f1679;

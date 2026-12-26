@@ -59,7 +59,7 @@
 		createUrl={page => `/admin/events/${data.type}/${page}`}
 	/>
 
-	<div class="event-grid">
+	<div class="event-container">
 		{#each data.events as event (event.id)}
 			<EventViewSmall {event} openInNewTab />
 		{/each}
@@ -81,10 +81,10 @@
 		font-size: 2rem;
 	}
 
-	.event-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-		gap: 0 2rem;
-		align-items: start;
+	.event-container {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		margin-top: 2rem;
 	}
 </style>

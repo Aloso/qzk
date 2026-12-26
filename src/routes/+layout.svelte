@@ -102,7 +102,7 @@
 		flex-direction: column;
 		padding: 1rem;
 		width: 100%;
-		max-width: 72rem;
+		max-width: 75rem;
 		margin: 0 auto;
 		box-sizing: border-box;
 		position: relative;

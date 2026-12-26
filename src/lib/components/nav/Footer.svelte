@@ -49,7 +49,7 @@
 	@use '../../../routes/vars';
 
 	footer {
-		border-top: 3px solid vars.$COLOR_T2;
+		border-top: 2px solid vars.$COLOR_T2;
 		background: linear-gradient(to bottom, color.adjust(vars.$COLOR_T0, $lightness: 3%), #eee);
 		margin-top: 4rem;
 		padding-bottom: 2rem;

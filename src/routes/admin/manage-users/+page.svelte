@@ -28,7 +28,7 @@
 <h1>User-Verwaltung</h1>
 
 <p>
-	<button class="create-button" onclick={() => (creatingUser = true)}>Neuen User erstellen</button>
+	<button class="secondary" onclick={() => (creatingUser = true)}>Neuen User erstellen</button>
 </p>
 
 <p>Klicke auf einen Namen, und den User zu bearbeiten.</p>
@@ -51,7 +51,7 @@
 						{#if canEditProfile(data.user, user)}
 							<button
 								type="button"
-								class="name-button"
+								class="plain name-button"
 								onclick={() => {
 									changingUserId = user.id
 									changeUser.fields.set({
@@ -142,13 +142,17 @@
 			{/if}
 
 			<div class="dialog-controls">
-				<button type="button" class="form-button" onclick={() => (changingUserId = undefined)}>
+				<button
+					type="button"
+					class="secondary form-button"
+					onclick={() => (changingUserId = undefined)}
+				>
 					Abbruch
 				</button>
-				<button type="button" class="form-button delete" onclick={deleteSelectedUser}>
+				<button type="button" class="primary form-button delete" onclick={deleteSelectedUser}>
 					Löschen
 				</button>
-				<button type="submit" class="form-button" disabled={!!changeUser.pending}>
+				<button type="submit" class="primary form-button" disabled={!!changeUser.pending}>
 					Speichern
 				</button>
 			</div>
@@ -217,10 +221,10 @@
 			{/if}
 
 			<div class="dialog-controls">
-				<button type="button" class="form-button" onclick={() => (creatingUser = false)}>
+				<button type="button" class="secondary form-button" onclick={() => (creatingUser = false)}>
 					Abbruch
 				</button>
-				<button type="submit" class="form-button" disabled={!!createUser.pending}>
+				<button type="submit" class="primary form-button" disabled={!!createUser.pending}>
 					Speichern
 				</button>
 			</div>
@@ -305,19 +309,7 @@
 	input:not([type='checkbox']) {
 		display: block;
 		margin: 5px 0;
-		padding: 0.4rem 0.6rem;
-		font: inherit;
 		width: 100%;
-		box-sizing: border-box;
-		background-color: white;
-		border: 2px solid #a2d4f6;
-		border-radius: 5px;
-
-		&:hover,
-		&:focus {
-			border-color: var(--color-link);
-			outline: none;
-		}
 	}
 
 	label {
@@ -338,28 +330,16 @@
 	.form-button {
 		display: block;
 		margin: 0;
-		padding: 0.5rem;
-		font: inherit;
 		width: 100%;
-		box-sizing: border-box;
-		background-color: white;
-		border: 2px solid #b3b3b3;
-		border-radius: 5px;
-
-		&:hover,
-		&:focus {
-			border-color: var(--color-link);
-			outline: none;
-		}
-
-		&[type='submit'] {
-			background-color: #a3daff;
-			border-color: #88c3eb;
-		}
 
 		&.delete {
 			background-color: #ff7777;
 			border-color: red;
+
+			&:hover,
+			&:focus {
+				background-color: #ff4444;
+			}
 		}
 	}
 
@@ -367,13 +347,5 @@
 		color: #cd0000;
 		font-size: 1rem;
 		margin: 0;
-	}
-
-	.create-button {
-		font: inherit;
-		font-size: 1rem;
-		padding: 0.25rem 0.5rem;
-		border: 2px solid #ddd;
-		border-radius: 0.25rem;
 	}
 </style>
