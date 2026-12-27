@@ -1,4 +1,9 @@
 <script lang="ts">
+	import communityIcon from '#assets/decorations/community.svg?raw'
+	import confettiIcon from '#assets/decorations/confetti.svg?raw'
+	import craftingIcon from '#assets/decorations/crafting.svg?raw'
+	import musicIcon from '#assets/decorations/music.svg?raw'
+	import sportsIcon from '#assets/decorations/sports.svg?raw'
 	import type { LimitedQuzEvent } from '#backend/event.ts'
 	import type { Time } from '#lib/events/types.js'
 	import { m } from '#lib/paraglide/messages.js'
@@ -22,6 +27,17 @@
 	let [dateLabel, weekdayLabel] = $derived(formatDate(event.times[0].start))
 	let startTime = $derived(formatStartTime(event.times[0]))
 	let place = $derived(formatEventPlace(event.place))
+	let decorationIcon = $derived(
+		event.decoration
+			? {
+					confetti: confettiIcon,
+					sew: craftingIcon,
+					music: musicIcon,
+					community: communityIcon,
+					sport: sportsIcon,
+				}[event.decoration.blendImage]
+			: undefined,
+	)
 
 	function formatDate(start: Date): readonly [string, string | void] {
 		const days = daysUntil(start)
@@ -63,10 +79,13 @@
 		class="event-date"
 		style={event.decoration
 			? `--gradient1: oklch(0.92 0.12 ${event.decoration.colors[0]});
-			   --gradient2: oklch(0.92 0.12 ${event.decoration.colors[1]});
-			   --image: url('/banner/${event.decoration.blendImage.replace(/\P{Alpha}/gu, '')}.png')`
+			   --gradient2: oklch(0.92 0.12 ${event.decoration.colors[1]})`
 			: undefined}
 	>
+		{#if decorationIcon}
+			<div class="decoration-icon">{@html decorationIcon}</div>
+		{/if}
+
 		<div class={['date-label', { smaller: dateLabel.length > 7 }]}>{dateLabel}</div>
 		{#if weekdayLabel}
 			<div class={['weekday', { smaller: weekdayLabel.length > 8 }]}>{weekdayLabel}</div>
@@ -119,22 +138,36 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
+		position: relative;
 		justify-content: flex-start;
 		box-sizing: border-box;
 		align-self: stretch;
 		width: 5.5rem;
+		min-height: 6rem;
 		max-height: 7rem;
 		flex-shrink: 0;
 		padding: 0.25rem;
 		border-radius: 1rem;
 		text-align: center;
-		background-image:
-			var(--image, url('/banner/confetti.png')),
-			linear-gradient(to bottom, var(--gradient1, #ffd5ca), var(--gradient2, #c1e9c2));
-		background-size: 120px, cover;
-		background-position: center;
+		overflow: hidden;
+		background-image: linear-gradient(
+			to bottom,
+			var(--gradient1, #ffd5ca),
+			var(--gradient2, #c1e9c2)
+		);
+
+		.decoration-icon {
+			position: absolute;
+			width: 56px;
+			height: 56px;
+			right: 0.35rem;
+			bottom: -0.5rem;
+			opacity: 0.4;
+			color: white;
+		}
 
 		.date-label {
+			position: relative;
 			display: block;
 			width: 100%;
 			background-color: #fffa;
@@ -154,6 +187,7 @@
 		}
 
 		.weekday {
+			position: relative;
 			display: block;
 			overflow: hidden;
 			text-align: center;
@@ -169,6 +203,7 @@
 		}
 
 		.start-time {
+			position: relative;
 			margin-top: 0.15rem;
 			font-size: 1rem;
 			line-height: 1.3;
