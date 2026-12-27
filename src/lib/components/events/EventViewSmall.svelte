@@ -19,21 +19,26 @@
 	let summary = $derived(locale === 'de' ? event.summaryDe : (event.summaryEn ?? event.summaryDe))
 	let description = $derived(locale === 'en' ? (event.descEn ?? event.descDe) : event.descDe)
 	let previewText = $derived(summary || sanitizeHtmlPlain(description))
-	let dateLabel = $derived(formatDate(event.times[0].start))
+	let [dateLabel, weekdayLabel] = $derived(formatDate(event.times[0].start))
 	let startTime = $derived(formatStartTime(event.times[0]))
 	let place = $derived(formatEventPlace(event.place))
 
-	function formatDate(start: Date) {
+	function formatDate(start: Date): readonly [string, string | void] {
 		const days = daysUntil(start)
-		if (days === 0) return m.event_today()
-		if (days === 1) return m.event_tomorrow()
-		return start
+		if (days === 0) return [m.event_today(), undefined]
+		if (days === 1) return [m.event_tomorrow(), undefined]
+		const date = start
 			.toLocaleDateString(locale, {
 				timeZone: 'Europe/Berlin',
 				day: 'numeric',
 				month: 'short',
 			})
 			.replace(/\.$/, '')
+		const weekday = start.toLocaleDateString(locale, {
+			timeZone: 'Europe/Berlin',
+			weekday: 'long',
+		})
+		return [date, weekday] as const
 	}
 
 	function formatStartTime(time: Time) {
@@ -63,6 +68,7 @@
 			: undefined}
 	>
 		<div class="date-label">{dateLabel}</div>
+		{#if weekdayLabel}<div class="weekday">{weekdayLabel}</div>{/if}
 		{#if startTime}<div class="start-time">{startTime}</div>{/if}
 	</div>
 
@@ -132,6 +138,20 @@
 			overflow: hidden;
 			text-overflow: ellipsis;
 			max-width: 100%;
+		}
+
+		.weekday {
+			display: block;
+			max-width: 93%;
+			overflow: hidden;
+			text-align: center;
+			text-overflow: ellipsis;
+			padding: 0.1rem 0.2rem;
+			border-radius: 5px;
+			background-color: #fff8;
+			font-size: 0.9rem;
+			font-weight: 450;
+			margin: 0.2rem 0;
 		}
 
 		.start-time {
