@@ -8,21 +8,45 @@
 @use './forms';
 
 :root {
-	--color-theme: #{color.adjust(vars.$COLOR_T4, $lightness: 8%)};
-	--color-theme-hover: #{color.adjust(vars.$COLOR_T4, $lightness: -3%)};
-	--color-theme-focus: #{color.adjust(vars.$COLOR_T4, $lightness: -3%)};
-	--color-accent: #f000ec;
+	--font-fallback:
+		Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
+		'Open Sans', 'Helvetica Neue', sans-serif;
+	--font-body: 'Inclusive Sans Variable', var(--font-fallback);
+	--font-heading: Andika, 'Inclusive Sans Variable', var(--font-fallback);
+	--breakpoint-desktop: #{vars.$BREAKPOINT_XL};
+
+	--orchid-extralight: #fbf0ff;
+	--orchid-light: #f7dfff;
+	--orchid-light-active: #f3d1ff;
+	--orchid-medium: #efbbff;
+	--orchid-medium-active: #e9a2ff;
+	--orchid-prominent: #e9a2ff;
+	--orchid-prominent-active: #e17eff;
+	--orchid-border: #e9a2ff;
+	--orchid-border-active: #dd6fff;
+	--orchid-text: #8832a8;
+	--orchid-text-dark: #491946;
+	--orchid-gradient: white, #fbdeff;
+	--orchid-border-gradient: #f9cbff, #ee6cff;
+
+	--color-theme: #{color.adjust(#8832a8, $lightness: 8%)};
+	--color-theme-hover: #{color.adjust(#8832a8, $lightness: -3%)};
+	--form-color: var(--color-theme);
+	--form-color-active: var(--color-theme-hover);
+	--color-link-accent: #f000ec;
 	--color-link: #0020a0;
+	--color-link-lighter: #0e33c6;
 	--color-text: #000c;
 	--link-decoration: 1.67px underline #005eeb;
-	--link-decoration-hover: 1.67px underline var(--color-accent);
-	font-family: vars.$FONT_BODY;
+	--link-decoration-hover: 1.67px underline var(--color-link-accent);
+
+	font-family: var(--font-body);
 	color: var(--color-text);
 	font-size: min(112%, 98% + 0.3vw);
 	letter-spacing: -0.5%;
 	scroll-padding-top: 85px;
 
-	@media (min-width: 1000px) {
+	@media (min-width: 62.5rem) {
 		scroll-padding-top: 75px;
 	}
 }
@@ -46,44 +70,44 @@ a,
 
 	&:hover,
 	&:focus {
-		text-decoration-color: var(--color-accent);
+		text-decoration-color: var(--color-link-accent);
 	}
 }
 
 h1,
 h2,
 h3 {
-	font-family: vars.$FONT_HEADING;
+	font-family: var(--font-heading);
 	letter-spacing: 0;
 	margin: 1em 0;
 	font-weight: 600;
 }
 
 h1 {
-	font-size: vars.$FONT_SIZE_H1;
+	font-size: min(2.6rem, 2.2rem + 0.5vw);
 }
 
 h2 {
-	font-size: vars.$FONT_SIZE_H2;
+	font-size: min(2.1rem, 1.8rem + 0.4vw);
 }
 
 h3 {
-	font-size: vars.$FONT_SIZE_H3;
+	font-size: min(1.7rem, 1.5rem + 0.3vw);
 }
 
 h4 {
-	font-size: vars.$FONT_SIZE_H4;
+	font-size: min(1.5rem, 1.33rem + 0.25vw);
 	font-weight: 600;
 }
 
 h5 {
-	font-size: vars.$FONT_SIZE_H5;
+	font-size: min(1.3rem, 1.167rem + 0.2vw);
 	font-weight: 600;
 	color: var(--color-theme);
 }
 
 h6 {
-	font-size: vars.$FONT_SIZE_H6;
+	font-size: min(1.25rem, 1.15rem + 0.167vw);
 	font-weight: 600;
 }
 
@@ -167,7 +191,7 @@ body.show-paragraphs {
 	}
 }
 
-@media (max-width: 28rem) {
+@media (max-width: vars.$BREAKPOINT_S) {
 	// avoid vertical scrolling due to very long words
 	h1,
 	h2,

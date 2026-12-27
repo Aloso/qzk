@@ -69,8 +69,6 @@
 </li>
 
 <style lang="scss">
-	@use '../../../routes/vars';
-
 	.calendar-day {
 		display: block;
 		position: relative;
@@ -169,7 +167,7 @@
 
 	.events-badge {
 		display: inline-block;
-		background-color: var(--badge-bg, vars.$COLOR_T3);
+		background-color: var(--badge-bg, #c853c2);
 		border-radius: 0.46rem;
 		height: 0.46rem;
 		width: 0.46rem;

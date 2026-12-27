@@ -122,7 +122,7 @@
 		margin: 0 auto;
 		padding: 2rem;
 
-		@media (min-width: calc(vars.$DESKTOP_BP + 1px)) {
+		@media (min-width: calc(vars.$BREAKPOINT_XL + 0.01rem)) {
 			flex-direction: row;
 			align-items: start;
 		}
@@ -131,7 +131,7 @@
 	nav {
 		flex-shrink: 0;
 
-		@media (min-width: calc(vars.$DESKTOP_BP + 1px)) {
+		@media (min-width: calc(vars.$BREAKPOINT_XL + 0.01rem)) {
 			width: 14rem;
 			border-bottom: 0;
 			border-right: 2px solid #ddd;

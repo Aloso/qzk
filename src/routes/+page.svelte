@@ -97,7 +97,7 @@
 </div>
 
 <style lang="scss">
-	@use './vars.scss';
+	@use './vars';
 
 	.layout {
 		display: grid;
@@ -107,13 +107,13 @@
 			/ 2fr 1fr;
 		gap: 0 3rem;
 
-		@media (max-width: 78rem) {
+		@media (max-width: vars.$BREAKPOINT_XXL) {
 			grid-template: 'important' 'events' 'social-and-blog' / 1fr;
 			max-width: 46rem;
 		}
 	}
 
-	@media (max-width: vars.$DESKTOP_BP) {
+	@media (max-width: vars.$BREAKPOINT_XL) {
 		:global(h2) {
 			font-size: calc(1.5rem + 0.4vw);
 		}
@@ -153,12 +153,12 @@
 	.important {
 		margin-top: 1.8rem;
 
-		@media (max-width: 78rem) {
+		@media (max-width: vars.$BREAKPOINT_XXL) {
 			margin-top: 0;
 		}
 	}
 
-	@media (min-width: 78.01rem) {
+	@media (min-width: calc(vars.$BREAKPOINT_XXL + 0.01rem)) {
 		.sidebar-title {
 			font-size: 1.33rem;
 			font-weight: 600;

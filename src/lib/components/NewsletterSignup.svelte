@@ -46,6 +46,8 @@
 </form>
 
 <style lang="scss">
+	@use '../../routes/vars';
+
 	form {
 		background-color: #f5f5f5;
 		border: 1px solid #ccc;
@@ -54,7 +56,7 @@
 		max-width: 46rem;
 		box-sizing: border-box;
 
-		@media (max-width: 38rem) {
+		@media (max-width: vars.$BREAKPOINT_M) {
 			width: auto;
 			margin-left: -1rem;
 			margin-right: -1rem;

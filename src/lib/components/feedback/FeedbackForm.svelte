@@ -49,7 +49,8 @@
 		border-radius: 25px;
 
 		background-image:
-			linear-gradient(150deg, white, #fbdeff), linear-gradient(150deg, #f9cbff, #ee6cff);
+			linear-gradient(150deg, var(--orchid-gradient)),
+			linear-gradient(150deg, var(--orchid-border-gradient));
 		background-origin: border-box;
 		background-clip: content-box, border-box;
 	}

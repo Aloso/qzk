@@ -500,7 +500,7 @@
 		top: calc(3rem + 7px);
 		z-index: 1;
 
-		@media (max-width: vars.$DESKTOP_BP) {
+		@media (max-width: vars.$BREAKPOINT_XL) {
 			top: calc(4rem + 1px);
 		}
 

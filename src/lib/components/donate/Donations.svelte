@@ -216,8 +216,7 @@
 
 				<p>
 					<a
-						class="button primary flex"
-						style="--button-link-primary-background: var(--color-theme)"
+						class="button primary flex download-button"
 						href="http://assets.ctfassets.net/xjajqvdw74ml/5JA7xY5oaR4v7c3BDBVU4o/242c6d6b8b7f005922759faf330c128c/Vereinfachter_Spendennachweis.pdf"
 						download="Vereinfachter_Spendennachweis_QuZ.pdf"
 					>
@@ -236,9 +235,6 @@
 </div>
 
 <style lang="scss">
-	@use 'sass:color';
-	@use '../../../routes/vars.scss' as vars;
-
 	p {
 		margin: 1rem 0;
 	}
@@ -260,8 +256,8 @@
 	.accordion-button {
 		display: block;
 		text-decoration: none;
-		border: 1px solid vars.$COLOR_T2;
-		background-color: color.adjust(vars.$COLOR_T1, $lightness: 3%);
+		border: 1px solid var(--orchid-border);
+		background-color: var(--orchid-light);
 		padding: 1rem;
 		margin-bottom: -1px;
 		color: black;
@@ -284,12 +280,12 @@
 
 		&:hover,
 		&:focus {
-			background-color: vars.$COLOR_T1;
+			background-color: var(--orchid-light-active);
 		}
 
 		&.active {
 			font-weight: 600;
-			background-color: color.adjust(vars.$COLOR_T1, $lightness: -5%);
+			background-color: var(--orchid-medium);
 
 			&::before {
 				transform: rotate(0);
@@ -308,13 +304,8 @@
 
 	.accordion-content {
 		background-color: white;
-		background-image: linear-gradient(
-			-20deg,
-			color.adjust(vars.$COLOR_T1, $lightness: 3%) 0%,
-			white 70%,
-			white 100%
-		);
-		border: 1px solid vars.$COLOR_T2;
+		background-image: linear-gradient(-20deg, var(--orchid-light) 0%, white 70%, white 100%);
+		border: 1px solid var(--orchid-border);
 		margin-bottom: -1px;
 		padding: 1.5rem;
 		object-position: top;
@@ -348,7 +339,7 @@
 			}
 		}
 
-		@media (max-width: 540px) {
+		@media (max-width: 34rem) {
 			padding: 1.2rem;
 
 			p {
@@ -390,6 +381,11 @@
 	.button.flex {
 		display: inline-flex;
 		gap: 0.5rem;
+	}
+
+	.download-button {
+		--form-color: var(--color-theme);
+		--form-color-active: var(--color-theme-hover);
 	}
 
 	.payment-provider-icon {
@@ -439,7 +435,7 @@
 		}
 	}
 
-	@media (max-width: 540px) {
+	@media (max-width: 34rem) {
 		p.security,
 		p.thanks {
 			font-size: 0.9rem;

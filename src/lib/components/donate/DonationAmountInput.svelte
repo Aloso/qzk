@@ -87,9 +87,6 @@
 </div>
 
 <style lang="scss">
-	@use '../../../routes/vars.scss' as vars;
-	@use 'sass:color';
-
 	.price-cols {
 		display: flex;
 		flex-wrap: wrap;
@@ -104,7 +101,7 @@
 		height: 3.3rem;
 		padding: 0;
 		background-color: white;
-		border: 1px solid vars.$COLOR_T2;
+		border: 1px solid var(--orchid-border);
 		border-radius: 10px;
 		width: 55px;
 		flex-grow: 1;
@@ -112,7 +109,7 @@
 
 		&:hover,
 		&:focus {
-			background-color: vars.$COLOR_T1;
+			background-color: var(--orchid-light-active);
 			cursor: pointer;
 		}
 
@@ -125,8 +122,8 @@
 		}
 
 		&.active {
-			background-color: vars.$COLOR_T2;
-			border-color: color.adjust(vars.$COLOR_T2, $lightness: -10%);
+			background-color: var(--orchid-medium-active);
+			border-color: var(--orchid-border-active);
 			font-weight: 650;
 		}
 	}
@@ -141,8 +138,8 @@
 		width: 120px;
 		min-width: 85px;
 		flex-grow: 1;
-		background-color: vars.$COLOR_T2;
-		border: 1px solid color.adjust(vars.$COLOR_T2, $lightness: -10%);
+		background-color: var(--orchid-medium-active);
+		border: 1px solid var(--orchid-border-active);
 		border-radius: 0.75rem;
 		overflow: hidden;
 		font-weight: 600;

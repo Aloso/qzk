@@ -45,7 +45,7 @@
 		line-height: 1.5;
 		font-size: 1.166666667rem;
 
-		@media (max-width: 540px) {
+		@media (max-width: 34rem) {
 			font-size: 1.08rem;
 		}
 	}

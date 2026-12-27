@@ -358,7 +358,7 @@
 </div>
 
 <style lang="scss">
-	@use '../../../routes/vars';
+	@use '../../vars';
 
 	.layout {
 		display: flex;
@@ -366,7 +366,7 @@
 		align-items: flex-start;
 		min-height: 80vh;
 
-		@media (max-width: 78rem) {
+		@media (max-width: vars.$BREAKPOINT_XXL) {
 			flex-direction: column;
 		}
 	}
@@ -387,7 +387,7 @@
 	.quick-links {
 		display: none;
 
-		@media (max-width: vars.$DESKTOP_BP) {
+		@media (max-width: vars.$BREAKPOINT_XL) {
 			display: flex;
 			margin: 1rem 0 1.5rem 0;
 			gap: 0.5rem;
@@ -423,7 +423,7 @@
 		max-width: 100%;
 		margin: 2rem 0 0 0;
 
-		@media (max-width: vars.$DESKTOP_BP) {
+		@media (max-width: vars.$BREAKPOINT_XL) {
 			width: 46rem;
 			min-width: unset;
 			margin-top: 0;
@@ -474,32 +474,22 @@
 	}
 
 	.admin-button {
-		--bg: var(--color-theme);
-		--bg-hover: var(--color-link);
-		--form-button-background: var(--bg);
-		--form-primary-background: var(--bg);
-		--button-link-primary-background: var(--bg);
-		--form-primary-foreground: #fff;
-		--button-link-primary-foreground: #fff;
-
-		&:hover,
-		&:focus {
-			background-color: var(--bg-hover);
-		}
+		--form-color: var(--color-theme);
+		--form-color-active: var(--color-link);
 
 		&.edit {
-			--bg: #007b87;
-			--bg-hover: #0093a1;
+			--form-color: #007b87;
+			--form-color-active: #0093a1;
 		}
 
 		&.publish {
-			--bg: #007921;
-			--bg-hover: #009026;
+			--form-color: #007921;
+			--form-color-active: #009026;
 		}
 
 		&.delete {
-			--bg: #900000;
-			--bg-hover: #aa0000;
+			--form-color: #900000;
+			--form-color-active: #aa0000;
 		}
 	}
 
@@ -507,7 +497,7 @@
 		font-size: 1.75rem;
 		font-weight: 600;
 		margin: 1rem 0;
-		font-family: vars.$FONT_HEADING;
+		font-family: var(--font-heading);
 		letter-spacing: 0;
 	}
 

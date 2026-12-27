@@ -32,9 +32,6 @@
 </div>
 
 <style lang="scss">
-	@use '../../routes/vars.scss' as vars;
-	@use 'sass:color';
-
 	.tabs {
 		display: flex;
 		align-content: flex-start;

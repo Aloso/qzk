@@ -123,7 +123,6 @@
 </dialog>
 
 <style lang="scss">
-	@use '../../routes/vars';
 	@use '../../routes/mixins';
 
 	.search-popup {
@@ -150,8 +149,8 @@
 
 		&:hover,
 		&:focus {
-			border-color: var(--color-accent);
-			outline: 1px solid var(--color-accent);
+			border-color: var(--color-theme);
+			outline: 1px solid var(--color-theme);
 		}
 	}
 
@@ -176,7 +175,7 @@
 
 		&:hover .title,
 		&:focus .title {
-			text-decoration: underline 2px var(--color-accent);
+			text-decoration: underline 2px var(--color-link-accent);
 			text-underline-offset: 0.25rem;
 		}
 

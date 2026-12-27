@@ -13,23 +13,22 @@
 			</div>
 			<p>{m.donations_callout_text()}</p>
 		</div>
-		<a
-			class="button primary round glitter donate-button"
-			style="--button-link-primary-background: var(--color-theme)"
-			href={localizeHref('/spende')}
-		>
+		<a class="button primary round glitter donate-button" href={localizeHref('/spende')}>
 			{m.donations_button()}
 		</a>
 	</div>
 </section>
 
 <style lang="scss">
+	@use '../../../routes/vars';
+
 	.donation {
 		margin-top: 2rem;
 		border: 2px solid transparent;
 		border-radius: 25px;
 		background-image:
-			linear-gradient(150deg, white, #fbdeff), linear-gradient(150deg, #f9cbff, #ee6cff);
+			linear-gradient(150deg, var(--orchid-gradient)),
+			linear-gradient(150deg, var(--orchid-border-gradient));
 		background-origin: border-box;
 		background-clip: content-box, border-box;
 	}
@@ -76,9 +75,10 @@
 		min-width: 8rem;
 		min-height: 2.5rem;
 		padding: 0.46rem 1.2rem;
-		font: inherit;
 		font-size: 1.1rem;
 		font-weight: 600;
+		--form-color: var(--color-theme);
+		--form-color-active: var(--color-theme-hover);
 
 		&:focus-visible {
 			outline: 3px solid #6f1679;
@@ -86,7 +86,7 @@
 		}
 	}
 
-	@media (max-width: 48rem) {
+	@media (max-width: vars.$BREAKPOINT_L) {
 		.section-inner {
 			align-items: stretch;
 			flex-direction: column;

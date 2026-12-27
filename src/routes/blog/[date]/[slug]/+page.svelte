@@ -36,6 +36,8 @@
 </div>
 
 <style lang="scss">
+	@use '../../../vars';
+
 	.layout {
 		display: flex;
 		gap: 2rem 4rem;
@@ -44,7 +46,7 @@
 			line-height: 1.7;
 		}
 
-		@media (max-width: 78rem) {
+		@media (max-width: vars.$BREAKPOINT_XXL) {
 			flex-direction: column;
 		}
 	}
@@ -57,7 +59,7 @@
 		width: 46rem;
 		max-width: 46rem;
 
-		@media (max-width: 78rem) {
+		@media (max-width: vars.$BREAKPOINT_XXL) {
 			width: auto;
 		}
 	}
@@ -70,7 +72,7 @@
 			font-size: 1.2rem;
 		}
 
-		@media (max-width: 78rem) {
+		@media (max-width: vars.$BREAKPOINT_XXL) {
 			width: auto;
 			max-width: 46rem;
 			margin-top: 0;
@@ -88,7 +90,7 @@
 		}
 	}
 
-	@media (min-width: 78.01rem) {
+	@media (min-width: calc(vars.$BREAKPOINT_XXL + 0.01rem)) {
 		.sidebar-title {
 			font-size: 1.33rem;
 			font-weight: 600;

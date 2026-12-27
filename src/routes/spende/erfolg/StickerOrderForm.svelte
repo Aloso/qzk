@@ -114,17 +114,14 @@
 <p>{m.donated_sticker_note()}</p>
 
 <style lang="scss">
-	@use 'sass:color';
-	@use '../../../routes/vars.scss' as vars;
-
 	form {
 		box-sizing: border-box;
 		width: 100%;
 		margin-block: 1.5rem;
 		padding: 1.25rem;
-		border: 2px solid vars.$COLOR_T2;
+		border: 2px solid var(--orchid-border);
 		border-radius: 0.5rem;
-		background: color.adjust(vars.$COLOR_T1, $lightness: 7%);
+		background: var(--orchid-extralight);
 
 		> :first-child {
 			margin-top: 0;
@@ -182,7 +179,7 @@
 		font-size: 1rem;
 	}
 
-	@media (max-width: 480px) {
+	@media (max-width: 30rem) {
 		.address-row {
 			grid-template-columns: 1fr;
 		}

@@ -89,7 +89,7 @@
 		margin: 0 0 0.5rem 0;
 		font-size: 1.1rem;
 
-		@media (min-width: 78.01rem) {
+		@media (min-width: calc(vars.$BREAKPOINT_XXL + 0.01rem)) {
 			font-size: 1.2rem;
 
 			.large & {
@@ -98,7 +98,7 @@
 		}
 	}
 
-	@media (max-width: 48rem) {
+	@media (max-width: vars.$BREAKPOINT_L) {
 		.blogPost {
 			flex-direction: column;
 		}

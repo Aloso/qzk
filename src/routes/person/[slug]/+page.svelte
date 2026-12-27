@@ -56,6 +56,8 @@
 </div>
 
 <style lang="scss">
+	@use '../../vars';
+
 	.person-layout {
 		display: flex;
 		flex-direction: row-reverse;
@@ -63,7 +65,7 @@
 		gap: 2rem;
 		margin: 2rem 0;
 
-		@media (max-width: 48rem) {
+		@media (max-width: vars.$BREAKPOINT_L) {
 			flex-direction: column;
 		}
 

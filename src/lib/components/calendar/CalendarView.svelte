@@ -80,7 +80,7 @@
 	.calendar {
 		box-sizing: border-box;
 		border: 1px solid #ccc;
-		border-radius: 25px;
+		border-radius: 1.2rem;
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;

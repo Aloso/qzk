@@ -16,9 +16,6 @@
 </div>
 
 <style lang="scss">
-	@use '../../routes/vars.scss' as vars;
-	@use 'sass:color';
-
 	.tabs {
 		display: flex;
 		align-content: flex-start;
@@ -30,7 +27,7 @@
 			flex-grow: 1;
 			margin: 0 -1px 0 0;
 			background-color: white;
-			border: 1px solid vars.$COLOR_T2;
+			border: 1px solid var(--orchid-border);
 			padding: 0.5rem 0.8rem;
 			white-space: nowrap;
 			color: #333;
@@ -44,7 +41,7 @@
 
 			&:hover,
 			&:focus {
-				background-color: vars.$COLOR_T1;
+				background-color: var(--orchid-light-active);
 			}
 
 			&:first-child {
@@ -58,8 +55,8 @@
 
 			&.active {
 				color: black;
-				background-color: vars.$COLOR_T2;
-				border-color: color.adjust(vars.$COLOR_T2, $lightness: -10%);
+				background-color: var(--orchid-prominent);
+				border-color: var(--orchid-border-active);
 				font-weight: 600;
 				z-index: 2;
 			}

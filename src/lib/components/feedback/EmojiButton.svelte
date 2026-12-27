@@ -27,15 +27,15 @@
 
 		&:hover,
 		&:focus {
-			border-color: #ee6cff;
+			border-color: var(--orchid-border-active);
 		}
 
 		&[aria-checked='true'] {
-			border-color: #d259e2;
-			background-color: #f9cbff;
+			border-color: var(--orchid-border-active);
+			background-color: var(--orchid-medium);
 		}
 
-		@media (min-width: 450px) {
+		@media (min-width: 28.125rem) {
 			font-size: 2rem;
 		}
 	}

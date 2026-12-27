@@ -258,7 +258,7 @@
 			&:hover,
 			&:focus {
 				color: var(--color-link);
-				text-decoration-color: var(--color-accent);
+				text-decoration-color: var(--color-link-accent);
 			}
 		}
 
@@ -300,6 +300,8 @@
 			display: inline-block;
 			margin: 0;
 			font-size: 1rem;
+			--form-color: var(--color-theme);
+			--form-color-active: var(--color-theme-hover);
 		}
 	}
 </style>

@@ -109,7 +109,7 @@
 <style lang="scss">
 	@use '../../routes/vars';
 
-	@media (max-width: 78rem) {
+	@media (max-width: vars.$BREAKPOINT_XXL) {
 		.mobile-hidden {
 			display: none;
 		}
@@ -168,7 +168,7 @@
 			background-color: #ddd;
 		}
 
-		@media (max-width: 78rem) {
+		@media (max-width: vars.$BREAKPOINT_XXL) {
 			display: flex;
 		}
 	}
@@ -210,13 +210,13 @@
 				&:hover,
 				&:focus {
 					text-decoration: underline 2px;
-					text-decoration-color: var(--color-accent);
+					text-decoration-color: var(--color-link-accent);
 				}
 			}
 		}
 	}
 
-	@media (max-width: 78rem) {
+	@media (max-width: vars.$BREAKPOINT_XXL) {
 		.layout.hasToc {
 			flex-direction: column;
 			align-items: start;

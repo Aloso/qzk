@@ -238,7 +238,6 @@
 {/if}
 
 <style lang="scss">
-	@use '../../vars';
 	@use '../../mixins';
 
 	h1 {

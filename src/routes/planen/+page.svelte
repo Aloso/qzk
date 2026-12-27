@@ -130,6 +130,8 @@
 </div>
 
 <style lang="scss">
+	@use '../vars';
+
 	.form-layout {
 		display: flex;
 		gap: 2rem 3rem;
@@ -140,7 +142,7 @@
 			max-width: 46rem;
 		}
 
-		@media (max-width: 78rem) {
+		@media (max-width: vars.$BREAKPOINT_XXL) {
 			flex-direction: column;
 
 			.form-left {
@@ -166,7 +168,7 @@
 		flex-shrink: 1;
 		box-sizing: border-box;
 
-		@media (max-width: 78rem) {
+		@media (max-width: vars.$BREAKPOINT_XXL) {
 			width: 100%;
 			max-width: 27rem;
 		}

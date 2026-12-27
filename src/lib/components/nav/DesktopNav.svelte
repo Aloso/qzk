@@ -84,7 +84,6 @@
 </nav>
 
 <style lang="scss">
-	@use 'sass:color';
 	@use '../../../routes/vars';
 
 	nav {
@@ -118,10 +117,10 @@
 		display: none;
 		position: absolute;
 		text-align: left;
-		background-color: vars.$COLOR_T0;
+		background-color: var(--orchid-light);
 		padding: 0 0 0.67rem 0;
 		border-radius: 0 0 15px 15px;
-		border: 2px solid vars.$COLOR_T2;
+		border: 2px solid var(--orchid-border);
 		border-top: 0;
 		margin-top: 0.5rem;
 		margin-left: calc(-0.3rem - 2px);
@@ -138,23 +137,23 @@
 			text-overflow: ellipsis;
 			overflow: hidden;
 			text-decoration: none;
-			color: vars.$COLOR_T4;
+			color: var(--orchid-text);
 
 			/*
 			&.active {
-				background-color: color.adjust(vars.$COLOR_T1, $lightness: -3%);
+				background-color: var(--orchid-light-active);
 				cursor: default;
 
 				&:hover,
 				&:focus {
-					background-color: color.adjust(vars.$COLOR_T1, $lightness: -3%);
+					background-color: var(--orchid-light-active);
 				}
 			}
 			*/
 
 			&:hover,
 			&:focus {
-				background-color: vars.$COLOR_T1;
+				background-color: var(--orchid-light-active);
 				border: none;
 			}
 		}
@@ -164,7 +163,7 @@
 		background-color: transparent;
 		border: none;
 		font: inherit;
-		color: vars.$COLOR_T4;
+		color: var(--orchid-text);
 
 		display: flex;
 		position: relative;
@@ -180,12 +179,12 @@
 
 		&:hover,
 		&:focus {
-			background-color: vars.$COLOR_T1;
+			background-color: var(--orchid-light-active);
 		}
 
 		&.active {
 			background-color: white;
-			color: vars.$COLOR_T4;
+			color: var(--orchid-text);
 			font-weight: 600;
 		}
 
@@ -193,7 +192,7 @@
 			flex-direction: row;
 			align-items: center;
 			gap: 0.5rem;
-			background-color: vars.$COLOR_T2;
+			background-color: var(--orchid-prominent);
 
 			.heart {
 				display: block;
@@ -206,7 +205,7 @@
 
 			&:hover,
 			&:focus {
-				background-color: color.adjust(vars.$COLOR_T2, $lightness: -7%);
+				background-color: var(--orchid-prominent-active);
 
 				.heart {
 					filter: brightness(0.8);
@@ -231,7 +230,7 @@
 		}
 	}
 
-	@media (max-width: vars.$DESKTOP_BP) {
+	@media (max-width: vars.$BREAKPOINT_XL) {
 		nav {
 			display: none;
 		}

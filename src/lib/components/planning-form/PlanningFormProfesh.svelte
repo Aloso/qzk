@@ -99,12 +99,14 @@
 </form>
 
 <style lang="scss">
+	@use '../../../routes/vars';
+
 	.profesh-form {
 		display: grid;
 		grid-template: 'main side' 'bottom bottom' / 2fr 1fr;
 		gap: 0 3rem;
 
-		@media (max-width: 78rem) {
+		@media (max-width: vars.$BREAKPOINT_XXL) {
 			grid-template: 'main' 'side' 'bottom' / 1fr;
 		}
 	}

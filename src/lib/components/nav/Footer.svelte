@@ -45,12 +45,9 @@
 </footer>
 
 <style lang="scss">
-	@use 'sass:color';
-	@use '../../../routes/vars';
-
 	footer {
-		border-top: 2px solid vars.$COLOR_T2;
-		background: linear-gradient(to bottom, color.adjust(vars.$COLOR_T0, $lightness: 3%), #eee);
+		border-top: 2px solid var(--orchid-border);
+		background: linear-gradient(to bottom, var(--orchid-light), #eee);
 		margin-top: 4rem;
 		padding-bottom: 2rem;
 	}
@@ -70,14 +67,14 @@
 		font-size: inherit;
 		font-weight: 500;
 		text-decoration: none;
-		color: color.adjust(vars.$COLOR_T4, $lightness: -10%);
+		color: var(--orchid-text-dark);
 		align-self: start;
 		font-family: inherit;
 		font-size: inherit;
 		padding: 0;
 
 		&:hover {
-			color: vars.$COLOR_T4;
+			color: var(--orchid-text);
 		}
 
 		@media (pointer: coarse) {
@@ -101,7 +98,7 @@
 		display: none;
 	}
 
-	@media (max-width: 720px) {
+	@media (max-width: 45rem) {
 		.footer-inner {
 			flex-direction: column;
 			gap: 1.5rem;

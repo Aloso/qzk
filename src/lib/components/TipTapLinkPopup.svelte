@@ -226,7 +226,6 @@
 {/if}
 
 <style lang="scss">
-	@use '../../routes/vars';
 	@use '../../routes/mixins';
 
 	.popup {

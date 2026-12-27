@@ -76,7 +76,6 @@
 {/if}
 
 <style lang="scss">
-	@use 'sass:color';
 	@use '../../../routes/vars';
 
 	.desktop {
@@ -92,8 +91,8 @@
 			position: relative;
 			padding-top: 2rem;
 			z-index: 2; // higher than <main>
-			background-color: vars.$COLOR_T0;
-			border-bottom: 2px solid vars.$COLOR_T2;
+			background-color: var(--orchid-light);
+			border-bottom: 2px solid var(--orchid-border);
 			text-align: center;
 		}
 
@@ -121,7 +120,7 @@
 			transition: width 0.5s;
 		}
 
-		@media (max-width: vars.$DESKTOP_BP) {
+		@media (max-width: vars.$BREAKPOINT_XL) {
 			display: none;
 		}
 	}
@@ -137,8 +136,8 @@
 		top: -3rem;
 		gap: 1rem;
 		transition: margin-bottom 0.5s;
-		background-color: vars.$COLOR_T0;
-		border-bottom: 2px solid vars.$COLOR_T2;
+		background-color: var(--orchid-light);
+		border-bottom: 2px solid var(--orchid-border);
 		display: none;
 		transition: top 0.2s;
 
@@ -172,12 +171,12 @@
 			overflow: hidden;
 			text-overflow: ellipsis;
 			text-decoration: none;
-			color: vars.$COLOR_T5;
+			color: var(--orchid-text-dark);
 			font-weight: 450;
 			letter-spacing: 0;
 		}
 
-		@media (max-width: vars.$DESKTOP_BP) {
+		@media (max-width: vars.$BREAKPOINT_XL) {
 			display: block;
 		}
 	}
@@ -214,7 +213,7 @@
 
 		&:hover,
 		&:focus {
-			background-color: color.adjust(vars.$COLOR_T2, $lightness: +5%);
+			background-color: var(--orchid-medium);
 		}
 	}
 </style>

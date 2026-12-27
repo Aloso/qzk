@@ -192,11 +192,11 @@
 		font-size: 1rem;
 		line-height: 1.45;
 
-		@media (min-width: 600px) {
+		@media (min-width: 37.5rem) {
 			line-clamp: 4;
 			-webkit-line-clamp: 4;
 		}
-		@media (min-width: 750px) {
+		@media (min-width: 46.875rem) {
 			line-clamp: 3;
 			-webkit-line-clamp: 3;
 		}

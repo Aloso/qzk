@@ -107,8 +107,6 @@
 {/if}
 
 <style lang="scss">
-	@use '../../../../routes/vars';
-
 	.section-title {
 		font-weight: 600;
 		font-size: 1.5rem;

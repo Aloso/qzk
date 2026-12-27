@@ -96,9 +96,6 @@
 {/if}
 
 <style lang="scss">
-	@use 'sass:color';
-	@use '../../../routes/vars';
-
 	nav {
 		position: absolute;
 		z-index: 3;
@@ -109,13 +106,13 @@
 		width: 100%;
 		height: calc(100dvh - 6.5rem);
 		padding-bottom: 0.5rem;
-		background-color: vars.$COLOR_T0;
+		background-color: var(--orchid-light);
 		overflow: auto;
 
 		&::after {
 			content: '';
 			position: absolute;
-			box-shadow: inset 0 -80px 40px -40px vars.$COLOR_T0;
+			box-shadow: inset 0 -80px 40px -40px var(--orchid-light);
 			left: 0;
 			bottom: 0.5rem;
 			width: 100%;
@@ -142,7 +139,7 @@
 			}
 
 			&.extended {
-				box-shadow: 0 0 0 3px color.adjust(vars.$COLOR_T2, $lightness: +5%);
+				box-shadow: 0 0 0 3px var(--orchid-medium);
 				padding-bottom: 0.7rem;
 
 				.nav-extender {
@@ -159,7 +156,7 @@
 			flex-grow: 0;
 			border: none;
 			border-radius: 100px;
-			box-shadow: inset 0 0 0 0.33rem vars.$COLOR_T0;
+			box-shadow: inset 0 0 0 0.33rem var(--orchid-light);
 			background-color: transparent;
 			width: calc(2rem + 19px);
 			margin: 3px;
@@ -173,7 +170,7 @@
 
 			&:hover,
 			&:focus {
-				background-color: color.adjust(vars.$COLOR_T2, $lightness: +5%);
+				background-color: var(--orchid-medium);
 			}
 		}
 
@@ -182,7 +179,7 @@
 			background-color: transparent;
 			font: inherit;
 			text-align: left;
-			color: vars.$COLOR_T4;
+			color: var(--orchid-text);
 
 			display: block;
 			flex-grow: 1;
@@ -205,7 +202,7 @@
 
 			&:hover,
 			&:focus {
-				background-color: vars.$COLOR_T1;
+				background-color: var(--orchid-light-active);
 			}
 
 			img {
@@ -219,7 +216,7 @@
 				flex-direction: row;
 				align-items: center;
 				gap: 1rem;
-				background-color: vars.$COLOR_T2;
+				background-color: var(--orchid-prominent);
 
 				.heart {
 					display: block;
@@ -232,7 +229,7 @@
 
 				&:hover,
 				&:focus {
-					background-color: color.adjust(vars.$COLOR_T2, $lightness: -7%);
+					background-color: var(--orchid-prominent-active);
 
 					.heart {
 						filter: brightness(0.8);

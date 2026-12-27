@@ -60,11 +60,19 @@
 		{/if}
 
 		{#if st === 'idle' || (st === 'error' && errorShown)}
-			<a id="main_link" href={permaLink} target="_blank" rel="noreferrer noopener">
+			<a
+				id="main_link"
+				class="button primary"
+				href={permaLink}
+				target="_blank"
+				rel="noreferrer noopener"
+			>
 				{m.instagram_open()}
 			</a>
 		{:else if st === 'ask-for-consent'}
-			<button class="consent-button" onclick={giveConsent}>{m.instagram_load_profile()}</button>
+			<button class="primary consent-button" onclick={giveConsent}>
+				{m.instagram_load_profile()}
+			</button>
 			<div class="consent">
 				<Insert template={m.instagram_privacy()}>
 					{#snippet placeholder(_, text)}
@@ -76,7 +84,13 @@
 			{m.loading()}
 		{:else if st === 'error'}
 			<div class="error">{m.instagram_loading_error()}</div>
-			<a id="main_link" href={permaLink} target="_blank" rel="noreferrer noopener">
+			<a
+				id="main_link"
+				class="button primary"
+				href={permaLink}
+				target="_blank"
+				rel="noreferrer noopener"
+			>
 				{m.instagram_open()}
 			</a>
 		{/if}
@@ -92,15 +106,16 @@
 </div>
 
 <style lang="scss">
+	@use '../../routes/vars';
 	@mixin calculated-height {
 		min-height: calc(194px + 14.6666666667rem);
 
-		@media (max-width: 78rem) {
+		@media (max-width: vars.$BREAKPOINT_XXL) {
 			max-width: 46rem;
 			min-height: calc(221px + 0.6666666667 * min(46rem, 100vw - 2rem));
 		}
 
-		@media (max-width: 517px) {
+		@media (max-width: vars.$BREAKPOINT_IG_FEED) {
 			min-height: calc(194px + 0.6666666667 * (100vw - 2rem));
 		}
 	}
@@ -153,24 +168,10 @@
 	.consent-button,
 	#main_link {
 		display: block;
-		text-align: center;
-		text-decoration: none;
-
-		height: 40px;
-		line-height: 40px;
-		border-radius: 8px;
-		color: white;
-		background-color: #0077c7;
 		text-shadow: 0 1px 2px #0002;
-		border: none;
 		font-size: 1rem;
-		font-family: inherit;
-		font-weight: normal;
-
-		&:hover,
-		&:focus {
-			background-color: #006db6;
-		}
+		--form-color: #0077c7;
+		--form-color-active: #006db6;
 	}
 
 	.error {

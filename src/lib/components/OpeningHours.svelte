@@ -91,6 +91,8 @@
 </div>
 
 <style lang="scss">
+	@use '../../routes/vars';
+
 	.opening-hours {
 		border: 1px solid #ccc;
 		padding: 0.7rem 1rem;
@@ -106,7 +108,7 @@
 			padding: 5px 0;
 			justify-content: space-between;
 
-			@media (max-width: 22rem) {
+			@media (max-width: vars.$BREAKPOINT_XS) {
 				flex-direction: column;
 				gap: 0;
 			}
