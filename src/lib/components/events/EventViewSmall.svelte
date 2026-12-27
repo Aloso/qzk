@@ -67,9 +67,13 @@
 			   --image: url('/banner/${event.decoration.blendImage.replace(/\P{Alpha}/gu, '')}.png')`
 			: undefined}
 	>
-		<div class="date-label">{dateLabel}</div>
-		{#if weekdayLabel}<div class="weekday">{weekdayLabel}</div>{/if}
-		{#if startTime}<div class="start-time">{startTime}</div>{/if}
+		<div class={['date-label', { smaller: dateLabel.length > 7 }]}>{dateLabel}</div>
+		{#if weekdayLabel}
+			<div class={['weekday', { smaller: weekdayLabel.length > 8 }]}>{weekdayLabel}</div>
+		{/if}
+		{#if startTime}
+			<div class="start-time">{startTime}</div>
+		{/if}
 	</div>
 
 	<div class="event-content">
@@ -121,7 +125,7 @@
 		width: 5.5rem;
 		max-height: 7rem;
 		flex-shrink: 0;
-		padding: 0.7rem 0.5rem;
+		padding: 0.25rem;
 		border-radius: 1rem;
 		text-align: center;
 		background-image:
@@ -131,27 +135,37 @@
 		background-position: center;
 
 		.date-label {
+			display: block;
+			width: 100%;
+			background-color: #fffa;
+			border-radius: 14px 14px 3px 3px;
 			font-size: 1.1rem;
 			font-weight: 600;
-			line-height: 1.25;
+			line-height: 1.5;
 			white-space: nowrap;
 			overflow: hidden;
 			text-overflow: ellipsis;
 			max-width: 100%;
+
+			&.smaller {
+				font-size: 0.9rem;
+				line-height: 1.75;
+			}
 		}
 
 		.weekday {
 			display: block;
-			max-width: 93%;
 			overflow: hidden;
 			text-align: center;
 			text-overflow: ellipsis;
-			padding: 0.1rem 0.2rem;
-			border-radius: 5px;
-			background-color: #fff8;
-			font-size: 0.9rem;
+			font-size: 0.8rem;
 			font-weight: 450;
 			margin: 0.2rem 0;
+			text-transform: uppercase;
+
+			&.smaller {
+				font-size: 0.7rem;
+			}
 		}
 
 		.start-time {
