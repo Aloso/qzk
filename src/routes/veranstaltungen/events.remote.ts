@@ -126,15 +126,6 @@ export const listPublicEvents = query(async (): Promise<LimitedQuzEvent[]> => {
 	return events.map(event => limitEventForUser(undefined, event))
 })
 
-export const getEventForEditing = query(z.uuid(), async (id: string) => {
-	const user = await login()
-	const event = await selectQuzEvent(id)
-	if (!event) error(404, 'Veranstaltung nicht gefunden')
-	if (!canEditEvent(user, event)) unauthorized()
-
-	return event
-})
-
 export const createDraftEvent = command(draftEventSchema, async draftData => {
 	const translatedData = await translateMissingEventText(draftData)
 	translatedData.descDe = sanitizeHtml(translatedData.descDe)

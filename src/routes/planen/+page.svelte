@@ -54,7 +54,7 @@
 		}
 	}
 
-	let clickCalendarDay = $state<(date: Date) => void>()
+	let planningForm = $state<PlanningForm>()
 	let events = $state<LimitedQuzEvent[]>()
 	let draftTimes = $state<Time[]>()
 	let showDate = $state(new Date())
@@ -102,7 +102,7 @@
 				showDate = new Date(time[0].start)
 			}}
 			{status}
-			bind:clickCalendarDay
+			bind:this={planningForm}
 		/>
 
 		{#if intersecting.length > 0}
@@ -124,7 +124,12 @@
 		<div class="calendar">
 			<h2 class="sidebar-title">{m.plan_event_calendar()}</h2>
 
-			<CalendarView {events} {showDate} {draftTimes} onClickDay={clickCalendarDay} />
+			<CalendarView
+				{events}
+				{showDate}
+				{draftTimes}
+				onClickDay={day => planningForm?.clickCalendarDay(day)}
+			/>
 		</div>
 	{/if}
 </div>

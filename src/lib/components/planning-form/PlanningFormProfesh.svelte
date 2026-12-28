@@ -6,7 +6,7 @@
 	import type { QuzEvent } from '#backend/event.ts'
 	import type { Time } from '#lib/events/types.js'
 	import type { FormValues } from '#lib/hooks/createEventPlanningDefaults.svelte.js'
-	import { onMount } from 'svelte'
+	import { onMount, untrack } from 'svelte'
 	import PlanningDecoration from './steps/PlanningDecoration.svelte'
 	import PlanningDescription from './steps/PlanningDescription.svelte'
 	import PlanningOrganisators from './steps/PlanningOrganisators.svelte'
@@ -23,8 +23,19 @@
 
 	let { defaults, onSubmit, status }: Props = $props()
 
-	let values = $state({ ...defaults })
+	let values = $state(untrack(() => $state.snapshot(defaults)))
 	let valid = $state([false, false, false, false, false, false])
+	let editedRemotely = $state(false)
+
+	let lastSeen = untrack(() => JSON.stringify(defaults))
+
+	$effect(() => {
+		const current = JSON.stringify(defaults) // liest alle Felder, auch verschachtelte
+		if (current !== lastSeen) {
+			lastSeen = current
+			editedRemotely = true
+		}
+	})
 
 	onMount(() => {
 		const submitterData = localStorage.getItem('submitterData')
@@ -74,12 +85,19 @@
 	</div>
 	<div class="sidebar">
 		<PlanningPlace bind:values bind:valid={valid[1]} professional />
-		<PlanningTime bind:values bind:valid={valid[2]} professional />
+		<PlanningTime bind:values bind:valid={valid[2]} />
 		<PlanningOrganisators bind:values bind:valid={valid[3]} />
 		<PlanningPersonalInfo bind:values bind:valid={valid[4]} professional />
 		<PlanningDecoration bind:values bind:valid={valid[5]} />
 	</div>
 	<div class="bottom">
+		{#if editedRemotely}
+			<div class="editWarning">
+				<strong>Warnung</strong>: Die Veranstaltung wurde woanders bearbeitet. Wenn du speicherst,
+				gehen diese Änderungen verloren.
+			</div>
+		{/if}
+
 		{#if status.type === 'submitting'}
 			<p>Wird gespeichert...</p>
 		{:else if status.type === 'error'}
@@ -127,6 +145,12 @@
 		grid-area: side;
 		width: 1fr;
 		max-width: 46rem;
+	}
+
+	.editWarning {
+		flex-basis: 100%;
+		border-bottom: 1px solid #0005;
+		padding-bottom: 1rem;
 	}
 
 	.bottom {

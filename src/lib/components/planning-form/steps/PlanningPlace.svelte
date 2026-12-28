@@ -103,7 +103,7 @@
 	textarea,
 	input:not([type='checkbox']) {
 		margin: 0;
-		min-width: 50px;
+		width: 50px;
 		vertical-align: middle;
 		flex-grow: 1;
 	}

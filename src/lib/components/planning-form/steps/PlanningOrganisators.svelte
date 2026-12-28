@@ -9,9 +9,12 @@
 	}
 
 	let { values = $bindable(), valid = $bindable() }: Props = $props()
+	let websiteValid = $derived(
+		values.organizerWebsite === '' || /^https?:\/\//.test(values.organizerWebsite),
+	)
 
 	$effect(() => {
-		valid = values.organizerWebsite === '' || /^https?:\/\//.test(values.organizerWebsite)
+		valid = websiteValid
 	})
 </script>
 
@@ -34,7 +37,7 @@
 <label>
 	<em>{m.pf_organisators_website()}</em>
 	<input type="text" bind:value={values.organizerWebsite} />
-	{#if !valid}
+	{#if !websiteValid}
 		<div class="error">
 			<Insert template={m.pf_organisators_website_invalid()}>
 				{#snippet placeholder(type, content)}

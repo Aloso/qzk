@@ -72,6 +72,8 @@
 <dialog
 	class="day-detail"
 	closedby="closerequest"
+	autofocus
+	aria-labelledby="dialog-title"
 	bind:this={dialog}
 	{@attach el => el.showModal()}
 	onclick={event => {
@@ -95,7 +97,7 @@
 				<path d="m15 18-6-6 6-6" />
 			</svg>
 		</button>
-		<h2 aria-live="polite">
+		<h2 aria-live="polite" id="dialog-title">
 			{day.toLocaleDateString(locale, {
 				day: 'numeric',
 				month: 'long',
@@ -144,7 +146,7 @@
 		</a>
 		<button
 			type="button"
-			class="primary close-button"
+			class="close-button"
 			onclick={() => dialog?.close()}
 			aria-label={m.actions_close()}
 			title={m.actions_close()}>{m.actions_close()}</button
@@ -288,7 +290,7 @@
 		padding: 1rem;
 		display: flex;
 		justify-content: space-between;
-		align-items: center;
+		align-items: stretch;
 		flex-wrap: wrap;
 		gap: 0.5rem;
 
@@ -299,7 +301,6 @@
 		.plan-button {
 			display: inline-block;
 			margin: 0;
-			font-size: 1rem;
 			--form-color: var(--color-theme);
 			--form-color-active: var(--color-theme-hover);
 		}

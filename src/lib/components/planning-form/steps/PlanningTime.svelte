@@ -6,22 +6,29 @@
 	interface Props {
 		values: FormValuesTime
 		valid: boolean
-		professional?: boolean
 	}
 
-	let { values = $bindable(), valid = $bindable(), professional }: Props = $props()
+	let { values = $bindable(), valid = $bindable() }: Props = $props()
 
 	let isAddingTimes = $state(false)
+	let isEditingTime = $state(values.times.length === 1 ? 0 : undefined)
 
 	$effect(() => {
 		valid = values.times.every(time => !!time.start)
 	})
 
 	function addCustomSlot() {
+		if (values.times.length === 1) {
+			isEditingTime = undefined
+		}
 		values.times.push({ variant: 'day' })
 	}
 
 	function addSlotAfterDays(days: number) {
+		if (values.times.length === 1) {
+			isEditingTime = undefined
+		}
+
 		const times = values.times.filter((t): t is FormTime & { start: Date } => t.start !== undefined)
 		if (times.length === 0) return
 
@@ -41,44 +48,15 @@
 
 	function removeSlot(index: number) {
 		values.times.splice(index, 1)
+		if (values.times.length === 1) {
+			isEditingTime = 0
+		} else if (isEditingTime !== undefined && index <= isEditingTime) {
+			isEditingTime = undefined
+		}
 	}
 </script>
 
 <div class="section-title">{m.pf_datetime()}</div>
-<p class="optional">{m.pf_datetime_optionals()}</p>
-<div>
-	{#each values.times as _, i (i)}
-		<TimeSlot
-			bind:time={values.times[i]}
-			onRemove={values.times.length < 2 ? undefined : () => removeSlot(i)}
-		/>
-	{/each}
-	{#if (professional || values.times.length < 10) && values.times[0]?.variant !== 'day-range'}
-		{#if isAddingTimes}
-			<div class="add-slot-area">
-				{m.pf_datetime_next()}
-				<div class="add-slot-options">
-					<button type="button" class="small" onclick={() => addSlotAfterDays(7)}>
-						{m.pf_datetime_after_weeks({ count: 1 })}
-					</button>
-					<button type="button" class="small" onclick={() => addSlotAfterDays(14)}>
-						{m.pf_datetime_after_weeks({ count: 2 })}
-					</button>
-					<button type="button" class="small" onclick={() => addSlotAfterDays(21)}>
-						{m.pf_datetime_after_weeks({ count: 3 })}
-					</button>
-					<button type="button" class="small" onclick={addCustomSlot}>
-						{m.pf_datetime_other_date()}
-					</button>
-				</div>
-			</div>
-		{:else}
-			<button type="button" class="plain add-slot" onclick={() => (isAddingTimes = true)}>
-				{m.pf_datetime_add()}
-			</button>
-		{/if}
-	{/if}
-</div>
 
 {#if values.times.length === 1}
 	<label class="checkbox-label">
@@ -100,10 +78,46 @@
 				}
 			}}
 		/>
-		{m.pf_long_event()}
+		<div>{m.pf_long_event()}</div>
 	</label>
-{:else if !professional && values.times.length === 10}
-	<p>{m.pf_max_timeslots_reached({ n: 10 })}</p>
+{/if}
+
+<div>
+	{#each values.times as _, i (i)}
+		<TimeSlot
+			bind:time={values.times[i]}
+			isEditing={i === isEditingTime}
+			onRemove={values.times.length < 2 ? undefined : () => removeSlot(i)}
+			onEdit={() => (isEditingTime = i)}
+		/>
+	{/each}
+</div>
+<p class="optional">{m.pf_datetime_optionals()}</p>
+
+{#if values.times[0]?.variant !== 'day-range'}
+	{#if isAddingTimes}
+		<div class="add-slot-area">
+			{m.pf_datetime_next()}
+			<div class="add-slot-options">
+				<button type="button" class="small" onclick={() => addSlotAfterDays(7)}>
+					{m.pf_datetime_after_weeks({ count: 1 })}
+				</button>
+				<button type="button" class="small" onclick={() => addSlotAfterDays(14)}>
+					{m.pf_datetime_after_weeks({ count: 2 })}
+				</button>
+				<button type="button" class="small" onclick={() => addSlotAfterDays(21)}>
+					{m.pf_datetime_after_weeks({ count: 3 })}
+				</button>
+				<button type="button" class="small" onclick={addCustomSlot}>
+					{m.pf_datetime_other_date()}
+				</button>
+			</div>
+		</div>
+	{:else}
+		<button type="button" class="add-slot" onclick={() => (isAddingTimes = true)}>
+			{m.pf_datetime_add()}
+		</button>
+	{/if}
 {/if}
 
 <style lang="scss">
@@ -125,27 +139,15 @@
 	.add-slot {
 		display: block;
 		width: 100%;
-		color: inherit;
-		font: inherit;
-		font-size: 0.9rem;
-		padding: 0.5rem 0.67rem;
-		background: #ddd;
-		border: 1px solid #aaa;
-		border-radius: 0 0 1rem 1rem;
-		transition: background-color 0.2s;
-
-		&:hover {
-			background: #ccc;
-		}
 	}
 
 	.add-slot-area {
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
-		background: #eee;
-		border: 1px solid #aaa;
-		border-radius: 0 0 1rem 1rem;
+		background: #f5f5f5;
+		border: 1px solid #bbb;
+		border-radius: 15px;
 		padding: 0.75rem 1rem 1rem 1rem;
 	}
 
@@ -156,7 +158,12 @@
 	}
 
 	.checkbox-label {
-		display: block;
+		display: flex;
 		margin: 1rem 0;
+		gap: 0.25rem;
+
+		div {
+			text-box: trim-both cap;
+		}
 	}
 </style>

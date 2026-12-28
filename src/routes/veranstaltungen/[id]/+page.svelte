@@ -177,12 +177,7 @@
 				{#if canEditEvent(data.user, event)}
 					<a
 						class="button primary admin-button edit"
-						href={localizeHref(
-							`/veranstaltungen/bearbeiten?${new URLSearchParams({
-								key: event.id!,
-								state: event.state,
-							})}`,
-						)}
+						href={localizeHref(`/veranstaltungen/bearbeiten/${event.id}`)}
 					>
 						{m.actions_edit()}
 					</a>

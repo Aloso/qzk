@@ -1,7 +1,12 @@
-import { listQuzEvents, selectQuzEventNumber, type QuzEvent } from '#backend/event.ts'
+import {
+	listQuzEvents,
+	selectQuzEventNumber,
+	type EventState,
+	type QuzEvent,
+} from '#backend/event.ts'
 import { canSeeAllEvents, unauthorized } from '#backend/permissions.js'
 import { getEndOfTime, isSingleTimeBetween } from '#lib/events/intersections.js'
-import type { EventState, Time } from '#lib/events/types.js'
+import type { Time } from '#lib/events/types.js'
 import * as z from 'zod'
 
 interface Data {

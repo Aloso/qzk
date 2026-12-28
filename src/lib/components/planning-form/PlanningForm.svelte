@@ -16,25 +16,20 @@
 
 	interface Props {
 		defaults: FormValues
-		onSubmit: (event: QuzEventDraft) => void
-		onTimeChange?: (times: Time[]) => void
 		status:
 			| { type: 'ready' | 'submitting' | 'submitted' }
 			| { type: 'error'; message: string; missing?: boolean }
 		popup?: boolean
-		clickCalendarDay?: (date: Date) => void
+		onSubmit: (event: QuzEventDraft) => void
+		onTimeChange?: (times: Time[]) => void
 	}
 
-	let {
-		defaults,
-		onSubmit,
-		onTimeChange,
-		status,
-		popup,
-		clickCalendarDay = $bindable(),
-	}: Props = $props()
+	let { defaults, status, popup, onSubmit, onTimeChange }: Props = $props()
 
-	let values = $state($state.snapshot(defaults))
+	let values = $derived.by(() => {
+		const copy = $state({ ...defaults })
+		return copy
+	})
 
 	let prevStep = $state(1)
 	let step = $state(1)
@@ -58,21 +53,19 @@
 		}
 	})
 
-	$effect(() => {
-		clickCalendarDay = date => {
-			if (values.times.length === 1) {
-				const time = values.times[0]
-				if (
-					time.start === undefined &&
-					(time.end === undefined || time.variant === 'day' || time.variant === 'time')
-				) {
-					const dateNew = new Date(date)
-					dateNew.setHours(12, 0, 0, 0)
-					values.times[0] = { variant: 'day', start: dateNew }
-				}
+	export function clickCalendarDay(date: Date) {
+		if (values.times.length === 1) {
+			const time = values.times[0]
+			if (
+				time.start === undefined &&
+				(time.end === undefined || time.variant === 'day' || time.variant === 'time')
+			) {
+				const dateNew = new Date(date)
+				dateNew.setHours(12, 0, 0, 0)
+				values.times[0] = { variant: 'day', start: dateNew }
 			}
 		}
-	})
+	}
 
 	let formLoaded = $state(false)
 

@@ -1,35 +1,10 @@
-export type EventState = 'public' | 'draft' | 'archived'
-
 export interface TimeDto {
 	start: string
 	end?: string
 }
 
-export interface EventCommon {
-	id?: string
-	state: EventState
-	titleDe: string
-	titleEn?: string
-	summaryDe?: string
-	summaryEn?: string
-	descDe: string
-	descEn?: string
-	website?: string
-	place: Place
-	organizer: Organizer
-	pictureUrl?: string
-	tags: string[]
-	decoration?: Decoration
-}
-
 export interface WithSubmitter {
 	submitter: Submitter
-}
-
-export interface Event extends EventCommon {
-	times: Time[]
-	allTimes?: Time[]
-	orgaNotes?: string
 }
 
 /**
@@ -44,27 +19,7 @@ export type Time =
 	| { variant: 'day' | 'time'; start: Date; end?: undefined }
 	| { variant: 'day-range' | 'time-range'; start: Date; end: Date }
 
-interface Place {
-	name: string
-	room?: string
-	address?: string
-	url?: string
-	type: 'PHYSICAL' | 'ONLINE'
-}
-
-interface Organizer {
-	name?: string
-	phone?: string
-	email?: string
-	website?: string
-}
-
 export interface Submitter {
 	name: string
 	email: string
-}
-
-export interface Decoration {
-	colors: number[]
-	blendImage: string
 }

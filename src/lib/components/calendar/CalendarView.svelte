@@ -88,7 +88,7 @@
 
 	.weekday-labels {
 		font-size: 1.1rem;
-		margin: 0.5rem 0 0 0;
+		margin: 0.5rem 0.3rem 0;
 		text-align: center;
 		display: flex;
 
@@ -106,7 +106,7 @@
 		display: grid;
 		grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
 		list-style: none;
-		margin: 0;
+		margin: 0 0.3rem 0.3rem;
 		padding: 0;
 	}
 </style>

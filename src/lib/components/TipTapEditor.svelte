@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js'
+	import { sanitizeHtml } from '#lib/utils/sanitize.js'
 	import { browser } from '$app/env'
 	import { Editor } from '@tiptap/core'
 	import Link from '@tiptap/extension-link'
@@ -433,7 +434,13 @@
 		</div>
 	{/if}
 
-	<div class="editor" bind:this={element} {...rest}></div>
+	<div class="editor" class:initialized={editor} bind:this={element} {...rest}></div>
+	{#if !editor && htmlValue}
+		<div class="editor">
+			<div class="controls-skeleton"></div>
+			<div {id}>{@html sanitizeHtml(htmlValue)}</div>
+		</div>
+	{/if}
 </div>
 
 <TipTapLinkPopup
@@ -482,6 +489,15 @@
 		:global(blockquote) {
 			padding: 0.1px 1rem;
 		}
+	}
+
+	.controls-skeleton {
+		padding: 5px;
+		height: 2rem;
+		background-color: #f7f7f7;
+		border-radius: var(--editor-border-radius, 15px) var(--editor-border-radius, 15px) 0 0;
+		border-bottom: 1px solid #aaa;
+		margin-bottom: -1px;
 	}
 
 	.control-group {

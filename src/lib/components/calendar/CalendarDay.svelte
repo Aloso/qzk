@@ -73,25 +73,12 @@
 		display: block;
 		position: relative;
 		min-height: 3rem;
-		border-radius: 10px;
+		border-radius: 15px;
 		background-color: transparent;
 		transition:
 			background-color 0.1s,
 			border-color 0.1s,
 			box-shadow 0.1s;
-
-		&:nth-child(7n) {
-			border-top-right-radius: 0;
-			border-bottom-right-radius: 0;
-		}
-		&:nth-child(7n + 1) {
-			border-top-left-radius: 0;
-			border-bottom-left-radius: 0;
-		}
-		&:nth-child(n + 36) {
-			border-bottom-left-radius: 0;
-			border-bottom-right-radius: 0;
-		}
 
 		&:hover {
 			background-color: #e3e3e3;
@@ -121,6 +108,7 @@
 		font-weight: normal;
 		padding: 0.6rem 5px 0.2rem;
 		border: none;
+		border-radius: 15px;
 		background-color: transparent;
 	}
 
@@ -141,16 +129,16 @@
 			border-radius: 15px;
 
 			&.notFirst {
-				margin-left: -6px;
-				padding-left: 6px;
+				margin-left: -12px;
+				padding-left: 12px;
 				border-top-left-radius: 0;
 				border-bottom-left-radius: 0;
 				border-left-width: 0;
 			}
 
 			&.notLast {
-				margin-right: -6px;
-				padding-right: 6px;
+				margin-right: -12px;
+				padding-right: 12px;
 				border-top-right-radius: 0;
 				border-bottom-right-radius: 0;
 				border-right-width: 0;

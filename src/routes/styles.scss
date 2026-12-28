@@ -1,8 +1,8 @@
 @use 'sass:color';
 @use './vars';
 
-@use '../../static/inclusive-sans/index.css';
-@use '../../static/andika/andika';
+@use '../assets/inclusive-sans';
+@use '../assets/andika/andika';
 
 @use './contentful';
 @use './forms';

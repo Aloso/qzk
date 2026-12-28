@@ -23,6 +23,7 @@
 	"error": "Error",
 	"help": "Help",
 	"loading": "Loading...",
+	"submitting": "Submitting...",
 	"publishing": "Publishing...",
 	"deleting": "Deleting...",
 	"deleted": "Deleted",
