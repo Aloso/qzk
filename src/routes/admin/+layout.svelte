@@ -157,6 +157,7 @@
 			border-radius: 0.33rem;
 			background-color: transparent;
 			color: inherit;
+			text-align: left;
 
 			&.active {
 				background-color: #ceebff;

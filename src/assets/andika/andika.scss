@@ -1,18 +1,18 @@
-@mixin ff($style, $weight, $path) {
+@mixin ff($style, $weight, $url) {
 	@font-face {
 		font-family: Andika;
 		font-style: $style;
 		font-weight: $weight;
 		font-display: swap;
-		src: url('/andika/Andika-' + $path + '.woff2') format('woff2');
+		src: $url format('woff2');
 	}
 }
 
-@include ff(normal, 400, 'Regular');
-@include ff(normal, 500, 'Medium');
-@include ff(normal, 600, 'SemiBold');
-@include ff(normal, 700, 'Bold');
-@include ff(italic, 400, 'Italic');
-@include ff(italic, 500, 'MediumItalic');
-@include ff(italic, 600, 'SemiBoldItalic');
-@include ff(italic, 700, 'BoldItalic');
+@include ff(normal, 400, url('./Andika-Regular.woff2'));
+@include ff(normal, 500, url('./Andika-Medium.woff2'));
+@include ff(normal, 600, url('./Andika-SemiBold.woff2'));
+@include ff(normal, 700, url('./Andika-Bold.woff2'));
+@include ff(italic, 400, url('./Andika-Italic.woff2'));
+@include ff(italic, 500, url('./Andika-MediumItalic.woff2'));
+@include ff(italic, 600, url('./Andika-SemiBoldItalic.woff2'));
+@include ff(italic, 700, url('./Andika-BoldItalic.woff2'));
