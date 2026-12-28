@@ -1,4 +1,9 @@
 <script lang="ts">
+	import communityIcon from '#assets/decorations/community.svg?raw'
+	import confettiIcon from '#assets/decorations/confetti.svg?raw'
+	import craftingIcon from '#assets/decorations/crafting.svg?raw'
+	import musicIcon from '#assets/decorations/music.svg?raw'
+	import sportsIcon from '#assets/decorations/sports.svg?raw'
 	import type { FormValuesDecoration } from '#lib/hooks/createEventPlanningDefaults.svelte.js'
 	import { m } from '#lib/paraglide/messages.js'
 
@@ -9,6 +14,15 @@
 
 	let { values = $bindable(), valid = $bindable() }: Props = $props()
 	let automated = $state(false)
+	let decorationIcon = $derived(
+		{
+			confetti: confettiIcon,
+			sew: craftingIcon,
+			music: musicIcon,
+			community: communityIcon,
+			sport: sportsIcon,
+		}[values.blendImage],
+	)
 
 	$effect(() => {
 		if (values.color1 === -1 && values.color2 === -1) {
@@ -36,38 +50,46 @@
 	<p>{m.pf_decorations_help()}</p>
 {/if}
 
-<div
-	class="gradient"
-	style="--gradient1: oklch(0.83 0.15 {values.color1}deg); --gradient2: oklch(0.83 0.15 {values.color2}deg); --image: url('/banner/{values.blendImage}.png')"
-></div>
-
-<div class="slider-section">
-	<label class="color-label" for="color1">{m.pf_decorations_color1()}</label>
-	<div class="slider">
-		<input
-			type="range"
-			id="color1"
-			class="slider-input"
-			min="0"
-			max="360"
-			step="1"
-			bind:value={values.color1}
-		/>
+<div class="decoration-editor">
+	<div
+		class="gradient"
+		style="--gradient1: oklch(0.83 0.15 {values.color1}deg); --gradient2: oklch(0.83 0.15 {values.color2}deg)"
+	>
+		{#if decorationIcon}
+			<div class="decoration-icon">{@html decorationIcon}</div>
+		{/if}
 	</div>
-</div>
 
-<div class="slider-section">
-	<label class="color-label" for="color2">{m.pf_decorations_color2()}</label>
-	<div class="slider">
-		<input
-			type="range"
-			id="color2"
-			class="slider-input"
-			min="0"
-			max="360"
-			step="1"
-			bind:value={values.color2}
-		/>
+	<div class="sliders">
+		<div class="slider-section">
+			<label class="color-label" for="color1">{m.pf_decorations_color1()}</label>
+			<div class="slider">
+				<input
+					type="range"
+					id="color1"
+					class="slider-input"
+					min="0"
+					max="360"
+					step="1"
+					bind:value={values.color1}
+				/>
+			</div>
+		</div>
+
+		<div class="slider-section">
+			<label class="color-label" for="color2">{m.pf_decorations_color2()}</label>
+			<div class="slider">
+				<input
+					type="range"
+					id="color2"
+					class="slider-input"
+					min="0"
+					max="360"
+					step="1"
+					bind:value={values.color2}
+				/>
+			</div>
+		</div>
 	</div>
 </div>
 
@@ -95,23 +117,48 @@
 	}
 
 	.gradient {
-		height: 3.5rem;
-		border-radius: 15px;
-		background:
-			var(--image),
-			linear-gradient(to right in oklab, var(--gradient1, #6fb0c9), var(--gradient2, #db71dd));
-		background-size: 120px, auto;
+		position: relative;
+		width: 5.5rem;
+		height: 7rem;
+		flex: 0 0 auto;
+		overflow: hidden;
+		border-radius: 1rem;
+		background-image: linear-gradient(
+			to bottom,
+			var(--gradient1, #6fb0c9),
+			var(--gradient2, #db71dd)
+		);
+	}
+
+	.decoration-icon {
+		position: absolute;
+		width: 56px;
+		height: 56px;
+		right: 0.35rem;
+		bottom: -0.5rem;
+		opacity: 0.4;
+		color: white;
+	}
+
+	.decoration-editor {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.sliders {
+		flex: 1;
+		min-width: 0;
 	}
 
 	.slider-section {
-		display: flex;
-		margin: 1rem 0;
-		width: auto;
+		margin: 0.5rem 0 1rem;
+		width: 100%;
 	}
 
-	.color-label,
-	.motif-label {
-		width: 5rem;
+	.color-label {
+		display: block;
+		margin-bottom: 0.25rem;
 	}
 
 	.slider {
