@@ -324,6 +324,14 @@
 			display: flex;
 			justify-content: space-between;
 			margin-top: 1.5rem;
+			gap: 1rem;
+
+			button {
+				display: block;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
 
 			button:disabled {
 				opacity: 0.5;

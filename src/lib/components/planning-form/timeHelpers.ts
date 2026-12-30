@@ -14,10 +14,19 @@ export function baseDate(time: StartedTime): Date {
 	return time.variant === 'day-range' ? (time.end ?? time.start) : time.start
 }
 
+function addUTCDays(date: Date, days: number): Date {
+	const result = new Date(date)
+	result.setUTCDate(result.getUTCDate() + days)
+	return result
+}
+
 export function shiftTime(time: StartedTime, days: number): StartedTime {
+	const dateOnly = time.variant === 'day' || time.variant === 'day-range'
+	const add = dateOnly ? addUTCDays : addDays
+
 	return {
 		variant: time.variant === 'day-range' ? 'day' : time.variant,
-		start: addDays(baseDate(time), days),
+		start: add(baseDate(time), days),
 		end: time.variant === 'time-range' && time.end ? addDays(time.end, days) : undefined,
 	}
 }

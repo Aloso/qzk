@@ -35,8 +35,14 @@
 	})
 
 	function initialValues({ start, end, variant }: FormTime): Values {
-		const [startDate = ''] = start?.toISOString().split('T') ?? []
-		const [endDate = ''] = end?.toISOString().split('T') ?? []
+		const dateFormat = {
+			timeZone: 'Europe/Berlin',
+			year: 'numeric',
+			month: '2-digit',
+			day: '2-digit',
+		} as const
+		const startDate = start ? start.toLocaleDateString('en-CA', dateFormat) : ''
+		const endDate = end ? end.toLocaleDateString('en-CA', dateFormat) : ''
 
 		const timeFormat = { timeZone: 'Europe/Berlin', timeStyle: 'short' } as const
 		const startTime = variant.startsWith('time')
