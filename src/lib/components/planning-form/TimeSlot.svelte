@@ -1,12 +1,12 @@
 <script lang="ts">
 	import type { FormTime } from '#lib/hooks/createEventPlanningDefaults.svelte.js'
 	import { m } from '#lib/paraglide/messages.js'
+	import { getLocale } from '#lib/paraglide/runtime.js'
 
 	interface Props {
 		time: FormTime
-		isEditing: boolean
 		onRemove?: () => void
-		onEdit?: () => void
+		onApplyTimeAfterwards?: () => void
 	}
 
 	interface Values {
@@ -14,13 +14,12 @@
 		startTime?: string
 		endDate?: string
 		endTime?: string
-		weekdayFmt?: string
-		dayFmt?: string
-		endTimeFmt?: string
 		longerPeriod: boolean
 	}
 
-	let { time = $bindable(), isEditing, onRemove, onEdit }: Props = $props()
+	let { time = $bindable(), onRemove, onApplyTimeAfterwards }: Props = $props()
+
+	let locale = getLocale()
 
 	let prevTime = $state(time)
 	let values = $state(initialValues(time))
@@ -40,34 +39,16 @@
 		const [endDate = ''] = end?.toISOString().split('T') ?? []
 
 		const timeFormat = { timeZone: 'Europe/Berlin', timeStyle: 'short' } as const
-		const dateFormat = { timeZone: 'Europe/Berlin', dateStyle: 'medium' } as const
-		const dateTimeFormat = {
-			timeZone: 'Europe/Berlin',
-			dateStyle: 'medium',
-			timeStyle: 'short',
-		} as const
-
 		const startTime = variant.startsWith('time')
-			? start?.toLocaleTimeString(undefined, timeFormat)
+			? start?.toLocaleTimeString(locale, timeFormat)
 			: ''
-		const endTime = variant === 'time-range' ? end!.toLocaleTimeString(undefined, timeFormat) : ''
-
-		const weekdayFmt = start?.toLocaleString(undefined, { weekday: 'short' })
-		const dayFmt = start?.toLocaleString(
-			undefined,
-			variant === 'time' || variant === 'time-range' ? dateTimeFormat : dateFormat,
-		)
-		const endTimeFmt =
-			variant === 'time-range' ? end?.toLocaleTimeString(undefined, timeFormat) : undefined
+		const endTime = variant === 'time-range' ? end!.toLocaleTimeString(locale, timeFormat) : ''
 
 		return {
 			startDate,
 			startTime,
 			endDate,
 			endTime,
-			weekdayFmt,
-			dayFmt,
-			endTimeFmt,
 			longerPeriod: variant === 'day-range',
 		}
 	}
@@ -125,30 +106,6 @@
 		</label>
 		<div class="filler"></div>
 	</div>
-{:else if !isEditing && values.startDate}
-	<div class="time-slot small">
-		{values.weekdayFmt}, {values.dayFmt}{values.endTimeFmt && ' – '}{values.endTimeFmt}
-
-		<div class="filler"></div>
-
-		{#if onEdit}
-			<button type="button" class="edit" onclick={onEdit} aria-label={m.actions_edit()}>
-				<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-					<polygon points="263.75,145.68 43.5,365.92 43.5,466.5 152.04,466.5 368.31,250.23" />
-					<path
-						d="M458.07,139.61l-83.7-83.69c-5.76-5.76-15.1-5.76-20.86,0l-67.13,67.13l104.56,104.55l67.13-67.13 C463.83,154.71,463.83,145.37,458.07,139.61z"
-					/>
-				</svg>
-			</button>
-		{/if}
-		{#if onRemove}
-			<button type="button" class="remove" onclick={onRemove} aria-label={m.actions_delete()}>
-				<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor">
-					<path d="M2,2 L14,14 M 2,14 L 14,2" stroke-width="2" />
-				</svg>
-			</button>
-		{/if}
-	</div>
 {:else}
 	<div class="time-slot vertical">
 		<label class="horizontal">
@@ -157,18 +114,21 @@
 		</label>
 		<label class="horizontal">
 			<em class="required">{m.pf_datetime_time()}</em>
-			<input type="time" class="plain" bind:value={values.startTime} />
-			<em>{m.pf_datetime_until()}</em>
-			<input type="time" class="plain" bind:value={values.endTime} />
+			<div>
+				<input type="time" class="plain" bind:value={values.startTime} />
+				<em>{m.pf_datetime_until()}</em>
+				<input type="time" class="plain" bind:value={values.endTime} />
+				{#if onApplyTimeAfterwards}
+					<div style="flex-basis: 100%;"></div>
+					<button type="button" class="small" onclick={onApplyTimeAfterwards}>
+						↓ {m.pf_datetime_apply_times_to_following_appointments()}
+					</button>
+				{/if}
+			</div>
 		</label>
 
 		{#if onRemove}
-			<button
-				type="button"
-				class="remove absolute"
-				onclick={onRemove}
-				aria-label={m.actions_delete()}
-			>
+			<button type="button" class="small remove" onclick={onRemove} title={m.actions_remove()}>
 				<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor">
 					<path d="M2,2 L14,14 M 2,14 L 14,2" stroke-width="2" />
 				</svg>
@@ -183,22 +143,10 @@
 		display: flex;
 		gap: 0.8rem;
 		border: 1px solid #aaa;
+		border-radius: 15px;
 		padding: 0.8rem;
-		margin: 0 0 -1px 0;
+		margin: 0 0 0.5rem 0;
 		background-color: white;
-
-		&:first-child {
-			border-top-left-radius: 15px;
-			border-top-right-radius: 15px;
-		}
-		&:last-child {
-			border-bottom-left-radius: 15px;
-			border-bottom-right-radius: 15px;
-		}
-
-		&.small {
-			padding: 0.5rem 0.6rem;
-		}
 
 		&.vertical {
 			flex-direction: column;
@@ -221,6 +169,11 @@
 						width: auto;
 						padding: 0 0.4rem;
 					}
+				}
+
+				> em {
+					align-self: start;
+					margin-top: 0.35rem;
 				}
 			}
 		}
@@ -248,8 +201,8 @@
 		border: none;
 		font: inherit;
 		font-size: 95%;
-		margin: 0 0 -0.4rem 0;
-		padding: 0.4rem 0;
+		margin: 0 0 -0.5rem 0;
+		padding: 0.5rem 0;
 		min-width: 50px;
 		transition: border-color 0.2s;
 		vertical-align: baseline;
@@ -258,6 +211,11 @@
 		&:focus {
 			border-color: var(--color-theme);
 			outline: none;
+		}
+
+		.vertical & {
+			margin: 0 0 -0.25rem 0;
+			padding: 0.25rem 0;
 		}
 	}
 
@@ -270,54 +228,25 @@
 		flex-grow: 1;
 	}
 
-	.edit {
-		float: right;
-		display: block;
-		width: 32px;
-		height: 32px;
-		padding: 8px;
-		background: transparent;
-		border: none;
-		border-radius: 10px;
-		margin: -4px;
-		cursor: pointer;
-
-		svg {
-			display: block;
-		}
-
-		&:hover {
-			color: black;
-			background-color: #0001;
-		}
+	.controls {
+		margin: 0.3rem 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
 	}
 
 	.remove {
-		float: right;
-		display: block;
-		width: 32px;
-		height: 32px;
-		padding: 8px;
 		color: #b00;
-		background: transparent;
-		border: none;
-		border-radius: 10px;
-		margin: -4px;
-		cursor: pointer;
+		position: absolute;
+		top: 0.4rem;
+		right: 0.4rem;
+		padding: 0.4rem;
+		background-color: transparent;
 
-		svg {
-			display: block;
-		}
-
-		&.absolute {
-			position: absolute;
-			top: 0.5rem;
-			right: 0.6rem;
-		}
-
-		&:hover {
-			color: #f00;
-			background-color: #0001;
+		&:hover,
+		&:focus-visible {
+			color: #e00;
+			background-color: #e002 !important;
 		}
 	}
 </style>

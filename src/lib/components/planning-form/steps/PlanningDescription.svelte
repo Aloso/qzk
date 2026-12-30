@@ -151,7 +151,7 @@
 	</div>
 	<label class="auto-translate">
 		<input type="checkbox" bind:checked={() => autoTranslate, setAutoTranslate} />
-		{m.pf_auto_translate()}
+		<span>{m.pf_auto_translate()}</span>
 	</label>
 </div>
 
@@ -295,17 +295,16 @@
 	}
 
 	.language-bar {
-		min-height: 2.3em;
 		display: flex;
-		justify-content: space-between;
-		align-items: center;
+		flex-direction: column;
 		gap: 1rem;
 	}
 
 	.language-tabs {
 		display: flex;
-		border-bottom: 1px solid #aaa;
-		gap: 0.25rem;
+		justify-content: center;
+		border-bottom: 1px solid #ccc;
+		gap: 0.5rem;
 
 		button {
 			font: inherit;
@@ -313,6 +312,7 @@
 			border-bottom: 3px solid transparent;
 			background: none;
 			padding: 0.55rem 0.8rem 0.4rem;
+			margin-bottom: -1px;
 			color: inherit;
 			cursor: pointer;
 
@@ -327,12 +327,16 @@
 	.auto-translate {
 		margin: 0;
 		display: flex;
-		align-items: center;
+		align-items: start;
 		gap: 0.4em;
-		white-space: nowrap;
 
 		input {
 			accent-color: var(--color-theme);
+		}
+
+		span {
+			text-box-trim: trim-both;
+			text-box-edge: cap alphabetic;
 		}
 	}
 
@@ -391,14 +395,6 @@
 
 	.full-width {
 		width: 100% !important;
-	}
-
-	@media (max-width: 32rem) {
-		.language-bar {
-			align-items: flex-start;
-			flex-direction: column;
-			gap: 0.4rem;
-		}
 	}
 
 	p,

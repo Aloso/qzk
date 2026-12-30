@@ -42,6 +42,7 @@
 	.label-text {
 		display: block;
 		margin: 0 0 0.5rem;
-		text-box: trim-both cap;
+		text-box-trim: trim-both;
+		text-box-edge: cap alphabetic;
 	}
 </style>

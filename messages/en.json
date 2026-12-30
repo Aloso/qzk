@@ -31,11 +31,13 @@
 	"noscript": "This feature requires JavaScript enabled!",
 	"actions_edit": "Edit",
 	"actions_delete": "Delete",
+	"actions_remove": "Remove",
 	"actions_archive": "Move to trash",
 	"actions_publish": "Publish",
 	"actions_next": "Next",
 	"actions_back": "Back",
 	"actions_close": "Close",
+	"actions_cancel": "Cancel",
 	"actions_send": "Send",
 	"actions_submit": "Submit",
 	"actions_show_all": "Show all",
@@ -234,7 +236,7 @@
 	"pf_place_qz_2_1": "Exercise Room",
 	"pf_place_qz_2_2": "Large Group Room",
 	"pf_place_qz_2_3": "Small Group Room",
-	"pf_place_qz_2_4": "Retreating Room",
+	"pf_place_qz_2_4": "Consultation Room",
 
 	"pf_place_physical": "Other place",
 	"pf_place_online": "Online",
@@ -251,7 +253,30 @@
 	"pf_datetime_date_end": "End date",
 	"pf_datetime_time": "Time",
 	"pf_datetime_until": "to",
-	"pf_datetime_add": "Add another appointment",
+	"pf_datetime_add": "Add appointment",
+	"pf_datetime_recurring": "Schedule series",
+	"pf_datetime_rec_start": "Start: {start}",
+	"pf_datetime_rec_end": "Until:",
+	"pf_datetime_rec_repetition": "Repetition:",
+	"pf_datetime_rec_W1": "Weekly",
+	"pf_datetime_rec_W2": "Every 2 weeks",
+	"pf_datetime_rec_W3": "Every 3 weeks",
+	"pf_datetime_rec_W4": "Every 4 weeks",
+	"pf_datetime_rec_M": [
+		{
+			"declarations": ["input n", "input weekday", "local ordinal = n: plural type=ordinal"],
+			"selectors": ["ordinal", "weekday"],
+			"match": {
+				"ordinal=one": "Monthly – {n}st {weekday} of the month",
+				"ordinal=two": "Monthly – {n}nd {weekday} of the month",
+				"ordinal=few": "Monthly – {n}rd {weekday} of the month",
+				"ordinal=*": "Monthly – {n}th {weekday} of the month"
+			}
+		}
+	],
+	"pf_datetime_rec_M_last": "Monthly – last {weekday} of the month",
+	"pf_datetime_rec_confirm": "Add {n} appointments",
+	"pf_datetime_apply_times_to_following_appointments": "Apply to subsequent appointments",
 	"pf_datetime_next": "Next appointment:",
 	"pf_datetime_after_weeks": [
 		{

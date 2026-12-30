@@ -1,6 +1,16 @@
 <script lang="ts">
 	import type { FormTime, FormValuesTime } from '#lib/hooks/createEventPlanningDefaults.svelte.js'
 	import { m } from '#lib/paraglide/messages.js'
+	import { getLocale } from '#lib/paraglide/runtime.js'
+	import RecurringInput from '../RecurringInput.svelte'
+	import {
+		addDays,
+		baseDate,
+		seriesDates,
+		shiftTime,
+		withTimeOf,
+		type StartedTime,
+	} from '../timeHelpers'
 	import TimeSlot from '../TimeSlot.svelte'
 
 	interface Props {
@@ -10,49 +20,114 @@
 
 	let { values = $bindable(), valid = $bindable() }: Props = $props()
 
-	let isAddingTimes = $state(false)
-	let isEditingTime = $state(values.times.length === 1 ? 0 : undefined)
+	let locale = getLocale()
+
+	let lastTime = $derived(values.times[values.times.length - 1])
+	let seriesModalOpen = $state(false)
+	let eventRepetition = $state<'W1' | 'W2' | 'W3' | 'W4' | 'M' | '-M'>()
+	let eventEnd = $state<Date>()
+	let seriesLength = $derived(
+		lastTime.start && eventRepetition && eventEnd
+			? seriesDates(lastTime.start, eventRepetition, eventEnd).length
+			: undefined,
+	)
+	let eventSeriesValid = $derived(
+		!!lastTime.start &&
+			!!eventRepetition &&
+			!!eventEnd &&
+			eventEnd.getTime() > lastTime.start.getTime(),
+	)
+
+	function closeRecurringModal() {
+		seriesModalOpen = false
+		eventRepetition = undefined
+		eventEnd = undefined
+	}
+
+	function applyRecurringAppointments() {
+		const { start } = lastTime
+		if (!start || !eventRepetition || !eventEnd) return
+
+		const last: StartedTime = { ...lastTime, start }
+		const base = baseDate(last)
+		const dayNumber = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000
+
+		values.times.push(
+			...seriesDates(base, eventRepetition, eventEnd).map(date =>
+				shiftTime(last, dayNumber(date) - dayNumber(base)),
+			),
+		)
+		closeRecurringModal()
+	}
+
+	function applyTimesToFollowing(index: number) {
+		const source = values.times[index]
+		if (!source?.start || source.variant === 'day-range') return
+
+		const { variant, start, end } = source
+		// 1 instead of 0 if it wraps over midnight
+		const endsNextDay = end && end.toDateString() !== start.toDateString() ? 1 : 0
+
+		for (let j = index + 1; j < values.times.length; j++) {
+			const target = values.times[j]
+			if (!target.start) continue
+
+			const newStart = withTimeOf(target.start, start)
+			values.times[j] = {
+				variant,
+				start: newStart,
+				end:
+					variant === 'time-range' && end
+						? withTimeOf(addDays(newStart, endsNextDay), end)
+						: undefined,
+			}
+		}
+	}
 
 	$effect(() => {
 		valid = values.times.every(time => !!time.start)
 	})
 
-	function addCustomSlot() {
-		if (values.times.length === 1) {
-			isEditingTime = undefined
-		}
-		values.times.push({ variant: 'day' })
-	}
-
 	function addSlotAfterDays(days: number) {
-		if (values.times.length === 1) {
-			isEditingTime = undefined
-		}
-
-		const times = values.times.filter((t): t is FormTime & { start: Date } => t.start !== undefined)
-		if (times.length === 0) return
-
-		const last = times[times.length - 1]
-		const variant = last.variant === 'day-range' ? 'day' : last.variant
-		const start = last.variant === 'day-range' ? (last.end ?? last.start) : last.start
-		const end = variant === 'day' ? last.start : last.end
-
-		const startNew = new Date(start)
-		startNew.setDate(startNew.getDate() + days)
-
-		const endNew = end ? new Date(end) : undefined
-		endNew?.setDate(endNew.getDate() + days)
-
-		values.times.push({ variant, start: startNew, end: endNew })
+		const last = values.times.findLast((t): t is StartedTime => t.start !== undefined)
+		if (last) values.times.push(shiftTime(last, days))
 	}
 
 	function removeSlot(index: number) {
 		values.times.splice(index, 1)
-		if (values.times.length === 1) {
-			isEditingTime = 0
-		} else if (isEditingTime !== undefined && index <= isEditingTime) {
-			isEditingTime = undefined
+	}
+
+	function timeSummary({ start, end, variant }: FormTime) {
+		const timeFormat = { timeZone: 'Europe/Berlin', timeStyle: 'short' } as const
+		const dateFormat = { timeZone: 'Europe/Berlin', dateStyle: 'medium' } as const
+		const dateTimeFormat = {
+			timeZone: 'Europe/Berlin',
+			dateStyle: 'medium',
+			timeStyle: 'short',
+		} as const
+
+		const weekdayFmt = start?.toLocaleString(locale, { weekday: 'short' })
+		const dayFmt = start?.toLocaleString(
+			locale,
+			variant === 'time' || variant === 'time-range' ? dateTimeFormat : dateFormat,
+		)
+		const endTimeFmt =
+			variant === 'time-range' ? end?.toLocaleTimeString(locale, timeFormat) : undefined
+
+		return endTimeFmt ? `${weekdayFmt}, ${dayFmt} – ${endTimeFmt}` : `${weekdayFmt}, ${dayFmt}`
+	}
+
+	function hasDifferentTimeAfter(index: number) {
+		function hasSameTime(d1: Date, d2?: Date) {
+			return d1.getHours() === d2?.getHours() && d1.getMinutes() === d2.getMinutes()
 		}
+
+		const time = values.times[index]
+		const { start, end } = time
+		return (
+			(start && values.times.slice(index + 1).some(t => !hasSameTime(start, t.start))) ||
+			(end && values.times.slice(index + 1).some(t => !hasSameTime(end, t.end)))
+		)
 	}
 </script>
 
@@ -82,45 +157,76 @@
 	</label>
 {/if}
 
-<div>
-	{#each values.times as _, i (i)}
-		<TimeSlot
-			bind:time={values.times[i]}
-			isEditing={i === isEditingTime}
-			onRemove={values.times.length < 2 ? undefined : () => removeSlot(i)}
-			onEdit={() => (isEditingTime = i)}
-		/>
+{#if values.times.length === 1}
+	<TimeSlot bind:time={values.times[0]} />
+{:else}
+	{#each values.times as time, i (i)}
+		<details name="time-slots">
+			<summary>{timeSummary(time)}</summary>
+
+			<TimeSlot
+				bind:time={values.times[i]}
+				onRemove={() => removeSlot(i)}
+				onApplyTimeAfterwards={hasDifferentTimeAfter(i)
+					? () => applyTimesToFollowing(i)
+					: undefined}
+			/>
+		</details>
 	{/each}
-</div>
+{/if}
 <p class="optional">{m.pf_datetime_optionals()}</p>
 
 {#if values.times[0]?.variant !== 'day-range'}
-	{#if isAddingTimes}
-		<div class="add-slot-area">
-			{m.pf_datetime_next()}
-			<div class="add-slot-options">
-				<button type="button" class="small" onclick={() => addSlotAfterDays(7)}>
-					{m.pf_datetime_after_weeks({ count: 1 })}
-				</button>
-				<button type="button" class="small" onclick={() => addSlotAfterDays(14)}>
-					{m.pf_datetime_after_weeks({ count: 2 })}
-				</button>
-				<button type="button" class="small" onclick={() => addSlotAfterDays(21)}>
-					{m.pf_datetime_after_weeks({ count: 3 })}
-				</button>
-				<button type="button" class="small" onclick={addCustomSlot}>
-					{m.pf_datetime_other_date()}
-				</button>
-			</div>
-		</div>
-	{:else}
-		<button type="button" class="add-slot" onclick={() => (isAddingTimes = true)}>
+	<div class="add-appointments-area">
+		<button type="button" class="add-slot" onclick={() => addSlotAfterDays(7)}>
 			{m.pf_datetime_add()}
 		</button>
-	{/if}
+		<button
+			type="button"
+			class="add-slot"
+			disabled={!lastTime.start}
+			onclick={() => (seriesModalOpen = true)}
+		>
+			{m.pf_datetime_recurring()}
+		</button>
+	</div>
+{/if}
+
+{#if seriesModalOpen}
+	<dialog class="popup" {@attach el => el.showModal()} closedby="any" onclose={closeRecurringModal}>
+		<h2>{m.pf_datetime_recurring()}</h2>
+		<p>{m.pf_datetime_rec_start({ start: timeSummary(lastTime) })}</p>
+		<p>
+			{m.pf_datetime_rec_end()}
+			<input
+				type="date"
+				value={eventEnd?.toISOString().split('T')[0]}
+				oninput={e => (eventEnd = e.currentTarget.valueAsDate ?? undefined)}
+			/>
+		</p>
+
+		<p>{m.pf_datetime_rec_repetition()}</p>
+		<RecurringInput start={lastTime.start!} bind:eventRepetition />
+
+		<div class="popup-actions">
+			<button type="button" class="secondary" onclick={closeRecurringModal}>
+				{m.actions_cancel()}
+			</button>
+			<button
+				type="button"
+				class="primary"
+				disabled={!eventSeriesValid}
+				onclick={applyRecurringAppointments}
+			>
+				{m.pf_datetime_rec_confirm({ n: seriesLength ?? '' })}
+			</button>
+		</div>
+	</dialog>
 {/if}
 
 <style lang="scss">
+	@use '../../../../routes/mixins';
+
 	.section-title {
 		font-weight: 600;
 		font-size: 1.5rem;
@@ -136,25 +242,53 @@
 		}
 	}
 
+	details {
+		padding-left: 1rem;
+
+		@supports (interpolate-size: allow-keywords) {
+			interpolate-size: allow-keywords;
+
+			&::details-content {
+				transition:
+					height 0.2s ease,
+					content-visibility 0.2s ease allow-discrete;
+				height: 0;
+				overflow: hidden;
+			}
+
+			&[open]::details-content {
+				height: auto;
+			}
+		}
+
+		summary {
+			font-size: 0.95em;
+			padding: 0.25rem 0.5rem;
+			border-radius: 10px;
+			margin: 0 0 0.2rem -1rem;
+			cursor: pointer;
+
+			@media (pointer: coarse) {
+				line-height: 1.66;
+			}
+
+			&:hover,
+			&:focus-visible {
+				background-color: #0001;
+				outline: none;
+			}
+		}
+	}
+
+	.add-appointments-area {
+		display: flex;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+
 	.add-slot {
 		display: block;
-		width: 100%;
-	}
-
-	.add-slot-area {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		background: #f5f5f5;
-		border: 1px solid #bbb;
-		border-radius: 15px;
-		padding: 0.75rem 1rem 1rem 1rem;
-	}
-
-	.add-slot-options {
-		display: flex;
-		gap: 0.5rem;
-		flex-wrap: wrap;
+		flex-grow: 1;
 	}
 
 	.checkbox-label {
@@ -163,7 +297,37 @@
 		gap: 0.25rem;
 
 		div {
-			text-box: trim-both cap;
+			text-box-trim: trim-both;
+			text-box-edge: cap alphabetic;
+		}
+	}
+
+	.popup {
+		border-radius: 30px;
+		padding: min(2rem, 1.5rem + 1vw);
+		width: min(95vw, 33rem + 2vw);
+		@include mixins.dialog;
+
+		h2 {
+			margin-top: 0;
+			font-size: 1.75rem;
+			line-height: 1.3em;
+			margin-bottom: 1em;
+		}
+
+		p {
+			font-size: 1rem;
+			margin-bottom: 0.25rem;
+		}
+
+		.popup-actions {
+			display: flex;
+			justify-content: space-between;
+			margin-top: 1.5rem;
+
+			button:disabled {
+				opacity: 0.5;
+			}
 		}
 	}
 </style>
